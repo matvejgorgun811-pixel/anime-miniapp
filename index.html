@@ -276,7 +276,34 @@
         </div>
       </div>
 
-      <!-- Card 2: Quick Admin Shortcuts -->
+      <!-- Card 2: Manual Old Episode File Delivery to Sound Engineer -->
+      <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-white">📦 Отправить файлы по старой серии звукарю</h3>
+          <p class="text-[11px] text-slate-400">Бот соберёт все сданные дорожки и субтитры по выбранной серии и перешлёт их звукарю в ЛС</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="oldEpAnimeSelect" class="text-[11px] text-slate-400 mb-1 block">Релиз</label>
+            <select id="oldEpAnimeSelect" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 transition">
+              <option value="">-- Выберите релиз --</option>
+            </select>
+          </div>
+          <div>
+            <label for="oldEpNumInput" class="text-[11px] text-slate-400 mb-1 block">Номер серии</label>
+            <input type="number" id="oldEpNumInput" min="1" placeholder="Номер серии, например: 8" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+          </div>
+        </div>
+
+        <button id="btn-send-old-ep-sound" type="button" onclick="sendOldEpisodeToSound()" class="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl text-xs font-semibold transition shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
+          <span>📤 Отправить дороги и сабы звукарю в ЛС</span>
+        </button>
+
+        <div id="old-ep-send-status" class="hidden text-xs px-3.5 py-2.5 rounded-xl border"></div>
+      </div>
+
+      <!-- Card 3: Quick Admin Shortcuts -->
       <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-3">
         <h3 class="text-sm font-bold text-white">🛠 Администрирование и справка</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -770,15 +797,17 @@
       return str.toLowerCase().split('').map(char => ru[char] || char).join('').replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
     }
 
-    function showToast(message = "Скопировано!") {
+    let toastTimeoutId = null;
+    function showToast(message = "Скопировано!", duration = 2000) {
       const toast = document.getElementById('toast');
       toast.innerText = message;
       toast.classList.remove('opacity-0', 'pointer-events-none');
       toast.classList.add('opacity-100');
-      setTimeout(() => {
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
         toast.classList.remove('opacity-100');
         toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 2000);
+      }, duration);
     }
 
     function copyToClipboard(text) {
@@ -2094,6 +2123,7 @@
 
         const { data: d } = await supabaseClient.from('dub_schedule').select('*');
         if (d) state.dubScheduleList = d;
+        populateOldEpAnimeSelect();
         recomputeUserPermissions();
 
         closeModal('modal-dub');
@@ -2107,6 +2137,7 @@
     async function deleteDubSchedule(animeId) {
       if (!confirm('Удалить релиз из графиков озвучки?')) return;
       state.dubScheduleList = state.dubScheduleList.filter(d => Number(d.anime_id) !== Number(animeId));
+      populateOldEpAnimeSelect();
       if (state.activeTab === 'calendar') renderCalendarWidget();
       try {
         await supabaseClient.from('dub_schedule').delete().match({ anime_id: animeId });
@@ -3134,9 +3165,47 @@
       }
     }
 
+    function populateOldEpAnimeSelect() {
+      const selectEl = document.getElementById('oldEpAnimeSelect');
+      if (!selectEl) return;
+
+      const prevValue = selectEl.value;
+      if (!Array.isArray(state.dubScheduleList) || state.dubScheduleList.length === 0) {
+        selectEl.innerHTML = `<option value="">-- Нет релизов в расписании --</option>`;
+        return;
+      }
+
+      const optionsHtml = state.dubScheduleList
+        .map(show => `<option value="${Number(show.anime_id)}">${escapeReportHtml(show.title || `ID ${show.anime_id}`)}</option>`)
+        .join('');
+      selectEl.innerHTML = `<option value="">-- Выберите релиз --</option>${optionsHtml}`;
+
+      if (prevValue && state.dubScheduleList.some(s => String(s.anime_id) === String(prevValue))) {
+        selectEl.value = prevValue;
+      }
+    }
+
+    function setOldEpSendStatus(message, type = 'info') {
+      const statusEl = document.getElementById('old-ep-send-status');
+      if (!statusEl) return;
+      if (!message) {
+        statusEl.className = 'hidden text-xs px-3.5 py-2.5 rounded-xl border';
+        statusEl.innerText = '';
+        return;
+      }
+      const styles = {
+        success: 'text-xs px-3.5 py-2.5 rounded-xl border bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
+        error: 'text-xs px-3.5 py-2.5 rounded-xl border bg-rose-500/10 text-rose-300 border-rose-500/30',
+        info: 'text-xs px-3.5 py-2.5 rounded-xl border bg-blue-500/10 text-blue-300 border-blue-500/30'
+      };
+      statusEl.className = styles[type] || styles.info;
+      statusEl.innerText = message;
+    }
+
     async function initSettingsTab() {
       if (!state.isAdmin) return;
       updateSettingsTabVisibility();
+      populateOldEpAnimeSelect();
       const statusBox = document.getElementById('settings-auto-ping-status');
       if (statusBox) {
         statusBox.className = 'text-xs px-3.5 py-2.5 rounded-xl border bg-slate-900/70 text-slate-400 border-white/[0.08]';
@@ -3176,6 +3245,71 @@
         state.autoPingDebtors = prevValue;
         renderAutoPingSettingUI();
         alert('Ошибка сохранения настройки в bot_settings: ' + (err?.message || err));
+      }
+    }
+
+    async function sendOldEpisodeToSound() {
+      if (!state.isAdmin) {
+        setOldEpSendStatus('У вас нет прав администратора для отправки файлов.', 'error');
+        return;
+      }
+
+      const selectEl = document.getElementById('oldEpAnimeSelect');
+      const epInputEl = document.getElementById('oldEpNumInput');
+      const btnEl = document.getElementById('btn-send-old-ep-sound');
+
+      const selectedAnimeId = Number(selectEl?.value);
+      const epRaw = String(epInputEl?.value || '').trim();
+      const epNum = parseInt(epRaw, 10);
+
+      if (!selectedAnimeId || Number.isNaN(selectedAnimeId)) {
+        setOldEpSendStatus('⚠️ Сначала выберите релиз из списка.', 'error');
+        showToast('Выберите релиз из списка');
+        selectEl?.focus();
+        return;
+      }
+
+      if (!epRaw || Number.isNaN(epNum) || epNum < 1) {
+        setOldEpSendStatus('⚠️ Укажите корректный номер серии (число от 1 и выше).', 'error');
+        showToast('Укажите корректный номер серии');
+        epInputEl?.focus();
+        return;
+      }
+
+      const origBtnHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span>⏳ Отправка запроса боту...</span>';
+      }
+      setOldEpSendStatus('⏳ Отправляем задачу боту...', 'info');
+
+      try {
+        const payload = {
+          key: 'manual_send_episode',
+          value: JSON.stringify({
+            anime_id: selectedAnimeId,
+            ep_num: epNum,
+            ts: Date.now()
+          })
+        };
+
+        const { error } = await supabaseClient
+          .from('bot_settings')
+          .upsert(payload, { onConflict: 'key' });
+        if (error) throw error;
+
+        const successMsg = '✅ Запрос отправлен боту! В течение минуты бот соберет файлы по этой серии и пришлет их звукарю в ЛС';
+        setOldEpSendStatus(successMsg, 'success');
+        showToast(successMsg, 4500);
+      } catch (err) {
+        const errMsg = '❌ Ошибка отправки запроса в bot_settings: ' + (err?.message || err);
+        setOldEpSendStatus(errMsg, 'error');
+        showToast('Ошибка отправки запроса боту', 3000);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origBtnHtml;
+        }
       }
     }
 
