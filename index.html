@@ -968,6 +968,9 @@
         return { text: 'Дата выхода неизвестна', isExact: false };
       }
       const dateStr = String(rawDate).trim();
+      if (dateStr === 'null' || dateStr === 'None') {
+        return { text: 'Дата выхода неизвестна', isExact: false };
+      }
       const datePart = dateStr.slice(0, 10);
       const parts = datePart.split('-');
       if (parts.length < 3) {
@@ -980,8 +983,16 @@
         return { text: 'Дата выхода неизвестна', isExact: false };
       }
 
+      const hasTime = dateStr.includes('T');
+      if (!hasTime && day === '01' && status === 'anons') {
+        return {
+          text: `Дата неизвестна (${monthsNom[monthNum - 1]} ${year})`,
+          isExact: false
+        };
+      }
+
       let timeStr = '';
-      if (dateStr.includes('T')) {
+      if (hasTime) {
         const timePart = dateStr.split('T')[1];
         if (timePart) {
           timeStr = `, ${timePart.slice(0, 5)}`;
