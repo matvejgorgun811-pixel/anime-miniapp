@@ -907,6 +907,9 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
         return str;
       }
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(str)) {
+        return str.slice(0, 10);
+      }
       const d = new Date(dateInput);
       if (isNaN(d.getTime())) return str.slice(0, 10);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -971,6 +974,12 @@
       if (dateStr === 'null' || dateStr === 'None') {
         return { text: 'Дата выхода неизвестна', isExact: false };
       }
+      if (/^\d{4}$/.test(dateStr)) {
+        return {
+          text: `Дата неизвестна (${dateStr} год)`,
+          isExact: false
+        };
+      }
       const datePart = dateStr.slice(0, 10);
       const parts = datePart.split('-');
       if (parts.length < 3) {
@@ -995,7 +1004,10 @@
       if (hasTime) {
         const timePart = dateStr.split('T')[1];
         if (timePart) {
-          timeStr = `, ${timePart.slice(0, 5)}`;
+          const hhmm = timePart.slice(0, 5);
+          if (hhmm && hhmm !== '00:00') {
+            timeStr = `, ${hhmm}`;
+          }
         }
       }
 
@@ -1046,6 +1058,76 @@
         }
       }
       throw new Error('All Shikimori API mirrors failed');
+    }
+
+    function resolveGraphqlAiredOn(gqlAnime) {
+      if (!gqlAnime) return null;
+      if (gqlAnime.nextEpisodeAt) {
+        return String(gqlAnime.nextEpisodeAt).trim();
+      }
+      const airedOn = gqlAnime.airedOn;
+      if (!airedOn || !airedOn.year) return null;
+
+      const year = String(airedOn.year).padStart(4, '0');
+      if (airedOn.month && airedOn.day) {
+        const mm = String(airedOn.month).padStart(2, '0');
+        const dd = String(airedOn.day).padStart(2, '0');
+        return `${year}-${mm}-${dd}T00:00:00`;
+      }
+      if (airedOn.month && !airedOn.day) {
+        const mm = String(airedOn.month).padStart(2, '0');
+        return `${year}-${mm}-01`;
+      }
+      return year;
+    }
+
+    function mergeExactReleaseDate(anime, gqlDate) {
+      if (anime?.status === 'ongoing' && anime?.next_episode_at && String(anime.next_episode_at).includes('T')) {
+        if (gqlDate && !gqlDate.endsWith('T00:00:00') && String(gqlDate).includes('T')) {
+          return gqlDate;
+        }
+        return anime.next_episode_at;
+      }
+      if (gqlDate && String(gqlDate).includes('T')) {
+        return gqlDate;
+      }
+      if (anime?.next_episode_at && String(anime.next_episode_at).includes('T')) {
+        return anime.next_episode_at;
+      }
+      return gqlDate || anime?.next_episode_at || anime?.aired_on || '';
+    }
+
+    async function fetchExactAiredOn(animeId) {
+      const cleanId = String(animeId || '').replace(/[^0-9]/g, '');
+      if (!cleanId) return null;
+
+      const query = `{ animes(ids: "${cleanId}", limit: 1) { id airedOn { year month day date } nextEpisodeAt } }`;
+      const endpoints = [
+        'https://shikimori.io/api/graphql',
+        'https://shikimori.one/api/graphql'
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ query })
+          });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const gqlAnime = json?.data?.animes?.[0];
+          if (gqlAnime) {
+            return resolveGraphqlAiredOn(gqlAnime);
+          }
+        } catch (err) {
+          console.warn("Failed GraphQL fetch via:", url, err);
+        }
+      }
+      return null;
     }
 
     function isBrokenOrMissingPosterUrl(url) {
@@ -1500,10 +1582,17 @@
       content.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">Загрузка информации...</div>`;
 
       try {
-        const anime = await fetchShiki(`animes/${animeId}`);
+        const [anime, gqlDate] = await Promise.all([
+          fetchShiki(`animes/${animeId}`),
+          fetchExactAiredOn(animeId).catch(() => null)
+        ]);
         if (!anime) throw new Error('Not found');
 
-        const releaseInfo = getAnimeReleaseInfo(anime.next_episode_at || anime.aired_on, anime.status);
+        const resolvedReleaseDate = mergeExactReleaseDate(anime, gqlDate);
+        if (resolvedReleaseDate) {
+          anime.next_episode_at = resolvedReleaseDate;
+        }
+        const releaseInfo = getAnimeReleaseInfo(resolvedReleaseDate, anime.status);
         const cleanDesc = anime.description ? anime.description.replace(/<\/?[^>]+(>|$)/g, "") : 'Описание отсутствует.';
         const licenseText = getLicenseName(anime);
         const title = anime.russian || anime.name;
@@ -1571,11 +1660,15 @@
       }
 
       try {
-        const freshAnime = await fetchShiki(`animes/${animeId}`);
+        const [freshAnime, gqlDate] = await Promise.all([
+          fetchShiki(`animes/${animeId}`),
+          fetchExactAiredOn(animeId).catch(() => null)
+        ]);
         if (!freshAnime) throw new Error('Не удалось получить данные с Shikimori');
 
         const freshLicense = getLicenseName(freshAnime);
-        const freshNextDate = freshAnime.next_episode_at || freshAnime.aired_on || '';
+        const freshNextDate = mergeExactReleaseDate(freshAnime, gqlDate);
+        freshAnime.next_episode_at = freshNextDate;
 
         if (state.trackingModalAnime && Number(state.trackingModalAnime.id) === Number(animeId)) {
           state.trackingModalAnime = freshAnime;
@@ -1622,8 +1715,16 @@
       preview.innerHTML = `<div class="text-xs text-slate-400">Загрузка данных аниме...</div>`;
 
       try {
-        const anime = await fetchShiki(`animes/${animeId}`);
+        const [anime, gqlDate] = await Promise.all([
+          fetchShiki(`animes/${animeId}`),
+          fetchExactAiredOn(animeId).catch(() => null)
+        ]);
         if (!anime) return;
+
+        const resolvedDate = mergeExactReleaseDate(anime, gqlDate);
+        if (resolvedDate) {
+          anime.next_episode_at = resolvedDate;
+        }
 
         state.trackingModalAnime = anime;
         renderTrackingModalPreview(anime);
