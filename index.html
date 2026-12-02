@@ -18,7 +18,7 @@
   <header class="sticky top-0 z-40 bg-[#151a24]/95 backdrop-blur-md border-b border-white/[0.08] px-4 py-3 flex items-center justify-between">
     <div class="flex items-center space-x-3">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 Z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
       </div>
       <div class="min-w-0">
         <h1 class="font-bold text-base text-slate-100 leading-tight">Anisync</h1>
@@ -346,11 +346,19 @@
         </div>
       </div>
 
-      <!-- Block 2: Team Speed Leaderboard (30 Days) -->
+      <!-- Block 2: Team Speed Leaderboard (Day / 30 Days / Season) -->
       <div id="my-tasks-leaderboard-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="space-y-1">
-          <h3 class="text-sm font-bold text-white">🏆 Стахановцы месяца (Топ скорости команды за 30 дней)</h3>
-          <p class="text-[11px] text-slate-400">Среднее время сдачи дорожки после выхода субтитров</p>
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-white">🏆 Стахановцы (Топ скорости и активности команды)</h3>
+            <p class="text-[11px] text-slate-400">Среднее время сдачи дорожки после выхода субтитров</p>
+          </div>
+          <button type="button" id="owner-adjust-stats-leaderboard-btn" onclick="openAdjustStatsModal()" class="hidden px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/35 text-violet-200 text-xs font-semibold transition whitespace-nowrap shrink-0">
+            ✏️ Скорректировать статистику
+          </button>
+        </div>
+        <div id="my-tasks-period-filters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Период статистики">
+          <!-- Rendered via JS -->
         </div>
         <div id="my-tasks-leaderboard-list" class="space-y-2.5">
           <!-- Rendered via JS -->
@@ -768,6 +776,72 @@
     </div>
   </div>
 
+  <!-- Modal 10: Adjust Participant Statistics (Owner Only) -->
+  <div id="modal-adjust-stats" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-[#151a24] border border-white/[0.08] rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white">✏️ Скорректировать статистику</h3>
+          <p class="text-[11px] text-slate-400">Удаление тестовых сдач и ручной учёт серий в <code class="text-indigo-300">dub_submissions</code></p>
+        </div>
+        <button onclick="closeModal('modal-adjust-stats')" class="text-slate-400 hover:text-white p-1" aria-label="Закрыть корректировку статистики">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div>
+        <label for="adjust-stats-member-select" class="text-xs font-semibold text-slate-300 mb-1.5 block">Участник команды</label>
+        <select id="adjust-stats-member-select" onchange="onAdjustStatsMemberChange()" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+          <!-- Populated via JS -->
+        </select>
+      </div>
+
+      <!-- Manual Add Submission Block -->
+      <div class="bg-[#0b0e14] border border-white/[0.08] rounded-2xl p-4 space-y-3">
+        <h4 class="text-xs font-bold text-indigo-300">➕ Добавить сдачу вручную</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="adjust-stats-anime" class="text-[11px] text-slate-400 mb-1 block">Тайтл</label>
+            <select id="adjust-stats-anime" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <!-- Populated via JS -->
+            </select>
+          </div>
+          <div>
+            <label for="adjust-stats-ep" class="text-[11px] text-slate-400 mb-1 block">Номер серии</label>
+            <input type="number" id="adjust-stats-ep" min="1" value="1" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="adjust-stats-date" class="text-[11px] text-slate-400 mb-1 block">Дата и время сдачи</label>
+            <input type="datetime-local" id="adjust-stats-date" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 [color-scheme:dark]" />
+          </div>
+          <div>
+            <label for="adjust-stats-role" class="text-[11px] text-slate-400 mb-1 block">Тип файла</label>
+            <select id="adjust-stats-role" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="actor">🎭 Дорожка актера</option>
+              <option value="subs">📝 Субтитры</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-adjust-stats-add" onclick="addManualSubmissionFromStats()" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white py-2.5 rounded-xl font-semibold text-xs transition shadow-md shadow-indigo-600/25">
+          ➕ Засчитать серию участнику
+        </button>
+      </div>
+
+      <!-- Existing Submissions List -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-slate-200">📋 Сдачи участника в базе</h4>
+          <span id="adjust-stats-sub-count" class="text-[11px] text-slate-400 tabular-nums">0 записей</span>
+        </div>
+        <div id="adjust-stats-submissions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModal('modal-adjust-stats')" class="w-full bg-[#0b0e14] hover:bg-slate-850 text-slate-300 py-3 rounded-xl font-medium text-xs transition border border-white/[0.08]">Закрыть</button>
+    </div>
+  </div>
+
   <!-- Bottom Navigation Bar (8 Tabs) -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#151a24]/95 backdrop-blur-md border-t border-white/[0.08] px-1 sm:px-4 py-1.5 sm:py-2" style="padding-bottom: env(safe-area-inset-bottom);">
     <div class="max-w-2xl mx-auto flex justify-around items-center w-full">
@@ -893,7 +967,7 @@
       if (!rawDate) {
         return { text: 'Дата выхода неизвестна', isExact: false };
       }
-      const dateStr = String(rawDate);
+      const dateStr = String(rawDate).trim();
       const datePart = dateStr.slice(0, 10);
       const parts = datePart.split('-');
       if (parts.length < 3) {
@@ -904,8 +978,22 @@
       const day = parts[2];
 
       if (day === '01' && !dateStr.includes('T')) {
+        if (String(status || '').toLowerCase() === 'anons') {
+          const seasonLabels = {
+            1: `Зима ${year} (январь–март, дата уточняется)`,
+            4: `Весна ${year} (апрель–июнь, дата уточняется)`,
+            7: `Лето ${year} (июль–сентябрь, дата уточняется)`,
+            10: `Осень ${year} (октябрь–декабрь, дата уточняется)`
+          };
+          if (seasonLabels[monthNum]) {
+            return {
+              text: seasonLabels[monthNum],
+              isExact: false
+            };
+          }
+        }
         return {
-          text: `Дата неизвестна (${monthsNom[monthNum - 1]} ${year})`,
+          text: `Дата неизвестна (${monthsNom[monthNum - 1] || ''} ${year})`.replace(/\s+/g, ' ').trim(),
           isExact: false
         };
       }
@@ -968,32 +1056,85 @@
       throw new Error('All Shikimori API mirrors failed');
     }
 
+    function isBrokenOrMissingPosterUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return true;
+      return /(?:missing_(?:original|preview|x96|x48)|\/globals\/missing|no[_-]?image|not[_-]?found|404\.(?:png|jpe?g|webp|gif))/i.test(s);
+    }
+
+    function normalizePosterPath(path) {
+      const clean = String(path || '').trim();
+      if (!clean || isBrokenOrMissingPosterUrl(clean)) return '';
+      if (clean.startsWith('http')) return clean;
+      if (clean.startsWith('/')) return `https://shikimori.io${clean}`;
+      return clean;
+    }
+
     function getPosterUrl(anime) {
-      const img = anime?.image;
-      let path = '';
-      if (typeof img === 'object' && img !== null) {
-        path = img.original || img.preview || img.x96 || '';
-      } else if (typeof anime?.poster === 'string') {
-        path = anime.poster;
-      } else if (typeof anime === 'string') {
-        path = anime;
+      if (!anime) return '';
+      if (typeof anime === 'string') {
+        return normalizePosterPath(anime);
       }
-      if (!path) return '';
-      if (path.startsWith('http')) return path;
-      if (path.startsWith('/')) return `https://shikimori.io${path}`;
-      return path;
+      const img = anime?.image;
+      const candidates = [];
+      if (typeof img === 'object' && img !== null) {
+        candidates.push(img.original, img.preview, img.x96);
+      }
+      if (typeof anime?.poster === 'string') {
+        candidates.push(anime.poster);
+      }
+      for (const candidate of candidates) {
+        const normalized = normalizePosterPath(candidate);
+        if (normalized) return normalized;
+      }
+      return '';
+    }
+
+    function escapePosterAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderGradientPosterHtml(title = 'Anime', customClass = 'w-24 h-36') {
+      const cleanTitle = String(title || 'Anime').trim() || 'Anime';
+      const safeTitle = escapePosterAttr(cleanTitle);
+      const isCompact = /\bw-(?:12|14|16)\b/.test(customClass);
+      const padClass = isCompact ? 'p-1' : 'p-2';
+      const textSize = isCompact ? 'text-[8px] leading-[1.15]' : 'text-[11px] leading-snug';
+      return `
+        <div class="${customClass} rounded-xl bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950 flex flex-col items-center justify-center ${padClass} text-center shadow-md shrink-0 border border-indigo-500/25 overflow-hidden select-none">
+          <span class="w-full text-indigo-300/85 font-bold ${textSize} line-clamp-4 [overflow-wrap:anywhere]">${safeTitle}</span>
+        </div>
+      `;
+    }
+
+    function replaceBrokenPosterImg(imgEl) {
+      if (!imgEl || !imgEl.parentNode) return;
+      const title = imgEl.getAttribute('data-poster-title') || imgEl.alt || 'Anime';
+      const customClass = imgEl.getAttribute('data-poster-class') || 'w-24 h-36';
+      const tpl = document.createElement('template');
+      tpl.innerHTML = renderGradientPosterHtml(title, customClass).trim();
+      const fallbackNode = tpl.content.firstElementChild;
+      if (fallbackNode) {
+        imgEl.replaceWith(fallbackNode);
+      }
     }
 
     function renderPosterHtml(animeOrPoster, title = 'Anime', customClass = 'w-24 h-36') {
-      const url = typeof animeOrPoster === 'string' ? animeOrPoster : getPosterUrl(animeOrPoster);
-      const cleanTitle = (title || 'Anime').trim();
-      const initials = cleanTitle.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'AN';
+      const url = typeof animeOrPoster === 'string' ? normalizePosterPath(animeOrPoster) : getPosterUrl(animeOrPoster);
+      const cleanTitle = (title || 'Anime').trim() || 'Anime';
+      const safeTitle = escapePosterAttr(cleanTitle);
+      const safeClass = escapePosterAttr(customClass);
 
       if (!url) {
-        return `<div class="${customClass} rounded-xl bg-gradient-to-tr from-indigo-950 via-slate-900 to-indigo-900 flex items-center justify-center text-indigo-300 font-bold text-sm shadow-md shrink-0 border border-white/[0.08]">${initials}</div>`;
+        return renderGradientPosterHtml(cleanTitle, customClass);
       }
 
-      return `<img src="${url}" alt="${cleanTitle}" class="${customClass} object-cover rounded-xl shadow-md shrink-0 bg-slate-900 border border-white/[0.08]" onerror="this.onerror=null; this.replaceWith(Object.assign(document.createElement('div'), {className: '${customClass} rounded-xl bg-gradient-to-tr from-indigo-950 via-slate-900 to-indigo-900 flex items-center justify-center text-indigo-300 font-bold text-sm shadow-md shrink-0 border border-white/[0.08]', innerText: '${initials}'}));" />`;
+      return `<img src="${escapePosterAttr(url)}" alt="${safeTitle}" referrerpolicy="no-referrer" data-poster-title="${safeTitle}" data-poster-class="${safeClass}" class="${safeClass} object-cover rounded-xl shadow-md shrink-0 bg-slate-900 border border-white/[0.08]" onerror="this.onerror=null; replaceBrokenPosterImg(this);" />`;
     }
 
     // APP STATE
@@ -1026,7 +1167,9 @@
       dubModalAnime: null,
       historyModalItem: null,
       editingMemberId: null,
-      autoPingDebtors: false
+      autoPingDebtors: false,
+      leaderboardPeriod: '30d',
+      adjustStatsTargetKey: ''
     };
 
     // TEAM, ROLES & CURATOR HELPERS
@@ -2304,29 +2447,41 @@
         return;
       }
 
-      container.innerHTML = filtered.map(m => `
-        <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 flex items-center justify-between gap-2 shadow-md">
-          <div class="space-y-1.5 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <h4 class="font-bold text-xs text-white">${m.nickname}</h4>
-              ${formatRoleBadgesHtml(m.role)}
+      container.innerHTML = filtered.map(m => {
+        const encTarget = encodeURIComponent(String(m.username || m.nickname || '').replace(/^@/, '').trim()).replace(/'/g, '%27');
+        return `
+        <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-md">
+          <div class="flex items-center justify-between gap-2">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h4 class="font-bold text-xs text-white">${m.nickname}</h4>
+                ${formatRoleBadgesHtml(m.role)}
+              </div>
+              <p class="text-[11px] text-indigo-300 font-mono">@${m.username || 'nouser'}</p>
             </div>
-            <p class="text-[11px] text-indigo-300 font-mono">@${m.username || 'nouser'}</p>
-          </div>
-          ${(state.isAdmin || state.isCurator) ? `
-            <div class="flex items-center space-x-1 shrink-0">
-              <button onclick="openEditTeamMemberModal('${m.id}')" title="Редактировать роли" class="text-indigo-300 hover:text-white p-1.5 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/30 transition text-xs">
-                ✏️
-              </button>
-              ${state.isAdmin ? `
-                <button onclick="deleteTeamMember('${m.id}')" title="Удалить" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg bg-rose-600/15 transition">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            ${(state.isAdmin || state.isCurator) ? `
+              <div class="flex items-center space-x-1 shrink-0">
+                <button onclick="openEditTeamMemberModal('${m.id}')" title="Редактировать роли" aria-label="Редактировать роли ${escapeReportHtml(m.nickname)}" class="text-indigo-300 hover:text-white p-1.5 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/30 transition text-xs">
+                  ✏️
                 </button>
-              ` : ''}
+                ${state.isAdmin ? `
+                  <button onclick="deleteTeamMember('${m.id}')" title="Удалить" aria-label="Удалить ${escapeReportHtml(m.nickname)}" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg bg-rose-600/15 transition">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+          ${state.isOwner ? `
+            <div class="pt-2 border-t border-white/[0.06]">
+              <button type="button" onclick="openAdjustStatsModal('${encTarget}')" class="w-full py-2 px-3 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/30 text-violet-200 text-xs font-medium transition text-center">
+                ✏️ Скорректировать статистику
+              </button>
             </div>
           ` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function addTeamMember() {
@@ -2620,7 +2775,7 @@
       if (cleanA === cleanB) return true;
       const memberA = resolveTeamMemberByToken(cleanA, membersList);
       const memberB = resolveTeamMemberByToken(cleanB, membersList);
-      if (memberA && memberB && String(memberA.id) === String(memberB.id)) return true;
+      if (memberA && memberB && (memberA === memberB || (memberA.id !== undefined && memberA.id !== null && String(memberA.id) === String(memberB.id)))) return true;
       if (memberA) {
         const u = String(memberA.username || '').replace(/^@/, '').trim().toLowerCase();
         const n = String(memberA.nickname || '').trim().toLowerCase();
@@ -3395,11 +3550,11 @@
       return `${mins} мин`;
     }
 
-    function isSubberOnlyInReleaseForUser(token, show, extraSubbersRaw = '', membersList = state.teamMembers) {
-      const clean = String(token || '').replace(/^@/, '').trim().toLowerCase();
-      if (!clean) return false;
-      const member = resolveTeamMemberByToken(clean, membersList);
-      const roles = parseMemberRoles(member?.role || '');
+    function isSubberOnlyInReleaseForUser(tokenOrSet, show, extraSubbersRaw = '', membersList = state.teamMembers) {
+      const tokens = tokenOrSet instanceof Set
+        ? Array.from(tokenOrSet).map(t => String(t || '').replace(/^@/, '').trim().toLowerCase()).filter(Boolean)
+        : [String(tokenOrSet || '').replace(/^@/, '').trim().toLowerCase()].filter(Boolean);
+      if (tokens.length === 0) return false;
 
       const releaseActors = parseTokens(show?.actors || '').map(t => t.toLowerCase());
       const releaseSubbers = [
@@ -3407,11 +3562,17 @@
         ...parseTokens(extraSubbersRaw || '')
       ].map(t => t.toLowerCase());
 
-      const inActors = releaseActors.some(tok => isSamePersonToken(tok, clean, membersList));
-      const inSubbers = releaseSubbers.some(tok => isSamePersonToken(tok, clean, membersList));
+      const inActors = tokens.some(clean => releaseActors.some(tok => isSamePersonToken(tok, clean, membersList)));
+      const inSubbers = tokens.some(clean => releaseSubbers.some(tok => isSamePersonToken(tok, clean, membersList)));
 
       if (inSubbers && !inActors) return true;
-      if (roles.includes('subber') && !roles.includes('actor') && !inActors) return true;
+
+      const hasOnlySubberRole = tokens.some(clean => {
+        const member = resolveTeamMemberByToken(clean, membersList);
+        const roles = parseMemberRoles(member?.role || '');
+        return roles.includes('subber') && !roles.includes('actor');
+      });
+      if (hasOnlySubberRole && !inActors) return true;
       return false;
     }
 
@@ -3471,15 +3632,19 @@
         const epNum = Number(castRow?.ep_num);
         if (!animeId || !epNum) return;
 
+        // Ignore orphaned episode_casts if release was removed from dub_schedule
+        const show = showsById.get(animeId);
+        if (!show) return;
+
         const epKey = `${animeId}:${epNum}`;
         if (seenTrackKeys.has(epKey)) return;
 
-        const show = showsById.get(animeId) || null;
         const castActors = parseTokens(castRow.actors || '');
         const matchedTok = castActors.find(tok => matchesUserToken(tok));
         if (!matchedTok) return;
 
-        if (isSubberOnlyInReleaseForUser(matchedTok, show, castRow.subbers || '', membersList)) return;
+        const checkTokens = new Set([...userTokens, matchedTok.toLowerCase()]);
+        if (isSubberOnlyInReleaseForUser(checkTokens, show, castRow.subbers || '', membersList)) return;
         if (submittedActorKeys.has(epKey)) return;
 
         seenTrackKeys.add(epKey);
@@ -3487,9 +3652,9 @@
           type: 'track',
           anime_id: animeId,
           ep_num: epNum,
-          title: show?.title || `Релиз #${animeId}`,
-          poster: show?.poster || '',
-          hashtag: show?.hashtag || '',
+          title: show.title || `Релиз #${animeId}`,
+          poster: show.poster || '',
+          hashtag: show.hashtag || '',
           started_at: castRow.started_at || '',
           comment: ''
         });
@@ -3505,14 +3670,16 @@
         if (fx.is_done === true) {
           doneFixKeys.add(`${animeId}:${epNum}`);
         } else {
-          const show = showsById.get(animeId) || null;
+          // Ignore orphaned dub_fixes if release was removed from dub_schedule
+          const show = showsById.get(animeId);
+          if (!show) return;
           pendingTasks.push({
             type: 'fix',
             anime_id: animeId,
             ep_num: epNum,
-            title: show?.title || `Релиз #${animeId}`,
-            poster: show?.poster || '',
-            hashtag: show?.hashtag || '',
+            title: show.title || `Релиз #${animeId}`,
+            poster: show.poster || '',
+            hashtag: show.hashtag || '',
             started_at: fx.created_at || '',
             comment: fx.comment || ''
           });
@@ -3538,9 +3705,69 @@
       };
     }
 
-    function computeTeamSpeedLeaderboard(episodeCasts, dubSubmissions, teamMembers, nowMs = Date.now()) {
+    function getSeasonPeriodInfo(nowMs = Date.now()) {
+      const d = new Date(nowMs);
+      const year = d.getFullYear();
+      const month = d.getMonth();
+      const quarterIndex = Math.floor(month / 3);
+      const startMonth = quarterIndex * 3;
+      const labelsShort = ['Янв–Мар', 'Апр–Июн', 'Июл–Сен', 'Окт–Дек'];
+      const seasonNames = ['Зима', 'Весна', 'Лето', 'Осень'];
+      const startMs = new Date(year, startMonth, 1, 0, 0, 0, 0).getTime();
+      const endMs = new Date(year, startMonth + 3, 1, 0, 0, 0, 0).getTime();
+      return {
+        quarterIndex,
+        seasonName: seasonNames[quarterIndex],
+        labelShort: labelsShort[quarterIndex],
+        startMs,
+        endMs
+      };
+    }
+
+    function getLeaderboardPeriodBounds(period = '30d', nowMs = Date.now()) {
+      if (period === 'day') {
+        return {
+          period: 'day',
+          label: 'За день',
+          activityLabel: 'за 24 часа',
+          emptyLabel: 'за последние 24 часа',
+          startMs: nowMs - 24 * 60 * 60 * 1000,
+          endMs: Infinity
+        };
+      }
+      if (period === 'season') {
+        const s = getSeasonPeriodInfo(nowMs);
+        return {
+          period: 'season',
+          label: `За сезон (${s.labelShort})`,
+          activityLabel: `за сезон (${s.labelShort})`,
+          emptyLabel: `за сезон (${s.labelShort})`,
+          startMs: s.startMs,
+          endMs: s.endMs
+        };
+      }
+      return {
+        period: '30d',
+        label: 'За 30 дней',
+        activityLabel: 'за 30 дней',
+        emptyLabel: 'за последние 30 дней',
+        startMs: nowMs - 30 * 24 * 60 * 60 * 1000,
+        endMs: Infinity
+      };
+    }
+
+    function setLeaderboardPeriod(period) {
+      if (!['day', '30d', 'season'].includes(period)) return;
+      state.leaderboardPeriod = period;
+      renderMyTasksTab();
+    }
+
+    function computeTeamSpeedLeaderboard(episodeCasts, dubSubmissions, teamMembers, periodOrNowMs = '30d', maybeNowMs) {
+      const period = typeof periodOrNowMs === 'string' ? periodOrNowMs : '30d';
+      const nowMs = typeof periodOrNowMs === 'number' ? periodOrNowMs : (maybeNowMs ?? Date.now());
+      const bounds = getLeaderboardPeriodBounds(period, nowMs);
+
       const membersList = teamMembers || [];
-      const cutoffMs = nowMs - 30 * 24 * 60 * 60 * 1000;
       const castStartedMap = new Map();
 
       (episodeCasts || []).forEach(c => {
@@ -3564,7 +3791,7 @@
         if (!animeId || !epNum) return;
 
         const subMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
-        if (subMs === null || subMs < cutoffMs) return;
+        if (subMs === null || subMs < bounds.startMs || subMs >= bounds.endMs) return;
 
         const rawUname = String(s.username || '').replace(/^@/, '').trim().toLowerCase();
         const rawNick = String(s.nickname || '').trim();
@@ -3664,15 +3891,25 @@
         return a.nickname.localeCompare(b.nickname, 'ru');
       });
 
-      return { speedLeaders, activityLeaders };
+      return { speedLeaders, activityLeaders, bounds };
     }
 
     function renderMyTasksTab() {
       const profileCard = document.getElementById('my-tasks-profile-card');
       const pendingCountEl = document.getElementById('my-tasks-pending-count');
       const pendingListEl = document.getElementById('my-tasks-pending-list');
+      const periodFiltersEl = document.getElementById('my-tasks-period-filters');
+      const ownerAdjustBtn = document.getElementById('owner-adjust-stats-leaderboard-btn');
       const leaderboardListEl = document.getElementById('my-tasks-leaderboard-list');
       if (!profileCard || !pendingListEl || !leaderboardListEl) return;
+
+      if (ownerAdjustBtn) {
+        if (state.isOwner) {
+          ownerAdjustBtn.classList.remove('hidden');
+        } else {
+          ownerAdjustBtn.classList.add('hidden');
+        }
+      }
 
       const personal = computePersonalTasksData(
         state.tgUser,
@@ -3778,16 +4015,44 @@
         }).join('');
       }
 
-      const { speedLeaders, activityLeaders } = computeTeamSpeedLeaderboard(
+      const activePeriod = ['day', '30d', 'season'].includes(state.leaderboardPeriod) ? state.leaderboardPeriod : '30d';
+      const seasonInfo = getSeasonPeriodInfo();
+      const periodOptions = [
+        { id: 'day', label: 'За день' },
+        { id: '30d', label: 'За 30 дней' },
+        { id: 'season', label: `За сезон (${seasonInfo.labelShort})` }
+      ];
+
+      if (periodFiltersEl) {
+        periodFiltersEl.innerHTML = periodOptions.map(opt => {
+          const isActive = opt.id === activePeriod;
+          return `
+            <button
+              type="button"
+              data-period="${opt.id}"
+              aria-pressed="${isActive ? 'true' : 'false'}"
+              onclick="setLeaderboardPeriod('${opt.id}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap shrink-0 ${
+                isActive
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                  : 'bg-[#0b0e14] text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-white/[0.08]'
+              }"
+            >${escapeReportHtml(opt.label)}</button>
+          `;
+        }).join('');
+      }
+
+      const { speedLeaders, activityLeaders, bounds } = computeTeamSpeedLeaderboard(
         state.episodeCasts,
         state.dubSubmissions,
-        state.teamMembers
+        state.teamMembers,
+        activePeriod
       );
 
       if (speedLeaders.length === 0 && activityLeaders.length === 0) {
         leaderboardListEl.innerHTML = `
           <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
-            За последние 30 дней пока недостаточно данных о сдачах дорожек.
+            ${escapeReportHtml(`За период «${bounds.label}» пока нет данных о сдачах дорожек.`)}
           </div>
         `;
         return;
@@ -3800,8 +4065,9 @@
         ? speedLeaders.slice(0, 10).map((item, idx) => {
             const rankBadge = idx < 3 ? medals[idx] : `${idx + 1}.`;
             const isMe = currentKey && (item.canonKey === currentKey || item.username === currentKey);
+            const encTarget = encodeURIComponent(item.username || item.canonKey || item.nickname).replace(/'/g, '%27');
             return `
-              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/15 border-indigo-500/40' : 'bg-[#0b0e14] border-white/[0.08]'}">
+              <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/15 border-indigo-500/40' : 'bg-[#0b0e14] border-white/[0.08]'}">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="w-6 text-center text-sm font-bold text-slate-300 tabular-nums shrink-0">${rankBadge}</span>
                   <div class="min-w-0">
@@ -3812,19 +4078,24 @@
                     ${item.username ? `<div class="text-[10px] font-mono text-slate-400 truncate">@${escapeReportHtml(item.username)}</div>` : ''}
                   </div>
                 </div>
-                <div class="flex items-center gap-2.5 shrink-0 text-right tabular-nums">
+                <div class="flex items-center gap-2 shrink-0 text-right tabular-nums">
                   <span class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">⚡ ${formatLeaderboardDuration(item.avgMinutes)}</span>
-                  <span class="text-[11px] font-medium text-slate-300 min-w-[46px]">${item.totalEpisodes} сер.</span>
+                  <span class="text-[11px] font-medium text-slate-300 min-w-[44px]">${item.totalEpisodes} сер.</span>
+                  ${state.isOwner ? `
+                    <button type="button" onclick="openAdjustStatsModal('${encTarget}')" title="Скорректировать статистику ${escapeReportHtml(item.nickname)}" aria-label="Скорректировать статистику ${escapeReportHtml(item.nickname)}" class="p-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 text-violet-200 border border-violet-500/30 text-[11px] transition shrink-0">
+                      ✏️
+                    </button>
+                  ` : ''}
                 </div>
               </div>
             `;
           }).join('')
-        : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">Пока нет сдач с привязкой ко времени выхода сабов за последние 30 дней.</div>`;
+        : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">Пока нет сдач с привязкой ко времени выхода сабов ${escapeReportHtml(bounds.emptyLabel)}.</div>`;
 
       const activityRowsHtml = activityLeaders.length > 0
         ? `
           <div class="pt-3 border-t border-white/[0.08] space-y-2">
-            <h4 class="text-xs font-bold text-indigo-300">🎬 Лидеры по количеству серий за 30 дней</h4>
+            <h4 class="text-xs font-bold text-indigo-300">🎬 Лидеры по количеству серий ${escapeReportHtml(bounds.activityLabel)}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${activityLeaders.slice(0, 6).map((item, idx) => `
                 <div class="flex items-center justify-between gap-2 bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs">
@@ -3871,6 +4142,311 @@
       } catch (err) {
         console.warn('Failed to refresh My Tasks tab:', err);
         if (showRefreshToast) showToast('Не удалось обновить данные', 2500);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ✏️ OWNER STATS ADJUSTMENT MODAL LOGIC
+    function formatSubmissionDateTime(ts) {
+      const ms = parseUtcTimestampMs(ts);
+      if (ms === null) return 'Без даты';
+      try {
+        const d = new Date(ms);
+        return d.toLocaleString('ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return 'Без даты';
+      }
+    }
+
+    function getLocalDateTimeInputValue(dateObj = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function getAdjustStatsMemberOptions() {
+      const map = new Map();
+      (state.teamMembers || []).forEach(m => {
+        const key = String(m.username || m.nickname || '').replace(/^@/, '').trim().toLowerCase();
+        if (!key) return;
+        map.set(key, {
+          key,
+          nickname: m.nickname || key,
+          username: String(m.username || '').replace(/^@/, '').trim().toLowerCase()
+        });
+      });
+      (state.dubSubmissions || []).forEach(s => {
+        const rawTok = String(s.username || s.nickname || '').replace(/^@/, '').trim().toLowerCase();
+        if (!rawTok) return;
+        const matched = resolveTeamMemberByToken(rawTok);
+        const key = matched
+          ? String(matched.username || matched.nickname || '').replace(/^@/, '').trim().toLowerCase()
+          : rawTok;
+        if (key && !map.has(key)) {
+          map.set(key, {
+            key,
+            nickname: matched?.nickname || s.nickname || key,
+            username: String(matched?.username || s.username || '').replace(/^@/, '').trim().toLowerCase()
+          });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => a.nickname.localeCompare(b.nickname, 'ru'));
+    }
+
+    function getAnimeTitleForStats(animeId) {
+      const idNum = Number(animeId);
+      const fromDub = (state.dubScheduleList || []).find(s => Number(s.anime_id) === idNum);
+      if (fromDub?.title) return fromDub.title;
+      const fromTrack = (state.trackingList || []).find(t => Number(t.anime_id) === idNum);
+      if (fromTrack?.title) return fromTrack.title;
+      const fromHist = (state.historyList || []).find(h => Number(h.anime_id) === idNum);
+      if (fromHist?.title) return fromHist.title;
+      return `Релиз #${idNum}`;
+    }
+
+    function openAdjustStatsModal(encodedTarget = '') {
+      if (!state.isOwner) {
+        alert('Корректировка статистики доступна только владельцу.');
+        return;
+      }
+
+      const decoded = encodedTarget ? decodeURIComponent(String(encodedTarget)).replace(/^@/, '').trim().toLowerCase() : '';
+      const options = getAdjustStatsMemberOptions();
+
+      let resolvedKey = decoded;
+      if (decoded) {
+        const m = resolveTeamMemberByToken(decoded);
+        if (m) {
+          resolvedKey = String(m.username || m.nickname || decoded).replace(/^@/, '').trim().toLowerCase();
+        }
+      }
+      if (!resolvedKey && options.length > 0) {
+        resolvedKey = options[0].key;
+      }
+      state.adjustStatsTargetKey = resolvedKey;
+
+      const memberSelect = document.getElementById('adjust-stats-member-select');
+      if (memberSelect) {
+        if (options.length === 0) {
+          memberSelect.innerHTML = `<option value="">-- Нет участников --</option>`;
+        } else {
+          memberSelect.innerHTML = options.map(opt => {
+            const label = opt.username ? `${opt.nickname} (@${opt.username})` : opt.nickname;
+            return `<option value="${escapeReportHtml(opt.key)}" ${opt.key === state.adjustStatsTargetKey ? 'selected' : ''}>${escapeReportHtml(label)}</option>`;
+          }).join('');
+        }
+      }
+
+      const animeSelect = document.getElementById('adjust-stats-anime');
+      if (animeSelect) {
+        const shows = state.dubScheduleList || [];
+        if (shows.length === 0) {
+          animeSelect.innerHTML = `<option value="">-- Нет релизов в dub_schedule --</option>`;
+        } else {
+          animeSelect.innerHTML = shows
+            .map(s => `<option value="${Number(s.anime_id)}">${escapeReportHtml(s.title || `Релиз #${s.anime_id}`)}</option>`)
+            .join('');
+        }
+      }
+
+      const epInput = document.getElementById('adjust-stats-ep');
+      if (epInput) epInput.value = '1';
+
+      const dateInput = document.getElementById('adjust-stats-date');
+      if (dateInput) dateInput.value = getLocalDateTimeInputValue(new Date());
+
+      const roleSelect = document.getElementById('adjust-stats-role');
+      if (roleSelect) roleSelect.value = 'actor';
+
+      renderAdjustStatsModalList();
+      document.getElementById('modal-adjust-stats').classList.remove('hidden');
+    }
+
+    function onAdjustStatsMemberChange() {
+      const select = document.getElementById('adjust-stats-member-select');
+      state.adjustStatsTargetKey = String(select?.value || '').replace(/^@/, '').trim().toLowerCase();
+      renderAdjustStatsModalList();
+    }
+
+    function getMemberSubmissionsForStats(targetKey) {
+      const cleanTarget = String(targetKey || '').replace(/^@/, '').trim().toLowerCase();
+      if (!cleanTarget) return [];
+      return (state.dubSubmissions || [])
+        .filter(s => isSamePersonToken(s.username, cleanTarget) || isSamePersonToken(s.nickname, cleanTarget))
+        .slice()
+        .sort((a, b) => {
+          const msA = parseUtcTimestampMs(a.submitted_at || a.created_at || a.updated_at) || 0;
+          const msB = parseUtcTimestampMs(b.submitted_at || b.created_at || b.updated_at) || 0;
+          return msB - msA;
+        });
+    }
+
+    function renderAdjustStatsModalList() {
+      const listEl = document.getElementById('adjust-stats-submissions-list');
+      const countEl = document.getElementById('adjust-stats-sub-count');
+      if (!listEl) return;
+
+      const subs = getMemberSubmissionsForStats(state.adjustStatsTargetKey);
+      if (countEl) {
+        countEl.innerText = `${subs.length} запис.`;
+      }
+
+      if (subs.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
+            У этого участника пока нет записей в <code class="text-indigo-300">dub_submissions</code>.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = subs.map(sub => {
+        const title = getAnimeTitleForStats(sub.anime_id);
+        const dateStr = formatSubmissionDateTime(sub.submitted_at || sub.created_at || sub.updated_at);
+        const rType = (sub.role_type || sub.file_type || 'actor') === 'subs' ? '📝 Сабы' : '🎭 Дорожка';
+        const hasId = sub.id !== undefined && sub.id !== null;
+        const delArg = hasId
+          ? `'id', '${escapeReportHtml(String(sub.id))}'`
+          : `'meta', '${Number(sub.anime_id)}|${Number(sub.ep_num)}|${encodeURIComponent(String(sub.file_name || '')).replace(/'/g, '%27')}'`;
+
+        return `
+          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold text-white truncate">${escapeReportHtml(title)}</span>
+                <span class="text-[10px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-lg tabular-nums">Серия ${Number(sub.ep_num || 0)}</span>
+                <span class="text-[10px] text-slate-300">${rType}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2">
+                <span>🕒 ${escapeReportHtml(dateStr)}</span>
+                <span class="font-mono text-slate-300 break-all">📄 ${escapeReportHtml(sub.file_name || 'без имени файла')}</span>
+              </div>
+            </div>
+            <button type="button" onclick="deleteTestSubmissionFromStats(${delArg})" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/35 text-[11px] font-semibold transition whitespace-nowrap shrink-0">
+              🗑 Удалить тестовую сдачу
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteTestSubmissionFromStats(mode, keyValue) {
+      if (!state.isOwner) {
+        alert('Удалять сдачи из корректировки статистики может только владелец.');
+        return;
+      }
+      if (!confirm('Удалить эту запись из dub_submissions? Она сразу исчезнет из статистики и скорости участника.')) {
+        return;
+      }
+
+      try {
+        if (mode === 'id') {
+          const { error } = await supabaseClient.from('dub_submissions').delete().eq('id', keyValue);
+          if (error) throw error;
+          state.dubSubmissions = state.dubSubmissions.filter(s => String(s.id) !== String(keyValue));
+        } else {
+          const [animeIdStr, epNumStr, encFile] = String(keyValue).split('|');
+          const animeId = Number(animeIdStr);
+          const epNum = Number(epNumStr);
+          const fileName = decodeURIComponent(encFile || '');
+          const { error } = await supabaseClient
+            .from('dub_submissions')
+            .delete()
+            .match({ anime_id: animeId, ep_num: epNum, file_name: fileName });
+          if (error) throw error;
+          state.dubSubmissions = state.dubSubmissions.filter(s => !(
+            Number(s.anime_id) === animeId &&
+            Number(s.ep_num) === epNum &&
+            String(s.file_name || '') === fileName &&
+            (isSamePersonToken(s.username, state.adjustStatsTargetKey) || isSamePersonToken(s.nickname, state.adjustStatsTargetKey))
+          ));
+        }
+
+        renderAdjustStatsModalList();
+        renderMyTasksTab();
+        if (state.activeTab === 'reports') renderReportsTabContent();
+        if (state.activeTab === 'calendar') renderCalendarWidget();
+        showToast('Тестовая сдача удалена из статистики');
+      } catch (err) {
+        alert('Ошибка при удалении сдачи: ' + (err?.message || err));
+      }
+    }
+
+    async function addManualSubmissionFromStats() {
+      if (!state.isOwner) {
+        alert('Добавлять сдачи вручную через корректировку может только владелец.');
+        return;
+      }
+
+      const targetKey = state.adjustStatsTargetKey;
+      if (!targetKey) {
+        alert('Выберите участника команды.');
+        return;
+      }
+
+      const animeId = Number(document.getElementById('adjust-stats-anime')?.value);
+      const epNum = parseInt(document.getElementById('adjust-stats-ep')?.value || '', 10);
+      const dateRaw = document.getElementById('adjust-stats-date')?.value;
+      const roleType = document.getElementById('adjust-stats-role')?.value || 'actor';
+
+      if (!animeId || Number.isNaN(animeId)) {
+        alert('Выберите тайтл.');
+        return;
+      }
+      if (!epNum || Number.isNaN(epNum) || epNum < 1) {
+        alert('Укажите корректный номер серии (от 1).');
+        return;
+      }
+
+      const parsedDate = dateRaw ? new Date(dateRaw) : new Date();
+      if (Number.isNaN(parsedDate.getTime())) {
+        alert('Укажите корректную дату и время сдачи.');
+        return;
+      }
+
+      const member = resolveTeamMemberByToken(targetKey);
+      const username = member?.username ? String(member.username).replace(/^@/, '').trim().toLowerCase() : targetKey;
+      const nickname = member?.nickname || username;
+      const submittedIso = parsedDate.toISOString();
+
+      const payload = {
+        anime_id: animeId,
+        ep_num: epNum,
+        role_type: roleType,
+        file_type: roleType,
+        nickname,
+        username,
+        file_name: 'manual_owner_adjustment',
+        submitted_at: submittedIso
+      };
+
+      const btn = document.getElementById('btn-adjust-stats-add');
+      if (btn) btn.disabled = true;
+
+      try {
+        const { data, error } = await supabaseClient.from('dub_submissions').insert(payload).select();
+        if (error) throw error;
+
+        if (data && data[0]) {
+          state.dubSubmissions.push(data[0]);
+        } else {
+          const { data: subs } = await supabaseClient.from('dub_submissions').select('*');
+          if (subs) state.dubSubmissions = subs;
+        }
+
+        renderAdjustStatsModalList();
+        renderMyTasksTab();
+        if (state.activeTab === 'reports') renderReportsTabContent();
+        if (state.activeTab === 'calendar') renderCalendarWidget();
+        showToast(`Серия ${epNum} засчитана для ${nickname}!`);
+      } catch (err) {
+        alert('Ошибка при добавлении сдачи: ' + (err?.message || err));
       } finally {
         if (btn) btn.disabled = false;
       }
