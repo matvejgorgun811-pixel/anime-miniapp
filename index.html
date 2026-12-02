@@ -247,7 +247,7 @@
       </div>
     </div>
 
-    <!-- TAB 7: SETTINGS (Admin / Owner Only) -->
+    <!-- TAB 7: SETTINGS (Admin / Global Admin / Curator) -->
     <div id="tab-settings" class="space-y-5 hidden">
       <div>
         <h2 class="text-lg font-bold text-white">⚙️ Настройки</h2>
@@ -255,7 +255,7 @@
       </div>
 
       <!-- Card 1: Bot Reminders & Notifications -->
-      <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-4">
+      <div id="settings-card-bot-reminders" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-sm font-bold text-white">🔔 Напоминания и уведомления бота</h3>
         </div>
@@ -277,7 +277,7 @@
       </div>
 
       <!-- Card 2: Manual Old Episode File Delivery to Sound Engineer -->
-      <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-4">
+      <div id="settings-card-old-episode" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-4">
         <div class="space-y-1">
           <h3 class="text-sm font-bold text-white">📦 Отправить файлы по старой серии звукарю</h3>
           <p class="text-[11px] text-slate-400">Бот соберёт все сданные дорожки и субтитры по выбранной серии и перешлёт их звукарю в ЛС</p>
@@ -304,7 +304,7 @@
       </div>
 
       <!-- Card 3: Quick Admin Shortcuts -->
-      <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-3">
+      <div id="settings-card-admin-shortcuts" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-3">
         <h3 class="text-sm font-bold text-white">🛠 Администрирование и справка</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button id="settings-access-btn" onclick="openAccessModal()" class="hidden flex items-center justify-center gap-2 bg-violet-600/20 hover:bg-violet-600/30 text-violet-200 border border-violet-500/30 py-3 px-4 rounded-xl text-xs font-semibold transition">
@@ -1224,6 +1224,7 @@
     let state = {
       tgUser: null,
       isAdmin: false,
+      isGlobalAdmin: false,
       isOwner: false,
       isCurator: false,
       hasGlobalReportsAccess: false,
@@ -1236,6 +1237,7 @@
       dubFixes: [],
       episodeCasts: [],
       curatedShows: [],
+      curatedReleases: [],
       activeTab: 'search',
       calendarMode: 'general',
       filterTracking: 'all',
@@ -1295,45 +1297,80 @@
       return String(state.tgUser?.username || '').replace(/^@/, '').trim().toLowerCase();
     }
 
-    function isShowCurator(show) {
+    function isShowCurator(show, tgUser = state.tgUser) {
       if (!show || !show.curator) return false;
-      const currentUsername = getCurrentUsername();
-      const currentUserId = String(state.tgUser?.id || '').trim();
+      const currentUsername = String(tgUser?.username || '').replace(/^@/, '').trim().toLowerCase();
+      const currentUserId = String(tgUser?.id || '').trim();
       return parseTokens(show.curator).some(tok => {
         const clean = tok.toLowerCase();
         return (currentUsername && clean === currentUsername) || (currentUserId && currentUserId !== '0' && clean === currentUserId);
       });
     }
 
+    function computeUserPermissions(tgUser, teamAdmins, dubSchedule, ownerId = OWNER_ID) {
+      const currentUserId = Number(tgUser?.id || 0);
+      const currentUsername = String(tgUser?.username || '').replace(/^@/, '').trim().toLowerCase();
+
+      const isOwner = (currentUserId === ownerId);
+      const isGlobalAdmin = isOwner || (teamAdmins || []).some(a =>
+        (a.tg_id !== null && a.tg_id !== undefined && Number(a.tg_id) === currentUserId) ||
+        (a.username && currentUsername && String(a.username).replace(/^@/, '').trim().toLowerCase() === currentUsername)
+      );
+
+      const curatedReleases = (dubSchedule || []).filter(r => isShowCurator(r, tgUser));
+      const isCurator = !isGlobalAdmin && curatedReleases.length > 0;
+
+      return {
+        currentUserId,
+        currentUsername,
+        isOwner,
+        isGlobalAdmin,
+        curatedReleases,
+        isCurator,
+        hasGlobalReportsAccess: isGlobalAdmin,
+        canViewReports: isGlobalAdmin || isCurator
+      };
+    }
+
+    function getVisibleTabsForRole(isGlobalAdmin, isCurator) {
+      if (isGlobalAdmin) {
+        return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'];
+      }
+      if (isCurator) {
+        return ['my-tasks', 'calendar', 'team', 'reports', 'settings'];
+      }
+      return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team'];
+    }
+
+    function getOldEpSelectableShows(isGlobalAdmin = state.isGlobalAdmin, dubSchedule = state.dubScheduleList, curatedReleases = state.curatedReleases) {
+      return isGlobalAdmin ? (dubSchedule || []) : (curatedReleases || []);
+    }
+
     function canEditShowCast(show) {
-      return state.isAdmin || isShowCurator(show);
+      return state.isGlobalAdmin || isShowCurator(show);
     }
 
     function getAccessibleReportShows() {
-      if (state.hasGlobalReportsAccess) {
+      if (state.isGlobalAdmin) {
         return state.dubScheduleList;
       }
-      return state.dubScheduleList.filter(s => isShowCurator(s));
+      return state.curatedReleases;
     }
 
     function recomputeUserPermissions() {
-      const currentUserId = Number(state.tgUser?.id || 0);
-      const currentUsername = getCurrentUsername();
+      const perms = computeUserPermissions(state.tgUser, state.teamAdmins, state.dubScheduleList, OWNER_ID);
 
-      state.isOwner = (currentUserId === OWNER_ID);
-
-      const adminRecord = state.teamAdmins.find(a =>
-        (a.tg_id && Number(a.tg_id) === currentUserId) ||
-        (a.username && currentUsername && a.username.replace(/^@/, '').toLowerCase() === currentUsername)
-      );
-
-      state.isAdmin = state.isOwner || Boolean(adminRecord);
-      state.hasGlobalReportsAccess = state.isOwner || (adminRecord ? (adminRecord.can_view_reports !== false) : false);
-      state.curatedShows = state.dubScheduleList.filter(s => isShowCurator(s));
-      state.isCurator = !state.isAdmin && state.curatedShows.length > 0;
-      state.canViewReports = state.hasGlobalReportsAccess || state.isCurator;
+      state.isOwner = perms.isOwner;
+      state.isGlobalAdmin = perms.isGlobalAdmin;
+      state.isAdmin = perms.isGlobalAdmin;
+      state.hasGlobalReportsAccess = perms.hasGlobalReportsAccess;
+      state.curatedReleases = perms.curatedReleases;
+      state.curatedShows = perms.curatedReleases;
+      state.isCurator = perms.isCurator;
+      state.canViewReports = perms.canViewReports;
 
       updateRoleHeaderUI();
+      updateBottomNavVisibility();
       updateReportsTabVisibility();
       updateSettingsTabVisibility();
     }
@@ -1348,7 +1385,7 @@
       }
 
       await loadAppData();
-      const defaultStartTab = state.isAdmin ? 'search' : 'my-tasks';
+      const defaultStartTab = state.isGlobalAdmin ? 'search' : 'my-tasks';
       switchTab(defaultStartTab);
       loadPopularFeed();
     });
@@ -1402,9 +1439,9 @@
       if (state.isOwner) {
         roleLabel.innerText = '👑 Владелец';
         ownerBtn.classList.remove('hidden');
-      } else if (state.isAdmin) {
+      } else if (state.isGlobalAdmin) {
         roleLabel.innerText = '🛡 Админ команды';
-        ownerBtn.classList.add('hidden');
+        ownerBtn.classList.remove('hidden');
       } else if (state.isCurator) {
         roleLabel.innerText = '👑 Куратор релиза';
         ownerBtn.classList.add('hidden');
@@ -1414,6 +1451,16 @@
       }
     }
 
+    function updateBottomNavVisibility() {
+      const visibleTabs = new Set(getVisibleTabsForRole(state.isGlobalAdmin, state.isCurator));
+      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'].forEach(t => {
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.classList.toggle('hidden', !visibleTabs.has(t));
+        }
+      });
+    }
+
     function updateReportsTabVisibility() {
       const reportsNavBtn = document.getElementById('nav-reports');
       if (state.canViewReports) {
@@ -1421,7 +1468,7 @@
       } else {
         reportsNavBtn.classList.add('hidden');
         if (state.activeTab === 'reports') {
-          switchTab('search');
+          switchTab(state.isGlobalAdmin ? 'search' : 'my-tasks');
         }
       }
     }
@@ -1429,22 +1476,32 @@
     function updateSettingsTabVisibility() {
       const settingsNavBtn = document.getElementById('nav-settings');
       const settingsAccessBtn = document.getElementById('settings-access-btn');
+      const botRemindersCard = document.getElementById('settings-card-bot-reminders');
+      const oldEpCard = document.getElementById('settings-card-old-episode');
+      const adminShortcutsCard = document.getElementById('settings-card-admin-shortcuts');
+      const canSeeSettings = state.isGlobalAdmin || state.isCurator;
+
       if (settingsNavBtn) {
-        if (state.isAdmin) {
+        if (canSeeSettings) {
           settingsNavBtn.classList.remove('hidden');
         } else {
           settingsNavBtn.classList.add('hidden');
           if (state.activeTab === 'settings') {
-            switchTab('search');
+            switchTab('my-tasks');
           }
         }
       }
+      if (botRemindersCard) {
+        botRemindersCard.classList.toggle('hidden', !state.isGlobalAdmin);
+      }
+      if (oldEpCard) {
+        oldEpCard.classList.toggle('hidden', !canSeeSettings);
+      }
+      if (adminShortcutsCard) {
+        adminShortcutsCard.classList.toggle('hidden', !state.isGlobalAdmin);
+      }
       if (settingsAccessBtn) {
-        if (state.isOwner) {
-          settingsAccessBtn.classList.remove('hidden');
-        } else {
-          settingsAccessBtn.classList.add('hidden');
-        }
+        settingsAccessBtn.classList.toggle('hidden', !state.isGlobalAdmin);
       }
     }
 
@@ -1454,9 +1511,12 @@
         alert('У вас нет доступа к отчётам.');
         return;
       }
-      if (tabId === 'settings' && !state.isAdmin) {
+      if (tabId === 'settings' && !(state.isGlobalAdmin || state.isCurator)) {
         alert('У вас нет доступа к настройкам.');
         return;
+      }
+      if (state.isCurator && ['search', 'tracking', 'history'].includes(tabId)) {
+        tabId = 'my-tasks';
       }
 
       state.activeTab = tabId;
@@ -2245,13 +2305,13 @@
                   </div>
                 </div>
 
-                ${(state.isAdmin || isCuratorForThis) ? `
+                ${(state.isGlobalAdmin || isCuratorForThis) ? `
                   <div class="pt-2.5 flex items-center justify-between border-t border-white/[0.06] mt-2.5">
                     <button onclick="openDubModalForAnimeId(${ep.anime_id})" class="flex items-center space-x-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      <span>${state.isAdmin ? 'Редактировать релиз' : '✏️ Редактировать каст'}</span>
+                      <span>${state.isGlobalAdmin ? 'Редактировать релиз' : '✏️ Редактировать'}</span>
                     </button>
-                    ${state.isAdmin ? `
+                    ${state.isGlobalAdmin ? `
                       <button onclick="deleteDubSchedule(${ep.anime_id})" class="text-xs text-rose-400 hover:text-rose-300">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                       </button>
@@ -2265,7 +2325,7 @@
       }
     }
 
-    function populateDubCuratorControls(currentCurator) {
+    function populateDubCuratorControls(currentCurator, allowCuratorEdit = state.isGlobalAdmin) {
       const select = document.getElementById('dub-curator-select');
       const input = document.getElementById('dub-curator-input');
       const cleanCurator = String(currentCurator || '').replace(/^@/, '').trim().toLowerCase();
@@ -2281,9 +2341,9 @@
       select.innerHTML = optionsHtml;
       input.value = cleanCurator;
 
-      const isCuratorOnly = !state.isAdmin;
-      select.disabled = isCuratorOnly;
-      input.disabled = isCuratorOnly;
+      const isReadonlyCurator = !allowCuratorEdit;
+      select.disabled = isReadonlyCurator;
+      input.disabled = isReadonlyCurator;
     }
 
     function onDubCuratorSelectChange() {
@@ -2410,7 +2470,7 @@
       document.getElementById('dub-ping-debtors').checked = existingDub ? (existingDub.ping_debtors !== false) : true;
       document.getElementById('dub-track-erai').checked = resolveTrackEraiChecked(existingDub);
 
-      populateDubCuratorControls(existingDub ? existingDub.curator : '');
+      populateDubCuratorControls(existingDub ? existingDub.curator : '', state.isGlobalAdmin || isShowCurator(existingDub));
 
       const selectedActors = existingDub ? parseTokens(existingDub.actors) : [];
       const selectedSubbers = existingDub ? parseTokens(existingDub.subbers) : [];
@@ -2454,7 +2514,8 @@
       if (!item) return;
 
       const existingDub = state.dubScheduleList.find(d => Number(d.anime_id) === Number(item.anime_id));
-      if (!state.isAdmin && !isShowCurator(existingDub)) {
+      const canManageThis = state.isGlobalAdmin || isShowCurator(existingDub);
+      if (!canManageThis) {
         alert('У вас нет прав на сохранение этого релиза.');
         return;
       }
@@ -2462,7 +2523,7 @@
       const hashtagInput = document.getElementById('dub-hashtag').value.trim().replace(/^#/, '');
       const curatorInputVal = document.getElementById('dub-curator-input').value.trim().replace(/^@/, '').toLowerCase();
       const curatorSelectVal = document.getElementById('dub-curator-select').value.trim().replace(/^@/, '').toLowerCase();
-      const curatorFinal = state.isAdmin ? (curatorInputVal || curatorSelectVal) : String(existingDub?.curator || '').replace(/^@/, '').toLowerCase();
+      const curatorFinal = canManageThis ? (curatorInputVal || curatorSelectVal) : String(existingDub?.curator || '').replace(/^@/, '').toLowerCase();
 
       const getCheckedValues = (name) => {
         const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
@@ -2507,8 +2568,13 @@
     }
 
     async function deleteDubSchedule(animeId) {
+      if (!state.isGlobalAdmin) {
+        alert('Удалять релиз может только владелец или админ команды.');
+        return;
+      }
       if (!confirm('Удалить релиз из графиков озвучки?')) return;
       state.dubScheduleList = state.dubScheduleList.filter(d => Number(d.anime_id) !== Number(animeId));
+      recomputeUserPermissions();
       populateOldEpAnimeSelect();
       if (state.activeTab === 'calendar') renderCalendarWidget();
       try {
@@ -2648,7 +2714,7 @@
               </div>
             ` : ''}
           </div>
-          ${state.isOwner ? `
+          ${state.isGlobalAdmin ? `
             <div class="pt-2 border-t border-white/[0.06]">
               <button type="button" onclick="openAdjustStatsModal('${encTarget}')" class="w-full py-2 px-3 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/30 text-violet-200 text-xs font-medium transition text-center">
                 ✏️ Скорректировать статистику
@@ -3554,17 +3620,18 @@
       if (!selectEl) return;
 
       const prevValue = selectEl.value;
-      if (!Array.isArray(state.dubScheduleList) || state.dubScheduleList.length === 0) {
-        selectEl.innerHTML = `<option value="">-- Нет релизов в расписании --</option>`;
+      const sourceShows = getOldEpSelectableShows();
+      if (!Array.isArray(sourceShows) || sourceShows.length === 0) {
+        selectEl.innerHTML = `<option value="">-- Нет доступных релизов в расписании --</option>`;
         return;
       }
 
-      const optionsHtml = state.dubScheduleList
+      const optionsHtml = sourceShows
         .map(show => `<option value="${Number(show.anime_id)}">${escapeReportHtml(show.title || `ID ${show.anime_id}`)}</option>`)
         .join('');
       selectEl.innerHTML = `<option value="">-- Выберите релиз --</option>${optionsHtml}`;
 
-      if (prevValue && state.dubScheduleList.some(s => String(s.anime_id) === String(prevValue))) {
+      if (prevValue && sourceShows.some(s => String(s.anime_id) === String(prevValue))) {
         selectEl.value = prevValue;
       }
     }
@@ -3587,9 +3654,11 @@
     }
 
     async function initSettingsTab() {
-      if (!state.isAdmin) return;
+      if (!state.isGlobalAdmin && !state.isCurator) return;
       updateSettingsTabVisibility();
       populateOldEpAnimeSelect();
+      if (!state.isGlobalAdmin) return;
+
       const statusBox = document.getElementById('settings-auto-ping-status');
       if (statusBox) {
         statusBox.className = 'text-xs px-3.5 py-2.5 rounded-xl border bg-slate-900/70 text-slate-400 border-white/[0.08]';
@@ -3611,7 +3680,7 @@
     }
 
     async function toggleAutoPingDebtors(isChecked) {
-      if (!state.isAdmin) {
+      if (!state.isGlobalAdmin) {
         alert('У вас нет прав администратора.');
         return;
       }
@@ -3633,8 +3702,8 @@
     }
 
     async function sendOldEpisodeToSound() {
-      if (!state.isAdmin) {
-        setOldEpSendStatus('У вас нет прав администратора для отправки файлов.', 'error');
+      if (!state.isGlobalAdmin && !state.isCurator) {
+        setOldEpSendStatus('У вас нет прав для отправки файлов.', 'error');
         return;
       }
 
@@ -3650,6 +3719,12 @@
         setOldEpSendStatus('⚠️ Сначала выберите релиз из списка.', 'error');
         showToast('Выберите релиз из списка');
         selectEl?.focus();
+        return;
+      }
+
+      const canSendSelectedRelease = state.isGlobalAdmin || state.curatedReleases.some(s => Number(s.anime_id) === selectedAnimeId);
+      if (!canSendSelectedRelease) {
+        setOldEpSendStatus('У вас нет прав для отправки файлов по этому релизу.', 'error');
         return;
       }
 
@@ -4080,7 +4155,7 @@
       if (!profileCard || !pendingListEl || !leaderboardListEl) return;
 
       if (ownerAdjustBtn) {
-        if (state.isOwner) {
+        if (state.isGlobalAdmin) {
           ownerAdjustBtn.classList.remove('hidden');
         } else {
           ownerAdjustBtn.classList.add('hidden');
@@ -4257,7 +4332,7 @@
                 <div class="flex items-center gap-2 shrink-0 text-right tabular-nums">
                   <span class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">⚡ ${formatLeaderboardDuration(item.avgMinutes)}</span>
                   <span class="text-[11px] font-medium text-slate-300 min-w-[44px]">${item.totalEpisodes} сер.</span>
-                  ${state.isOwner ? `
+                  ${state.isGlobalAdmin ? `
                     <button type="button" onclick="openAdjustStatsModal('${encTarget}')" title="Скорректировать статистику ${escapeReportHtml(item.nickname)}" aria-label="Скорректировать статистику ${escapeReportHtml(item.nickname)}" class="p-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 text-violet-200 border border-violet-500/30 text-[11px] transition shrink-0">
                       ✏️
                     </button>
@@ -4387,8 +4462,8 @@
     }
 
     function openAdjustStatsModal(encodedTarget = '') {
-      if (!state.isOwner) {
-        alert('Корректировка статистики доступна только владельцу.');
+      if (!state.isGlobalAdmin) {
+        alert('Корректировка статистики доступна только владельцу или админу команды.');
         return;
       }
 
@@ -4513,8 +4588,8 @@
     }
 
     async function deleteTestSubmissionFromStats(mode, keyValue) {
-      if (!state.isOwner) {
-        alert('Удалять сдачи из корректировки статистики может только владелец.');
+      if (!state.isGlobalAdmin) {
+        alert('Удалять сдачи из корректировки статистики может только владелец или админ команды.');
         return;
       }
       if (!confirm('Удалить эту запись из dub_submissions? Она сразу исчезнет из статистики и скорости участника.')) {
@@ -4555,8 +4630,8 @@
     }
 
     async function addManualSubmissionFromStats() {
-      if (!state.isOwner) {
-        alert('Добавлять сдачи вручную через корректировку может только владелец.');
+      if (!state.isGlobalAdmin) {
+        alert('Добавлять сдачи вручную через корректировку может только владелец или админ команды.');
         return;
       }
 
@@ -4776,9 +4851,9 @@
       } catch (e) {}
     }
 
-    // 👥 ACCESS MODAL: ADMINS, REPORT ACCESS & FORUM TOPICS (OWNER ONLY)
+    // 👥 ACCESS MODAL: ADMINS, REPORT ACCESS & FORUM TOPICS (OWNER & GLOBAL ADMINS)
     function openAccessModal() {
-      if (!state.isOwner) return;
+      if (!state.isGlobalAdmin) return;
       renderAdminsList();
       renderForumTopicsList();
       renderSavedGroupsAdminList();
@@ -4792,25 +4867,36 @@
         return;
       }
 
-      container.innerHTML = state.teamAdmins.map(admin => `
+      container.innerHTML = state.teamAdmins.map(admin => {
+        const isOwnerRow = Number(admin.tg_id) === OWNER_ID;
+        return `
         <div class="flex items-center justify-between bg-[#0b0e14] px-3.5 py-2.5 rounded-xl border border-white/[0.08]">
           <div class="flex items-center space-x-2 text-xs text-slate-200">
             <span>${admin.username ? `@${admin.username}` : `ID: ${admin.tg_id}`}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${admin.can_view_reports !== false ? 'bg-indigo-500/20 text-indigo-300' : 'bg-slate-800 text-slate-400'}">📊 Отчёты</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${isOwnerRow ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold' : 'bg-indigo-500/20 text-indigo-300'}">${isOwnerRow ? '👑 Владелец' : '🛡 Полный доступ'}</span>
           </div>
           <div class="flex items-center space-x-2">
-            <button onclick="toggleAdminReportAccess('${admin.id}', ${admin.can_view_reports === false})" class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-700">
-              ${admin.can_view_reports !== false ? 'Забрать отчёты' : 'Дать отчёты'}
-            </button>
-            <button onclick="removeAdmin('${admin.id}')" class="text-rose-400 hover:text-rose-300 p-1">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
+            ${isOwnerRow ? `
+              <span class="text-[10px] text-slate-500 px-2 py-1">Защищён</span>
+            ` : `
+              <button onclick="toggleAdminReportAccess('${admin.id}', ${admin.can_view_reports === false})" class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg hover:bg-slate-700">
+                ${admin.can_view_reports !== false ? 'Забрать отчёты' : 'Дать отчёты'}
+              </button>
+              <button onclick="removeAdmin('${admin.id}')" aria-label="Удалить администратора ${escapeReportHtml(admin.username || admin.tg_id)}" class="text-rose-400 hover:text-rose-300 p-1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            `}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function toggleAdminReportAccess(adminId, canView) {
+      if (!state.isGlobalAdmin) return;
+      const target = state.teamAdmins.find(a => String(a.id) === String(adminId));
+      if (target && Number(target.tg_id) === OWNER_ID) return;
+
       state.teamAdmins = state.teamAdmins.map(a => String(a.id) === String(adminId) ? { ...a, can_view_reports: canView } : a);
       renderAdminsList();
 
@@ -4912,6 +4998,7 @@
     }
 
     async function addNewAdmin() {
+      if (!state.isGlobalAdmin) return;
       const val = document.getElementById('newAdminInput').value.trim().replace(/^@/, '');
       const canReport = document.getElementById('newAdminCanReport').checked;
       if (!val) return;
@@ -4929,7 +5016,7 @@
 
         document.getElementById('newAdminInput').value = '';
         renderAdminsList();
-        updateRoleHeaderUI();
+        recomputeUserPermissions();
         alert('Права успешно выданы!');
       } catch (err) {
         alert('Ошибка выдачи прав: ' + err.message);
@@ -4937,10 +5024,16 @@
     }
 
     async function removeAdmin(rowId) {
+      if (!state.isGlobalAdmin) return;
+      const target = state.teamAdmins.find(a => String(a.id) === String(rowId));
+      if (target && Number(target.tg_id) === OWNER_ID) {
+        alert('Нельзя удалить владельца из списка администраторов.');
+        return;
+      }
       if (!confirm('Забрать права у пользователя?')) return;
       state.teamAdmins = state.teamAdmins.filter(a => String(a.id) !== String(rowId));
       renderAdminsList();
-      updateRoleHeaderUI();
+      recomputeUserPermissions();
 
       try {
         await supabaseClient.from('team_admins').delete().match({ id: rowId });
