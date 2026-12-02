@@ -317,6 +317,47 @@
       </div>
     </div>
 
+    <!-- TAB 8: MY TASKS & TEAM SPEED LEADERBOARD (All Members) -->
+    <div id="tab-my-tasks" class="space-y-5 hidden">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">🎙 Мои задачи</h2>
+          <p class="text-xs text-slate-400">Личный кабинет даббера и рейтинг скорости команды</p>
+        </div>
+        <button type="button" id="btn-refresh-my-tasks" onclick="initMyTasksTab(true)" aria-label="Обновить мои задачи" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#151a24] hover:bg-slate-800 border border-white/[0.08] text-xs font-medium text-indigo-300 transition shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Обновить</span>
+        </button>
+      </div>
+
+      <!-- Current User Profile & Personal Stats -->
+      <div id="my-tasks-profile-card" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Block 1: Pending Active Tasks -->
+      <div id="my-tasks-active-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-amber-300">⏳ Мои активные задачи (что нужно сдать)</h3>
+          <span id="my-tasks-pending-count" class="text-xs font-semibold text-slate-400 tabular-nums whitespace-nowrap shrink-0">0 задач</span>
+        </div>
+        <div id="my-tasks-pending-list" class="space-y-2.5">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Block 2: Team Speed Leaderboard (30 Days) -->
+      <div id="my-tasks-leaderboard-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-white">🏆 Стахановцы месяца (Топ скорости команды за 30 дней)</h3>
+          <p class="text-[11px] text-slate-400">Среднее время сдачи дорожки после выхода субтитров</p>
+        </div>
+        <div id="my-tasks-leaderboard-list" class="space-y-2.5">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- MODALS -->
@@ -601,6 +642,12 @@
           <p class="text-slate-400">Бот автоматически отметит зачёт фикса и позовёт звукаря, когда все правки будут сданы.</p>
         </div>
 
+        <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
+          <h4 class="font-bold text-cyan-300 text-sm">5. 🎙 Личный кабинет и рейтинг (/мое, /топ):</h4>
+          <p><code class="text-indigo-400 font-bold">/мое</code> — напишите боту в личку, чтобы увидеть все свои текущие долги по сериям и фиксам и личную статистику.</p>
+          <p><code class="text-indigo-400 font-bold">/топ</code> — рейтинг самых быстрых дабберов и лидеров по количеству серий за месяц.</p>
+        </div>
+
         <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-1.5">
           <h4 class="font-bold text-slate-200 text-xs">📊 Отчёты в ЛС:</h4>
           <p class="text-slate-400">Кураторы и участники с доступом к отчётам должны один раз нажать <code class="text-indigo-400">/start</code> в личных сообщениях с ботом, чтобы получать сводки после каждой сдачи.</p>
@@ -721,34 +768,38 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation Bar (7 Tabs) -->
+  <!-- Bottom Navigation Bar (8 Tabs) -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#151a24]/95 backdrop-blur-md border-t border-white/[0.08] px-1 sm:px-4 py-1.5 sm:py-2" style="padding-bottom: env(safe-area-inset-bottom);">
-    <div class="max-w-xl mx-auto flex justify-around items-center w-full">
-      <button onclick="switchTab('search')" id="nav-search" class="flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-indigo-400 bg-indigo-600/10">
+    <div class="max-w-2xl mx-auto flex justify-around items-center w-full">
+      <button onclick="switchTab('my-tasks')" id="nav-my-tasks" aria-label="Мои задачи" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Мои задачи</span>
+      </button>
+      <button onclick="switchTab('search')" id="nav-search" aria-label="Поиск" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-indigo-400 bg-indigo-600/10">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Поиск</span>
       </button>
-      <button onclick="switchTab('tracking')" id="nav-tracking" class="flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('tracking')" id="nav-tracking" aria-label="Отслеживаю" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Отслеживаю</span>
       </button>
-      <button onclick="switchTab('calendar')" id="nav-calendar" class="flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('calendar')" id="nav-calendar" aria-label="Календарь" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Календарь</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('history')" id="nav-history" aria-label="История" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">История</span>
       </button>
-      <button onclick="switchTab('team')" id="nav-team" class="flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('team')" id="nav-team" aria-label="Команда" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Команда</span>
       </button>
-      <button onclick="switchTab('reports')" id="nav-reports" class="flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('reports')" id="nav-reports" aria-label="Отчёты" class="hidden flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Отчёты</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="hidden flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('settings')" id="nav-settings" aria-label="Настройки" class="hidden flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Настройки</span>
       </button>
@@ -852,7 +903,7 @@
       const monthNum = parseInt(parts[1], 10);
       const day = parts[2];
 
-      if (day === '01' && (status === 'anons' || !dateStr.includes('T'))) {
+      if (day === '01' && !dateStr.includes('T')) {
         return {
           text: `Дата неизвестна (${monthsNom[monthNum - 1]} ${year})`,
           isExact: false
@@ -1071,7 +1122,8 @@
       }
 
       await loadAppData();
-      switchTab('search');
+      const defaultStartTab = state.isAdmin ? 'search' : 'my-tasks';
+      switchTab(defaultStartTab);
       loadPopularFeed();
     });
 
@@ -1170,7 +1222,7 @@
       }
     }
 
-    // SWITCH TABS (7 Tabs including Reports & Settings)
+    // SWITCH TABS (8 Tabs including My Tasks, Reports & Settings)
     function switchTab(tabId) {
       if (tabId === 'reports' && !state.canViewReports) {
         alert('У вас нет доступа к отчётам.');
@@ -1182,13 +1234,13 @@
       }
 
       state.activeTab = tabId;
-      ['search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'].forEach(t => {
+      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           const isHidden = navBtn.classList.contains('hidden');
-          navBtn.className = "flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200";
+          navBtn.className = "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200";
           if (isHidden) navBtn.classList.add('hidden');
           const svg = navBtn.querySelector('svg');
           if (svg) svg.style.strokeWidth = "1.75";
@@ -1201,12 +1253,13 @@
       const activeNav = document.getElementById(`nav-${tabId}`);
       if (activeNav) {
         const isHidden = activeNav.classList.contains('hidden');
-        activeNav.className = "flex-1 min-w-0 flex flex-col items-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-indigo-400 bg-indigo-600/10";
+        activeNav.className = "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-indigo-400 bg-indigo-600/10";
         if (isHidden) activeNav.classList.add('hidden');
         const svg = activeNav.querySelector('svg');
         if (svg) svg.style.strokeWidth = "2.5";
       }
 
+      if (tabId === 'my-tasks') initMyTasksTab();
       if (tabId === 'tracking') renderTracking();
       if (tabId === 'calendar') renderCalendarWidget();
       if (tabId === 'history') renderHistory();
@@ -2551,22 +2604,22 @@
       }
     }
 
-    function resolveTeamMemberByToken(token) {
+    function resolveTeamMemberByToken(token, membersList = state.teamMembers) {
       const clean = String(token || '').replace(/^@/, '').trim().toLowerCase();
       if (!clean) return null;
-      return state.teamMembers.find(m =>
+      return (membersList || []).find(m =>
         (m.username && m.username.replace(/^@/, '').trim().toLowerCase() === clean) ||
         (m.nickname && m.nickname.trim().toLowerCase() === clean)
       ) || null;
     }
 
-    function isSamePersonToken(tokenA, tokenB) {
+    function isSamePersonToken(tokenA, tokenB, membersList = state.teamMembers) {
       const cleanA = String(tokenA || '').replace(/^@/, '').trim().toLowerCase();
       const cleanB = String(tokenB || '').replace(/^@/, '').trim().toLowerCase();
       if (!cleanA || !cleanB) return false;
       if (cleanA === cleanB) return true;
-      const memberA = resolveTeamMemberByToken(cleanA);
-      const memberB = resolveTeamMemberByToken(cleanB);
+      const memberA = resolveTeamMemberByToken(cleanA, membersList);
+      const memberB = resolveTeamMemberByToken(cleanB, membersList);
       if (memberA && memberB && String(memberA.id) === String(memberB.id)) return true;
       if (memberA) {
         const u = String(memberA.username || '').replace(/^@/, '').trim().toLowerCase();
@@ -3310,6 +3363,516 @@
           btnEl.disabled = false;
           btnEl.innerHTML = origBtnHtml;
         }
+      }
+    }
+
+    // 🎙 MY TASKS & TEAM SPEED LEADERBOARD TAB (All Members)
+    function parseUtcTimestampMs(ts) {
+      if (!ts) return null;
+      try {
+        let raw = String(ts).trim();
+        if (!raw) return null;
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(raw)) {
+          raw = raw.replace(' ', 'T');
+        }
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) {
+          raw += 'Z';
+        }
+        const ms = Date.parse(raw);
+        return Number.isNaN(ms) ? null : ms;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function formatLeaderboardDuration(avgMinutes) {
+      const totalMin = Math.max(0, Math.round(avgMinutes));
+      const hours = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      if (hours > 0) {
+        return `${hours} ч ${mins} мин`;
+      }
+      return `${mins} мин`;
+    }
+
+    function isSubberOnlyInReleaseForUser(token, show, extraSubbersRaw = '', membersList = state.teamMembers) {
+      const clean = String(token || '').replace(/^@/, '').trim().toLowerCase();
+      if (!clean) return false;
+      const member = resolveTeamMemberByToken(clean, membersList);
+      const roles = parseMemberRoles(member?.role || '');
+
+      const releaseActors = parseTokens(show?.actors || '').map(t => t.toLowerCase());
+      const releaseSubbers = [
+        ...parseTokens(show?.subbers || ''),
+        ...parseTokens(extraSubbersRaw || '')
+      ].map(t => t.toLowerCase());
+
+      const inActors = releaseActors.some(tok => isSamePersonToken(tok, clean, membersList));
+      const inSubbers = releaseSubbers.some(tok => isSamePersonToken(tok, clean, membersList));
+
+      if (inSubbers && !inActors) return true;
+      if (roles.includes('subber') && !roles.includes('actor') && !inActors) return true;
+      return false;
+    }
+
+    function computePersonalTasksData(currentUser, teamMembers, dubScheduleList, episodeCasts, dubSubmissions, dubFixes) {
+      const membersList = teamMembers || [];
+      const currentUsername = String(currentUser?.username || '').replace(/^@/, '').trim().toLowerCase();
+      const currentUserId = Number(currentUser?.id || 0);
+
+      let member = currentUsername ? resolveTeamMemberByToken(currentUsername, membersList) : null;
+      if (!member && currentUserId > 0) {
+        member = membersList.find(m => m.tg_id && Number(m.tg_id) === currentUserId) || null;
+      }
+
+      const memberUsername = String(member?.username || currentUsername || '').replace(/^@/, '').trim().toLowerCase();
+      const displayNickname = String(member?.nickname || currentUser?.first_name || memberUsername || '').trim();
+
+      const userTokens = new Set();
+      if (currentUsername) userTokens.add(currentUsername);
+      if (memberUsername) userTokens.add(memberUsername);
+      if (member?.nickname) userTokens.add(String(member.nickname).trim().toLowerCase());
+      if (currentUserId > 0) userTokens.add(`id_${currentUserId}`);
+
+      const matchesUserToken = (tok) => {
+        const clean = String(tok || '').replace(/^@/, '').trim().toLowerCase();
+        if (!clean || userTokens.size === 0) return false;
+        if (userTokens.has(clean)) return true;
+        return Array.from(userTokens).some(ut => isSamePersonToken(clean, ut, membersList));
+      };
+
+      const showsById = new Map();
+      (dubScheduleList || []).forEach(s => {
+        if (s?.anime_id !== undefined && s?.anime_id !== null) {
+          showsById.set(Number(s.anime_id), s);
+        }
+      });
+
+      const submittedActorKeys = new Set();
+      const allUserSubmittedKeys = new Set();
+
+      (dubSubmissions || []).forEach(s => {
+        if (s?.anime_id === undefined || s?.anime_id === null || !s?.ep_num) return;
+        if (matchesUserToken(s.username) || matchesUserToken(s.nickname)) {
+          const epKey = `${Number(s.anime_id)}:${Number(s.ep_num)}`;
+          allUserSubmittedKeys.add(epKey);
+          const rType = s.role_type || s.file_type || '';
+          if (rType === 'actor') {
+            submittedActorKeys.add(epKey);
+          }
+        }
+      });
+
+      const pendingTasks = [];
+      const seenTrackKeys = new Set();
+
+      (episodeCasts || []).forEach(castRow => {
+        const animeId = Number(castRow?.anime_id);
+        const epNum = Number(castRow?.ep_num);
+        if (!animeId || !epNum) return;
+
+        const epKey = `${animeId}:${epNum}`;
+        if (seenTrackKeys.has(epKey)) return;
+
+        const show = showsById.get(animeId) || null;
+        const castActors = parseTokens(castRow.actors || '');
+        const matchedTok = castActors.find(tok => matchesUserToken(tok));
+        if (!matchedTok) return;
+
+        if (isSubberOnlyInReleaseForUser(matchedTok, show, castRow.subbers || '', membersList)) return;
+        if (submittedActorKeys.has(epKey)) return;
+
+        seenTrackKeys.add(epKey);
+        pendingTasks.push({
+          type: 'track',
+          anime_id: animeId,
+          ep_num: epNum,
+          title: show?.title || `Релиз #${animeId}`,
+          poster: show?.poster || '',
+          hashtag: show?.hashtag || '',
+          started_at: castRow.started_at || '',
+          comment: ''
+        });
+      });
+
+      const doneFixKeys = new Set();
+      (dubFixes || []).forEach(fx => {
+        const animeId = Number(fx?.anime_id);
+        const epNum = Number(fx?.ep_num);
+        if (!animeId || !epNum) return;
+        if (!(matchesUserToken(fx.username) || matchesUserToken(fx.nickname))) return;
+
+        if (fx.is_done === true) {
+          doneFixKeys.add(`${animeId}:${epNum}`);
+        } else {
+          const show = showsById.get(animeId) || null;
+          pendingTasks.push({
+            type: 'fix',
+            anime_id: animeId,
+            ep_num: epNum,
+            title: show?.title || `Релиз #${animeId}`,
+            poster: show?.poster || '',
+            hashtag: show?.hashtag || '',
+            started_at: fx.created_at || '',
+            comment: fx.comment || ''
+          });
+        }
+      });
+
+      pendingTasks.sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'fix' ? -1 : 1;
+        const titleCmp = String(a.title || '').localeCompare(String(b.title || ''), 'ru');
+        if (titleCmp !== 0) return titleCmp;
+        return a.ep_num - b.ep_num;
+      });
+
+      return {
+        isIdentified: userTokens.size > 0,
+        member,
+        memberUsername,
+        displayNickname,
+        rolesRaw: member?.role || '',
+        pendingTasks,
+        totalSubmittedEpisodes: allUserSubmittedKeys.size,
+        totalDoneFixes: doneFixKeys.size
+      };
+    }
+
+    function computeTeamSpeedLeaderboard(episodeCasts, dubSubmissions, teamMembers, nowMs = Date.now()) {
+      const membersList = teamMembers || [];
+      const cutoffMs = nowMs - 30 * 24 * 60 * 60 * 1000;
+      const castStartedMap = new Map();
+
+      (episodeCasts || []).forEach(c => {
+        const animeId = Number(c?.anime_id);
+        const epNum = Number(c?.ep_num);
+        if (!animeId || !epNum) return;
+        const startMs = parseUtcTimestampMs(c.started_at);
+        if (startMs !== null) {
+          castStartedMap.set(`${animeId}:${epNum}`, startMs);
+        }
+      });
+
+      const actorEpSubmissions = new Map();
+      const actorDisplayMap = new Map();
+
+      (dubSubmissions || []).forEach(s => {
+        const rType = s?.role_type || s?.file_type || '';
+        if (rType !== 'actor') return;
+        const animeId = Number(s?.anime_id);
+        const epNum = Number(s?.ep_num);
+        if (!animeId || !epNum) return;
+
+        const subMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
+        if (subMs === null || subMs < cutoffMs) return;
+
+        const rawUname = String(s.username || '').replace(/^@/, '').trim().toLowerCase();
+        const rawNick = String(s.nickname || '').trim();
+        const member = (rawUname ? resolveTeamMemberByToken(rawUname, membersList) : null) || (rawNick ? resolveTeamMemberByToken(rawNick, membersList) : null);
+
+        const canonKey = String(
+          (member?.username ? member.username : '') ||
+          (member?.nickname ? member.nickname : '') ||
+          rawUname ||
+          rawNick
+        ).replace(/^@/, '').trim().toLowerCase();
+        if (!canonKey) return;
+
+        const displayNick = String(
+          (member?.nickname ? member.nickname : '') ||
+          rawNick ||
+          canonKey
+        ).trim();
+        const displayUname = String(
+          (member?.username ? member.username : '') ||
+          rawUname
+        ).replace(/^@/, '').trim().toLowerCase();
+
+        actorDisplayMap.set(canonKey, { nickname: displayNick, username: displayUname });
+
+        const epKey = `${canonKey}::${animeId}::${epNum}`;
+        const prevMs = actorEpSubmissions.get(epKey);
+        if (prevMs === undefined || subMs < prevMs) {
+          actorEpSubmissions.set(epKey, subMs);
+        }
+      });
+
+      const statsByActor = new Map();
+      actorEpSubmissions.forEach((subMs, epKey) => {
+        const [canonKey, animeIdStr, epNumStr] = epKey.split('::');
+        if (!statsByActor.has(canonKey)) {
+          const disp = actorDisplayMap.get(canonKey) || { nickname: canonKey, username: '' };
+          statsByActor.set(canonKey, {
+            canonKey,
+            nickname: disp.nickname,
+            username: disp.username,
+            totalEpisodes: 0,
+            diffs: []
+          });
+        }
+        const entry = statsByActor.get(canonKey);
+        entry.totalEpisodes += 1;
+
+        const startMs = castStartedMap.get(`${animeIdStr}:${epNumStr}`);
+        if (startMs !== undefined) {
+          const diffMin = (subMs - startMs) / 60000;
+          if (diffMin >= 0 && diffMin <= 10080) {
+            entry.diffs.push(diffMin);
+          }
+        }
+      });
+
+      const speedLeaders = [];
+      const activityLeaders = [];
+
+      statsByActor.forEach(entry => {
+        const avgMinutes = entry.diffs.length > 0
+          ? entry.diffs.reduce((acc, v) => acc + v, 0) / entry.diffs.length
+          : null;
+
+        if (avgMinutes !== null) {
+          speedLeaders.push({
+            canonKey: entry.canonKey,
+            nickname: entry.nickname,
+            username: entry.username,
+            avgMinutes,
+            speedEpisodes: entry.diffs.length,
+            totalEpisodes: entry.totalEpisodes
+          });
+        }
+
+        activityLeaders.push({
+          canonKey: entry.canonKey,
+          nickname: entry.nickname,
+          username: entry.username,
+          avgMinutes,
+          totalEpisodes: entry.totalEpisodes
+        });
+      });
+
+      speedLeaders.sort((a, b) => {
+        if (a.avgMinutes !== b.avgMinutes) return a.avgMinutes - b.avgMinutes;
+        if (b.totalEpisodes !== a.totalEpisodes) return b.totalEpisodes - a.totalEpisodes;
+        return a.nickname.localeCompare(b.nickname, 'ru');
+      });
+
+      activityLeaders.sort((a, b) => {
+        if (b.totalEpisodes !== a.totalEpisodes) return b.totalEpisodes - a.totalEpisodes;
+        const aAvg = a.avgMinutes !== null ? a.avgMinutes : Infinity;
+        const bAvg = b.avgMinutes !== null ? b.avgMinutes : Infinity;
+        if (aAvg !== bAvg) return aAvg - bAvg;
+        return a.nickname.localeCompare(b.nickname, 'ru');
+      });
+
+      return { speedLeaders, activityLeaders };
+    }
+
+    function renderMyTasksTab() {
+      const profileCard = document.getElementById('my-tasks-profile-card');
+      const pendingCountEl = document.getElementById('my-tasks-pending-count');
+      const pendingListEl = document.getElementById('my-tasks-pending-list');
+      const leaderboardListEl = document.getElementById('my-tasks-leaderboard-list');
+      if (!profileCard || !pendingListEl || !leaderboardListEl) return;
+
+      const personal = computePersonalTasksData(
+        state.tgUser,
+        state.teamMembers,
+        state.dubScheduleList,
+        state.episodeCasts,
+        state.dubSubmissions,
+        state.dubFixes
+      );
+
+      if (personal.isIdentified) {
+        const nickText = escapeReportHtml(personal.displayNickname || 'Участник команды');
+        const unameTag = personal.memberUsername ? `@${escapeReportHtml(personal.memberUsername)}` : `ID: ${Number(state.tgUser?.id || 0)}`;
+        profileCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-bold text-white">${nickText}</h3>
+                <span class="text-xs font-mono text-indigo-300">${unameTag}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${formatRoleBadgesHtml(personal.rolesRaw)}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-center">
+                <div class="text-sm font-bold text-amber-300 tabular-nums">${personal.pendingTasks.length}</div>
+                <div class="text-[10px] text-slate-400">В работе</div>
+              </div>
+              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-center">
+                <div class="text-sm font-bold text-emerald-400 tabular-nums">${personal.totalSubmittedEpisodes}</div>
+                <div class="text-[10px] text-slate-400">Сдано серий</div>
+              </div>
+              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-center">
+                <div class="text-sm font-bold text-indigo-300 tabular-nums">${personal.totalDoneFixes}</div>
+                <div class="text-[10px] text-slate-400">Фиксов</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        profileCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-white">Профиль не определён автоматически</h3>
+              <p class="text-xs text-slate-400">Откройте Anisync через Telegram-бота с активным @username, чтобы увидеть персональные долги по дорожкам и фиксам.</p>
+            </div>
+            <button type="button" onclick="openInstructionModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-200 text-xs font-medium transition whitespace-nowrap shrink-0">
+              📖 Как сдавать файлы
+            </button>
+          </div>
+        `;
+      }
+
+      if (pendingCountEl) {
+        pendingCountEl.innerText = `${personal.pendingTasks.length} активн.`;
+      }
+
+      if (!personal.isIdentified) {
+        pendingListEl.innerHTML = `
+          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
+            Войдите через Telegram с привязанным @username или напишите боту в личку команду <code class="text-indigo-300 font-bold">/мое</code>.
+          </div>
+        `;
+      } else if (personal.pendingTasks.length === 0) {
+        pendingListEl.innerHTML = `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center text-xs font-medium text-emerald-300">
+            🎉 У тебя сейчас нет несданных дорожек и фиксов, ты молодец!
+          </div>
+        `;
+      } else {
+        pendingListEl.innerHTML = personal.pendingTasks.map(task => {
+          const isFix = task.type === 'fix';
+          const badgeHtml = isFix
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold whitespace-nowrap">🛠 ФИКС / правка</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold whitespace-nowrap">🎭 Основная дорожка</span>`;
+          const startedTimeStr = task.started_at ? formatFixTime(task.started_at) : '';
+          const tagStr = task.hashtag ? `#${String(task.hashtag).replace(/^#/, '')}` : '';
+
+          return `
+            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 flex items-center gap-3">
+              ${renderPosterHtml(task.poster, task.title, 'w-12 h-16')}
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <h4 class="font-semibold text-xs text-white truncate">${escapeReportHtml(task.title)}</h4>
+                  <span class="text-[11px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-lg tabular-nums shrink-0">Серия ${task.ep_num}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${badgeHtml}
+                  ${startedTimeStr ? `<span class="text-[11px] text-slate-400">Сабы с ${escapeReportHtml(startedTimeStr)}</span>` : ''}
+                </div>
+                ${task.comment ? `<p class="text-[11px] text-rose-200/90 truncate">💬 ${escapeReportHtml(task.comment)}</p>` : ''}
+                ${tagStr ? `
+                  <div class="pt-0.5">
+                    <button type="button" onclick="copyToClipboard('${escapeReportHtml(tagStr)}')" class="text-[10px] font-mono text-indigo-300 hover:text-indigo-200 underline decoration-indigo-500/40">
+                      ${escapeReportHtml(tagStr)} · скопировать тег
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const { speedLeaders, activityLeaders } = computeTeamSpeedLeaderboard(
+        state.episodeCasts,
+        state.dubSubmissions,
+        state.teamMembers
+      );
+
+      if (speedLeaders.length === 0 && activityLeaders.length === 0) {
+        leaderboardListEl.innerHTML = `
+          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
+            За последние 30 дней пока недостаточно данных о сдачах дорожек.
+          </div>
+        `;
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const currentKey = String(personal.memberUsername || getCurrentUsername() || '').toLowerCase();
+
+      const speedRowsHtml = speedLeaders.length > 0
+        ? speedLeaders.slice(0, 10).map((item, idx) => {
+            const rankBadge = idx < 3 ? medals[idx] : `${idx + 1}.`;
+            const isMe = currentKey && (item.canonKey === currentKey || item.username === currentKey);
+            return `
+              <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/15 border-indigo-500/40' : 'bg-[#0b0e14] border-white/[0.08]'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 text-center text-sm font-bold text-slate-300 tabular-nums shrink-0">${rankBadge}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-white truncate">
+                      ${escapeReportHtml(item.nickname)}
+                      ${isMe ? '<span class="text-[10px] text-indigo-300 ml-1">(Вы)</span>' : ''}
+                    </div>
+                    ${item.username ? `<div class="text-[10px] font-mono text-slate-400 truncate">@${escapeReportHtml(item.username)}</div>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0 text-right tabular-nums">
+                  <span class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">⚡ ${formatLeaderboardDuration(item.avgMinutes)}</span>
+                  <span class="text-[11px] font-medium text-slate-300 min-w-[46px]">${item.totalEpisodes} сер.</span>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">Пока нет сдач с привязкой ко времени выхода сабов за последние 30 дней.</div>`;
+
+      const activityRowsHtml = activityLeaders.length > 0
+        ? `
+          <div class="pt-3 border-t border-white/[0.08] space-y-2">
+            <h4 class="text-xs font-bold text-indigo-300">🎬 Лидеры по количеству серий за 30 дней</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${activityLeaders.slice(0, 6).map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs">
+                  <span class="text-slate-200 font-medium truncate tabular-nums">${idx + 1}. ${escapeReportHtml(item.nickname)}</span>
+                  <span class="text-indigo-300 font-bold tabular-nums shrink-0">${item.totalEpisodes} сер.</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      leaderboardListEl.innerHTML = `
+        <div class="space-y-2">
+          ${speedRowsHtml}
+        </div>
+        ${activityRowsHtml}
+      `;
+    }
+
+    async function initMyTasksTab(showRefreshToast = false) {
+      const btn = document.getElementById('btn-refresh-my-tasks');
+      if (btn) btn.disabled = true;
+
+      renderMyTasksTab();
+
+      try {
+        const [castsRes, subsRes, fixesRes, schRes, membersRes] = await Promise.all([
+          supabaseClient.from('episode_casts').select('*'),
+          supabaseClient.from('dub_submissions').select('*'),
+          supabaseClient.from('dub_fixes').select('*'),
+          supabaseClient.from('dub_schedule').select('*'),
+          supabaseClient.from('team_members').select('*')
+        ]);
+
+        if (!castsRes.error && Array.isArray(castsRes.data)) state.episodeCasts = castsRes.data;
+        if (!subsRes.error && Array.isArray(subsRes.data)) state.dubSubmissions = subsRes.data;
+        if (!fixesRes.error && Array.isArray(fixesRes.data)) state.dubFixes = fixesRes.data;
+        if (!schRes.error && Array.isArray(schRes.data)) state.dubScheduleList = schRes.data;
+        if (!membersRes.error && Array.isArray(membersRes.data)) state.teamMembers = membersRes.data;
+
+        renderMyTasksTab();
+        if (showRefreshToast) showToast('Задачи и топ обновлены');
+      } catch (err) {
+        console.warn('Failed to refresh My Tasks tab:', err);
+        if (showRefreshToast) showToast('Не удалось обновить данные', 2500);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
