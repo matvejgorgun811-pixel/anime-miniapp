@@ -466,6 +466,10 @@
 
       <div class="space-y-3.5">
         <div>
+          <label class="text-xs font-semibold text-slate-300 mb-1 block">🌐 Английское / ромадзи название (для поиска равок на Erai-raws)</label>
+          <input type="text" id="dub-en-title" oninput="this.dataset.userEdited='true'" placeholder="Например: Black Clover 2nd Season" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
           <label class="text-xs font-semibold text-slate-300 mb-1 block">Хештег для сдачи файлов (#hashtag)</label>
           <input type="text" id="dub-hashtag" placeholder="#svadba_svetlyachkov" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono" />
         </div>
@@ -517,6 +521,11 @@
         <label class="flex items-center space-x-3 cursor-pointer bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] hover:border-indigo-500/40 transition">
           <input type="checkbox" id="dub-ping-debtors" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-[#0b0e14] border-white/20 shrink-0" />
           <span class="text-xs text-slate-200 leading-snug">🔔 Авто-напоминания должникам в чате (пинать, кто не сдал дорогу)</span>
+        </label>
+
+        <label class="flex items-center space-x-3 cursor-pointer bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] hover:border-indigo-500/40 transition">
+          <input type="checkbox" id="dub-track-erai" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-[#0b0e14] border-white/20 shrink-0" />
+          <span class="text-xs text-slate-200 leading-snug">📡 Отслеживать выход равок и сабов на Erai-raws (сообщать в тему)</span>
         </label>
       </div>
 
@@ -2199,6 +2208,11 @@
           const pingBadgeHtml = pingDebtorsEnabled
             ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">🔔 Авто-пинок вкл.</span>`
             : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/[0.08]">🔕 Авто-пинок выкл.</span>`;
+          const eraiEnabled = ep.track_erai !== false;
+          const safeEnTitle = String(ep.en_title || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const eraiBadgeHtml = eraiEnabled
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20" title="${safeEnTitle ? 'Erai-raws: ' + safeEnTitle : 'Erai-raws включён'}">📡 Erai-raws</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-500 border border-white/[0.08]">📡 Erai выкл.</span>`;
 
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-md">
@@ -2227,7 +2241,7 @@
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                       <span>Время выхода: ${ep.time_str}</span>
                     </div>
-                    ${pingBadgeHtml}
+                    <div class="flex flex-wrap items-center gap-1.5">${pingBadgeHtml}${eraiBadgeHtml}</div>
                   </div>
                 </div>
 
@@ -2284,6 +2298,60 @@
       select.value = hasOption ? cleanVal : '';
     }
 
+    function pickOriginalShikimoriTitle(animeObj) {
+      if (!animeObj) return '';
+      const name = String(animeObj.name || '').trim();
+      if (name) return name;
+      if (Array.isArray(animeObj.english) && animeObj.english.length > 0) {
+        const eng = String(animeObj.english[0] || '').trim();
+        if (eng) return eng;
+      }
+      return String(animeObj.en_title || '').trim();
+    }
+
+    function resolveInitialDubEnTitle(item, existingDub, searchResults = []) {
+      const saved = existingDub ? String(existingDub.en_title || '').trim() : '';
+      if (saved) return saved;
+      const fromItem = pickOriginalShikimoriTitle(item);
+      if (fromItem) return fromItem;
+      const targetId = Number(item?.anime_id || item?.id || 0);
+      if (targetId && Array.isArray(searchResults)) {
+        const found = searchResults.find(s => Number(s.id) === targetId);
+        const fromSearch = pickOriginalShikimoriTitle(found);
+        if (fromSearch) return fromSearch;
+      }
+      return '';
+    }
+
+    function resolveTrackEraiChecked(existingDub) {
+      return existingDub ? (existingDub.track_erai !== false) : true;
+    }
+
+    async function autoFillDubEnTitleFromShikimori(animeId) {
+      const input = document.getElementById('dub-en-title');
+      if (!input || !animeId) return '';
+      const defaultPlaceholder = 'Например: Black Clover 2nd Season';
+      input.placeholder = 'Загрузка названия с Shikimori...';
+      try {
+        const shikiAnime = await fetchShiki(`animes/${animeId}`);
+        const resolved = pickOriginalShikimoriTitle(shikiAnime);
+        if (
+          resolved &&
+          state.dubModalAnime &&
+          Number(state.dubModalAnime.anime_id) === Number(animeId) &&
+          input.dataset.userEdited !== 'true' &&
+          !input.value.trim()
+        ) {
+          input.value = resolved;
+        }
+        return resolved;
+      } catch (e) {
+        return '';
+      } finally {
+        if (input) input.placeholder = defaultPlaceholder;
+      }
+    }
+
     function openDubModalForAnimeId(animeId) {
       const existingDub = state.dubScheduleList.find(d => Number(d.anime_id) === Number(animeId));
       const trackedItem = state.trackingList.find(t => Number(t.anime_id) === Number(animeId));
@@ -2295,7 +2363,7 @@
         return;
       }
 
-      openDubModalWithData(baseItem, existingDub);
+      return openDubModalWithData(baseItem, existingDub);
     }
 
     async function openDubModalForTracking(animeId) {
@@ -2303,11 +2371,18 @@
       if (!item) return;
 
       const existingDub = state.dubScheduleList.find(d => Number(d.anime_id) === Number(animeId));
-      openDubModalWithData(item, existingDub);
+      const fillPromise = openDubModalWithData(item, existingDub);
+      if (fillPromise) await fillPromise;
     }
 
     function openDubModalWithData(item, existingDub) {
       state.dubModalAnime = item;
+
+      const enTitleInput = document.getElementById('dub-en-title');
+      const initialEnTitle = resolveInitialDubEnTitle(item, existingDub, state.searchResults);
+      enTitleInput.dataset.userEdited = 'false';
+      enTitleInput.placeholder = 'Например: Black Clover 2nd Season';
+      enTitleInput.value = initialEnTitle;
 
       const defaultHashtag = (existingDub && existingDub.hashtag) ? existingDub.hashtag : transliterate(item.title || '');
       document.getElementById('dub-hashtag').value = defaultHashtag;
@@ -2333,6 +2408,7 @@
       document.getElementById('dub-total-eps').value = (existingDub && existingDub.total_episodes) ? existingDub.total_episodes : (item.episodes || 12);
       document.getElementById('dub-notify-min').value = (existingDub && existingDub.notify_before_min) ? existingDub.notify_before_min : 30;
       document.getElementById('dub-ping-debtors').checked = existingDub ? (existingDub.ping_debtors !== false) : true;
+      document.getElementById('dub-track-erai').checked = resolveTrackEraiChecked(existingDub);
 
       populateDubCuratorControls(existingDub ? existingDub.curator : '');
 
@@ -2345,6 +2421,11 @@
       renderTeamCheckboxes('dub-sound-checkboxes', 'sound', selectedSound);
 
       document.getElementById('modal-dub').classList.remove('hidden');
+
+      if (!initialEnTitle && item.anime_id) {
+        return autoFillDubEnTitleFromShikimori(item.anime_id);
+      }
+      return null;
     }
 
     function renderTeamCheckboxes(containerId, role, selectedList) {
@@ -2391,6 +2472,7 @@
       const dubRecord = {
         anime_id: Number(item.anime_id),
         title: item.title,
+        en_title: (document.getElementById('dub-en-title')?.value || '').trim(),
         poster: item.poster,
         hashtag: hashtagInput || transliterate(item.title),
         start_ep: parseInt(document.getElementById('dub-start-ep').value) || 1,
@@ -2402,6 +2484,7 @@
         sound_engineers: getCheckedValues('dub_team_sound'),
         notify_before_min: parseInt(document.getElementById('dub-notify-min').value) || 30,
         ping_debtors: document.getElementById('dub-ping-debtors').checked,
+        track_erai: Boolean(document.getElementById('dub-track-erai')?.checked),
         notify_target: 'group',
         last_notified_ep: existingDub ? (existingDub.last_notified_ep || 0) : 0
       };
