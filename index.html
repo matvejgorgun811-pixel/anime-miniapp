@@ -470,6 +470,10 @@
           <input type="text" id="dub-en-title" oninput="this.dataset.userEdited='true'" placeholder="Например: Black Clover 2nd Season" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
+          <label class="text-xs font-semibold text-slate-300 mb-1 block">🔗 Ссылка на тайтл на Erai-raws (необязательно, для быстрого скачивания .ass)</label>
+          <input type="text" id="dub-erai-url" placeholder="Например: https://erai-raws.info/releases/..." class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono" />
+        </div>
+        <div>
           <label class="text-xs font-semibold text-slate-300 mb-1 block">Хештег для сдачи файлов (#hashtag)</label>
           <input type="text" id="dub-hashtag" placeholder="#svadba_svetlyachkov" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono" />
         </div>
@@ -2447,6 +2451,11 @@
       const defaultHashtag = (existingDub && existingDub.hashtag) ? existingDub.hashtag : transliterate(item.title || '');
       document.getElementById('dub-hashtag').value = defaultHashtag;
 
+      const eraiUrlInput = document.getElementById('dub-erai-url');
+      if (eraiUrlInput) {
+        eraiUrlInput.value = existingDub ? (existingDub.erai_url || '') : '';
+      }
+
       const suggestedStartEp = existingDub ? (existingDub.start_ep || 1) : ((item.episodes_aired || 0) > 0 ? (item.episodes_aired + 1) : 1);
       document.getElementById('dub-start-ep').value = suggestedStartEp;
 
@@ -2534,6 +2543,7 @@
         anime_id: Number(item.anime_id),
         title: item.title,
         en_title: (document.getElementById('dub-en-title')?.value || '').trim(),
+        erai_url: (document.getElementById('dub-erai-url')?.value || '').trim(),
         poster: item.poster,
         hashtag: hashtagInput || transliterate(item.title),
         start_ep: parseInt(document.getElementById('dub-start-ep').value) || 1,
