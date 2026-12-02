@@ -903,7 +903,7 @@
     // STRICT LOCAL DATE HELPER
     function toLocalDateKey(dateInput) {
       if (!dateInput) return '';
-      const str = String(dateInput);
+      const str = String(dateInput).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
         return str;
       }
@@ -964,7 +964,7 @@
     }
 
     function getAnimeReleaseInfo(rawDate, status) {
-      if (!rawDate) {
+      if (!rawDate || String(rawDate).trim() === '') {
         return { text: 'Дата выхода неизвестна', isExact: false };
       }
       const dateStr = String(rawDate).trim();
@@ -973,29 +973,11 @@
       if (parts.length < 3) {
         return { text: 'Дата выхода неизвестна', isExact: false };
       }
-      const year = parts[0];
-      const monthNum = parseInt(parts[1], 10);
-      const day = parts[2];
-
-      if (day === '01' && !dateStr.includes('T')) {
-        if (String(status || '').toLowerCase() === 'anons') {
-          const seasonLabels = {
-            1: `Зима ${year} (январь–март, дата уточняется)`,
-            4: `Весна ${year} (апрель–июнь, дата уточняется)`,
-            7: `Лето ${year} (июль–сентябрь, дата уточняется)`,
-            10: `Осень ${year} (октябрь–декабрь, дата уточняется)`
-          };
-          if (seasonLabels[monthNum]) {
-            return {
-              text: seasonLabels[monthNum],
-              isExact: false
-            };
-          }
-        }
-        return {
-          text: `Дата неизвестна (${monthsNom[monthNum - 1] || ''} ${year})`.replace(/\s+/g, ' ').trim(),
-          isExact: false
-        };
+      const [year, month, day] = parts;
+      const monthNum = parseInt(month, 10);
+      const cleanDay = parseInt(day, 10);
+      if (!year || Number.isNaN(monthNum) || Number.isNaN(cleanDay) || !monthsGen[monthNum - 1]) {
+        return { text: 'Дата выхода неизвестна', isExact: false };
       }
 
       let timeStr = '';
@@ -1006,7 +988,6 @@
         }
       }
 
-      const cleanDay = parseInt(day, 10);
       return {
         text: `${cleanDay} ${monthsGen[monthNum - 1]} ${year}${timeStr}`,
         isExact: true
