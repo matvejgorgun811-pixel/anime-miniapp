@@ -123,6 +123,15 @@
         </div>
       </div>
 
+      <!-- Dub Schedule Active / Archive Toggle -->
+      <div id="dub-archive-toolbar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#151a24] border border-white/[0.08] rounded-2xl p-3">
+        <div class="flex items-center gap-1.5 bg-[#0b0e14] p-1 rounded-xl border border-white/[0.08] self-start">
+          <button type="button" onclick="setDubArchiveFilter('active')" id="dub-filter-active-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition whitespace-nowrap">🎬 Активные</button>
+          <button type="button" onclick="setDubArchiveFilter('archived')" id="dub-filter-archived-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap">🗄 Архив</button>
+        </div>
+        <span id="dub-archive-count-label" class="text-[11px] text-slate-400 px-1">Активных релизов: 0</span>
+      </div>
+
       <!-- Interactive Calendar Widget -->
       <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-4">
         <div class="flex items-center justify-between">
@@ -148,6 +157,17 @@
       <div>
         <h3 id="selected-day-title" class="text-sm font-bold text-slate-200 mb-3">Релизы на выбранный день</h3>
         <div id="calendar-day-releases" class="space-y-3">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Full Dub Releases Directory (Active / Archived Management) -->
+      <div id="dub-releases-catalog-section" class="hidden space-y-3 pt-2 border-t border-white/[0.08]">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="dub-releases-catalog-title" class="text-sm font-bold text-slate-200">🎬 Активные релизы в графике озвучки</h3>
+          <span id="dub-releases-catalog-badge" class="text-[11px] text-slate-400"></span>
+        </div>
+        <div id="dub-releases-catalog-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <!-- Rendered via JS -->
         </div>
       </div>
@@ -228,13 +248,19 @@
           <p class="text-xs text-slate-400">Проверка сданных дорожек и субтитров по сериям</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="report-select-anime" onchange="onReportAnimeChange()" class="bg-[#151a24] border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 max-w-full">
-            <option value="">-- Выберите релиз --</option>
-          </select>
-          <select id="report-select-ep" onchange="onReportEpChange()" class="bg-[#151a24] border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 min-w-[110px]">
-            <option value="">Нет серий</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <input type="hidden" id="report-select-anime" value="" />
+          <button type="button" id="report-anime-picker-btn" onclick="openReportAnimePicker()" class="flex-1 sm:flex-initial min-w-[210px] max-w-full bg-[#151a24] hover:bg-[#1a202c] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-2.5 py-1.5 text-left transition flex items-center justify-between gap-2.5 shadow-sm">
+            <span class="text-xs text-slate-400 truncate">-- Выберите релиз --</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <input type="hidden" id="report-select-ep" value="" />
+          <button type="button" id="report-ep-picker-btn" onclick="openReportEpPicker()" class="bg-[#151a24] hover:bg-[#1a202c] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-3 py-2 text-xs font-semibold text-white transition flex items-center gap-2 min-w-[110px] justify-between shadow-sm">
+            <span id="report-ep-picker-label">Нет серий</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
           <button id="btn-delete-report-ep" onclick="deleteEntireEpisodeFromReport(currentReportAnimeId, currentReportEpNum)" class="hidden bg-rose-600 hover:bg-rose-500 text-white border border-rose-500/40 rounded-xl px-3 py-2 text-xs font-semibold transition whitespace-nowrap shadow-md shadow-rose-600/20">
             🗑 Удалить серию
           </button>
@@ -285,10 +311,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="oldEpAnimeSelect" class="text-[11px] text-slate-400 mb-1 block">Релиз</label>
-            <select id="oldEpAnimeSelect" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 transition">
-              <option value="">-- Выберите релиз --</option>
-            </select>
+            <label class="text-[11px] text-slate-400 mb-1 block">Релиз</label>
+            <input type="hidden" id="oldEpAnimeSelect" value="" />
+            <button type="button" id="oldEpAnimePickerBtn" onclick="openOldEpAnimePicker()" class="w-full bg-[#0b0e14] hover:bg-[#111620] border border-white/[0.08] hover:border-blue-500/40 rounded-xl px-3 py-2 text-left transition flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400 truncate">-- Выберите релиз --</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
           </div>
           <div>
             <label for="oldEpNumInput" class="text-[11px] text-slate-400 mb-1 block">Номер серии</label>
@@ -366,6 +394,24 @@
       </div>
     </div>
 
+    <!-- TAB 9: USER PROFILE & PERSONAL STATS (All Roles) -->
+    <div id="tab-profile" class="space-y-5 hidden">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">👤 Мой профиль</h2>
+          <p class="text-xs text-slate-400">Личная статистика сданных серий, рейтинг и список релизов</p>
+        </div>
+        <button type="button" id="btn-refresh-profile" onclick="initProfileTab(true)" aria-label="Обновить профиль" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#151a24] hover:bg-slate-800 border border-white/[0.08] text-xs font-medium text-indigo-300 transition shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Обновить</span>
+        </button>
+      </div>
+
+      <div id="profile-tab-content" class="space-y-4">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+
   </main>
 
   <!-- MODALS -->
@@ -430,9 +476,11 @@
       <div id="group-selection-container" class="space-y-3 pt-1 hidden">
         <div>
           <label class="text-xs font-semibold text-slate-300 mb-1 block">Выберите или добавьте группу</label>
-          <select id="cfgGroupSelect" onchange="handleGroupSelectChange()" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <!-- Populated via JS -->
-          </select>
+          <input type="hidden" id="cfgGroupSelect" value="" />
+          <button type="button" id="cfgGroupPickerBtn" onclick="openGroupPickerModal()" class="w-full bg-[#0b0e14] hover:bg-[#111620] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-4 py-2.5 text-xs text-white text-left transition flex items-center justify-between gap-2">
+            <span class="truncate">-- Выберите группу --</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
 
         <div id="manual-group-fields" class="space-y-2.5 pt-1 hidden">
@@ -495,9 +543,11 @@
         <div class="space-y-2 bg-[#0b0e14] p-4 rounded-2xl border border-white/[0.08]">
           <label class="text-xs font-semibold text-amber-300 block">👑 Куратор релиза (может редактировать каст и отчёты только этого тайтла)</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="dub-curator-select" onchange="onDubCuratorSelectChange()" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-              <option value="">-- Выбрать из команды --</option>
-            </select>
+            <input type="hidden" id="dub-curator-select" value="" />
+            <button type="button" id="dub-curator-picker-btn" onclick="openDubCuratorPicker()" class="w-full bg-[#151a24] hover:bg-[#1a202c] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-white text-left transition flex items-center justify-between gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="truncate text-slate-400">-- Выбрать из команды --</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
             <input type="text" id="dub-curator-input" oninput="onDubCuratorInputChange()" placeholder="@username вручную" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono" />
           </div>
         </div>
@@ -697,17 +747,20 @@
           <input type="number" id="manual-sub-ep" min="1" value="1" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-300 mb-1 block">Тип материала</label>
-          <select id="manual-sub-type" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <option value="actor">🎭 Дорожка актера</option>
-            <option value="subs">📝 Субтитры</option>
-          </select>
+          <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Тип материала</label>
+          <input type="hidden" id="manual-sub-type" value="actor" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="manual-sub-type-btn-actor" onclick="setManualSubType('actor')" class="px-3 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition">🎭 Дорожка актера</button>
+            <button type="button" id="manual-sub-type-btn-subs" onclick="setManualSubType('subs')" class="px-3 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition">📝 Субтитры</button>
+          </div>
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-300 mb-1 block">Участник (Ник / Username)</label>
-          <select id="manual-sub-user" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <!-- Populated via JS -->
-          </select>
+          <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Участник (Ник / Username)</label>
+          <input type="hidden" id="manual-sub-user" value="" />
+          <button type="button" id="manual-sub-user-picker-btn" onclick="openManualSubUserPicker()" class="w-full bg-[#0b0e14] hover:bg-[#111620] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-3 py-2 text-left transition flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">-- Выберите участника --</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
       </div>
 
@@ -777,9 +830,11 @@
 
       <div>
         <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Участник команды</label>
-        <select id="add-ep-actor-select" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-          <!-- Populated via JS -->
-        </select>
+        <input type="hidden" id="add-ep-actor-select" value="" />
+        <button type="button" id="add-ep-actor-picker-btn" onclick="openAddEpActorPicker()" class="w-full bg-[#0b0e14] hover:bg-[#111620] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-3 py-2 text-left transition flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-400">-- Выберите участника --</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
 
       <div class="flex space-x-3 pt-2">
@@ -803,10 +858,12 @@
       </div>
 
       <div>
-        <label for="adjust-stats-member-select" class="text-xs font-semibold text-slate-300 mb-1.5 block">Участник команды</label>
-        <select id="adjust-stats-member-select" onchange="onAdjustStatsMemberChange()" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-          <!-- Populated via JS -->
-        </select>
+        <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Участник команды</label>
+        <input type="hidden" id="adjust-stats-member-select" value="" />
+        <button type="button" id="adjust-stats-member-picker-btn" onclick="openAdjustStatsMemberPicker()" class="w-full bg-[#0b0e14] hover:bg-[#111620] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-3 py-2 text-left transition flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-400">-- Выберите участника --</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
 
       <!-- Manual Add Submission Block -->
@@ -814,10 +871,12 @@
         <h4 class="text-xs font-bold text-indigo-300">➕ Добавить сдачу вручную</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="adjust-stats-anime" class="text-[11px] text-slate-400 mb-1 block">Тайтл</label>
-            <select id="adjust-stats-anime" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-              <!-- Populated via JS -->
-            </select>
+            <label class="text-[11px] text-slate-400 mb-1 block">Тайтл</label>
+            <input type="hidden" id="adjust-stats-anime" value="" />
+            <button type="button" id="adjust-stats-anime-picker-btn" onclick="openAdjustStatsAnimePicker()" class="w-full bg-[#151a24] hover:bg-[#1a202c] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-2.5 py-2 text-left transition flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400 truncate">-- Выберите тайтл --</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
           </div>
           <div>
             <label for="adjust-stats-ep" class="text-[11px] text-slate-400 mb-1 block">Номер серии</label>
@@ -828,11 +887,12 @@
             <input type="datetime-local" id="adjust-stats-date" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 [color-scheme:dark]" />
           </div>
           <div>
-            <label for="adjust-stats-role" class="text-[11px] text-slate-400 mb-1 block">Тип файла</label>
-            <select id="adjust-stats-role" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-              <option value="actor">🎭 Дорожка актера</option>
-              <option value="subs">📝 Субтитры</option>
-            </select>
+            <label class="text-[11px] text-slate-400 mb-1 block">Тип файла</label>
+            <input type="hidden" id="adjust-stats-role" value="actor" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="adjust-stats-role-btn-actor" onclick="setAdjustStatsRole('actor')" class="px-2 py-2 rounded-xl text-[11px] font-semibold border bg-indigo-600 text-white border-indigo-500/40 transition">🎭 Дорожка</button>
+              <button type="button" id="adjust-stats-role-btn-subs" onclick="setAdjustStatsRole('subs')" class="px-2 py-2 rounded-xl text-[11px] font-semibold border bg-[#151a24] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition">📝 Сабы</button>
+            </div>
           </div>
         </div>
         <button type="button" id="btn-adjust-stats-add" onclick="addManualSubmissionFromStats()" class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white py-2.5 rounded-xl font-semibold text-xs transition shadow-md shadow-indigo-600/25">
@@ -855,40 +915,86 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation Bar (8 Tabs) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#151a24]/95 backdrop-blur-md border-t border-white/[0.08] px-1 sm:px-4 py-1.5 sm:py-2" style="padding-bottom: env(safe-area-inset-bottom);">
-    <div class="max-w-2xl mx-auto flex justify-around items-center w-full">
-      <button onclick="switchTab('my-tasks')" id="nav-my-tasks" aria-label="Мои задачи" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Мои задачи</span>
+  <!-- Modal 11: Member Profile Modal -->
+  <div id="modal-member-profile" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-[#151a24] border border-white/[0.08] rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base sm:text-lg font-bold text-white">👤 Профиль участника</h3>
+        <button type="button" onclick="closeModal('modal-member-profile')" class="text-slate-400 hover:text-white p-1" aria-label="Закрыть профиль участника">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modal-member-profile-body" class="space-y-4">
+        <!-- Rendered via JS -->
+      </div>
+      <button type="button" onclick="closeModal('modal-member-profile')" class="w-full bg-[#0b0e14] hover:bg-slate-850 text-slate-300 py-3 rounded-xl font-medium text-xs transition border border-white/[0.08]">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Modal 12: Unified Custom Searchable Picker (Members / Titles / Episodes / Groups) -->
+  <div id="modal-custom-picker" class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden" onclick="if(event.target===this) closeCustomPickerModal()">
+    <div class="bg-[#151a24] border border-white/[0.08] rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3.5 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <h3 id="custom-picker-title" class="text-base font-bold text-white">Выберите значение</h3>
+        <button type="button" onclick="closeCustomPickerModal()" class="text-slate-400 hover:text-white p-1" aria-label="Закрыть выбор">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="custom-picker-search-wrap" class="relative shrink-0">
+        <span class="absolute left-3.5 top-2.5 text-slate-400 pointer-events-none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input type="text" id="custom-picker-search" oninput="onCustomPickerSearch(this.value)" placeholder="Поиск..." class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl pl-9 pr-8 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+        <button type="button" id="custom-picker-clear-btn" onclick="clearCustomPickerSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white p-0.5 text-xs" aria-label="Очистить поиск">✕</button>
+      </div>
+
+      <div id="custom-picker-list" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[140px] max-h-[58vh]">
+        <!-- Populated via JS -->
+      </div>
+
+      <button type="button" onclick="closeCustomPickerModal()" class="w-full bg-[#0b0e14] hover:bg-slate-800 text-slate-300 py-2.5 rounded-xl font-medium text-xs transition border border-white/[0.08] shrink-0">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar (9 Tabs) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#151a24]/95 backdrop-blur-md border-t border-white/[0.08] px-1.5 sm:px-3 py-1.5 sm:py-2" style="padding-bottom: env(safe-area-inset-bottom);">
+    <div class="max-w-3xl mx-auto flex justify-start sm:justify-around items-center w-full gap-1 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('my-tasks')" id="nav-my-tasks" aria-label="Мои задачи" class="shrink-0 sm:shrink sm:flex-1 min-w-[56px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Задачи</span>
       </button>
-      <button onclick="switchTab('search')" id="nav-search" aria-label="Поиск" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-indigo-400 bg-indigo-600/10">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Поиск</span>
+      <button onclick="switchTab('search')" id="nav-search" aria-label="Поиск" class="shrink-0 sm:shrink sm:flex-1 min-w-[56px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-indigo-400 bg-indigo-600/10">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Поиск</span>
       </button>
-      <button onclick="switchTab('tracking')" id="nav-tracking" aria-label="Отслеживаю" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Отслеживаю</span>
+      <button onclick="switchTab('tracking')" id="nav-tracking" aria-label="Отслеживаю" class="shrink-0 sm:shrink sm:flex-1 min-w-[58px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Трекинг</span>
       </button>
-      <button onclick="switchTab('calendar')" id="nav-calendar" aria-label="Календарь" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Календарь</span>
+      <button onclick="switchTab('calendar')" id="nav-calendar" aria-label="Календарь" class="shrink-0 sm:shrink sm:flex-1 min-w-[64px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Календарь</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" aria-label="История" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">История</span>
+      <button onclick="switchTab('history')" id="nav-history" aria-label="История" class="shrink-0 sm:shrink sm:flex-1 min-w-[58px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">История</span>
       </button>
-      <button onclick="switchTab('team')" id="nav-team" aria-label="Команда" class="flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Команда</span>
+      <button onclick="switchTab('team')" id="nav-team" aria-label="Команда" class="shrink-0 sm:shrink sm:flex-1 min-w-[58px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Команда</span>
       </button>
-      <button onclick="switchTab('reports')" id="nav-reports" aria-label="Отчёты" class="hidden flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Отчёты</span>
+      <button onclick="switchTab('reports')" id="nav-reports" aria-label="Отчёты" class="hidden shrink-0 sm:shrink sm:flex-1 min-w-[56px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Отчёты</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" aria-label="Настройки" class="hidden flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="text-[9px] sm:text-[10px] font-medium mt-1 truncate max-w-full">Настройки</span>
+      <button onclick="switchTab('settings')" id="nav-settings" aria-label="Настройки" class="hidden shrink-0 sm:shrink sm:flex-1 min-w-[64px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Настройки</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" aria-label="Профиль" class="shrink-0 sm:shrink sm:flex-1 min-w-[58px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Профиль</span>
       </button>
     </div>
   </nav>
@@ -1244,6 +1350,7 @@
       curatedReleases: [],
       activeTab: 'search',
       calendarMode: 'general',
+      dubArchiveFilter: 'active',
       filterTracking: 'all',
       filterTeam: 'all',
       searchResults: [],
@@ -1258,7 +1365,10 @@
       editingMemberId: null,
       autoPingDebtors: false,
       leaderboardPeriod: '30d',
-      adjustStatsTargetKey: ''
+      adjustStatsTargetKey: '',
+      customPickerConfig: null,
+      customPickerSearch: '',
+      customPickerFiltered: []
     };
 
     // TEAM, ROLES & CURATOR HELPERS
@@ -1295,6 +1405,88 @@
         return `<span class="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold border bg-slate-800 text-slate-300 border-white/[0.08]">Участник</span>`;
       }
       return roles.map(r => `<span class="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold border ${roleBadges[r] || 'bg-slate-800 text-slate-300 border-white/[0.08]'}">${roleLabels[r] || r}</span>`).join('');
+    }
+
+    function isShowArchived(show) {
+      if (!show) return false;
+      const status = String(show.status || '').trim().toLowerCase();
+      return status === 'archived' || show.is_archived === true;
+    }
+
+    function getMemberInitials(nameOrUsername) {
+      const clean = String(nameOrUsername || '').replace(/^@/, '').trim();
+      if (!clean) return '?';
+      const words = clean.split(/[\s._-]+/).filter(Boolean);
+      if (words.length >= 2) {
+        return `${words[0][0] || ''}${words[1][0] || ''}`.toUpperCase();
+      }
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    function getMemberAvatarGradient(seed) {
+      const gradients = [
+        'from-indigo-500 to-violet-600',
+        'from-emerald-500 to-teal-600',
+        'from-sky-500 to-blue-600',
+        'from-amber-500 to-orange-600',
+        'from-rose-500 to-pink-600',
+        'from-fuchsia-500 to-purple-600'
+      ];
+      const str = String(seed || 'member');
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+      }
+      return gradients[Math.abs(hash) % gradients.length];
+    }
+
+    function renderMemberAvatarHtml(nameOrUsername, sizeClass = 'w-9 h-9 text-xs') {
+      const initials = getMemberInitials(nameOrUsername);
+      const grad = getMemberAvatarGradient(nameOrUsername);
+      return `<div class="${sizeClass} rounded-full bg-gradient-to-br ${grad} flex items-center justify-center font-bold text-white shadow-md shrink-0 select-none border border-white/15">${escapeReportHtml(initials)}</div>`;
+    }
+
+    function renderMemberPickerTriggerHtml(memberOrObj, placeholder = '-- Выберите участника --') {
+      if (!memberOrObj) {
+        return `<span class="text-xs text-slate-400 truncate">${escapeReportHtml(placeholder)}</span>`;
+      }
+      const nick = String(memberOrObj.nickname || memberOrObj.username || 'Участник').trim();
+      const uname = String(memberOrObj.username || '').replace(/^@/, '').trim().toLowerCase();
+      const rolesHtml = memberOrObj.role ? `<div class="flex flex-wrap gap-1 mt-0.5">${formatRoleBadgesHtml(memberOrObj.role)}</div>` : '';
+      return `
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          ${renderMemberAvatarHtml(nick || uname, 'w-8 h-8 text-[11px]')}
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="text-xs font-bold text-white truncate">${escapeReportHtml(nick)}</span>
+              ${uname ? `<span class="text-[11px] font-mono text-slate-400 truncate">@${escapeReportHtml(uname)}</span>` : ''}
+            </div>
+            ${rolesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShowPickerTriggerHtml(show, placeholder = '-- Выберите релиз --', epBadgeText = '') {
+      if (!show) {
+        return `<span class="text-xs text-slate-400 truncate">${escapeReportHtml(placeholder)}</span>`;
+      }
+      const archBadge = isShowArchived(show)
+        ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 border border-white/10 shrink-0">Архив</span>`
+        : '';
+      const epText = epBadgeText || `с ${Number(show.start_ep || 1)} из ${Number(show.total_episodes || 12)} сер.`;
+      return `
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          ${renderPosterHtml(show.poster, show.title || 'Релиз', 'w-7 h-10')}
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-white truncate">${escapeReportHtml(show.title || `Релиз #${show.anime_id}`)}</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="text-[10px] font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 rounded-md truncate">${escapeReportHtml(epText)}</span>
+              ${archBadge}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function getCurrentUsername() {
@@ -1338,16 +1530,17 @@
 
     function getVisibleTabsForRole(isGlobalAdmin, isCurator) {
       if (isGlobalAdmin) {
-        return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'];
+        return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'];
       }
       if (isCurator) {
-        return ['my-tasks', 'calendar', 'team', 'reports', 'settings'];
+        return ['my-tasks', 'calendar', 'team', 'reports', 'settings', 'profile'];
       }
-      return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team'];
+      return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'profile'];
     }
 
     function getOldEpSelectableShows(isGlobalAdmin = state.isGlobalAdmin, dubSchedule = state.dubScheduleList, curatedReleases = state.curatedReleases) {
-      return isGlobalAdmin ? (dubSchedule || []) : (curatedReleases || []);
+      const base = isGlobalAdmin ? (dubSchedule || []) : (curatedReleases || []);
+      return base.filter(s => !isShowArchived(s));
     }
 
     function canEditShowCast(show) {
@@ -1355,10 +1548,8 @@
     }
 
     function getAccessibleReportShows() {
-      if (state.isGlobalAdmin) {
-        return state.dubScheduleList;
-      }
-      return state.curatedReleases;
+      const base = state.isGlobalAdmin ? (state.dubScheduleList || []) : (state.curatedReleases || []);
+      return base.filter(s => !isShowArchived(s));
     }
 
     function recomputeUserPermissions() {
@@ -1457,7 +1648,7 @@
 
     function updateBottomNavVisibility() {
       const visibleTabs = new Set(getVisibleTabsForRole(state.isGlobalAdmin, state.isCurator));
-      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'].forEach(t => {
+      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'].forEach(t => {
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           navBtn.classList.toggle('hidden', !visibleTabs.has(t));
@@ -1509,7 +1700,7 @@
       }
     }
 
-    // SWITCH TABS (8 Tabs including My Tasks, Reports & Settings)
+    // SWITCH TABS (9 Tabs including My Tasks, Reports, Settings & Profile)
     function switchTab(tabId) {
       if (tabId === 'reports' && !state.canViewReports) {
         alert('У вас нет доступа к отчётам.');
@@ -1524,13 +1715,14 @@
       }
 
       state.activeTab = tabId;
-      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings'].forEach(t => {
+      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           const isHidden = navBtn.classList.contains('hidden');
-          navBtn.className = "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-slate-400 hover:text-slate-200";
+          const wideMin = (t === 'calendar' || t === 'settings') ? 'min-w-[64px]' : 'min-w-[56px]';
+          navBtn.className = `shrink-0 sm:shrink sm:flex-1 ${wideMin} sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200`;
           if (isHidden) navBtn.classList.add('hidden');
           const svg = navBtn.querySelector('svg');
           if (svg) svg.style.strokeWidth = "1.75";
@@ -1543,10 +1735,14 @@
       const activeNav = document.getElementById(`nav-${tabId}`);
       if (activeNav) {
         const isHidden = activeNav.classList.contains('hidden');
-        activeNav.className = "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center py-1.5 px-0.5 sm:px-2 rounded-2xl transition text-indigo-400 bg-indigo-600/10";
+        const wideMin = (tabId === 'calendar' || tabId === 'settings') ? 'min-w-[64px]' : 'min-w-[56px]';
+        activeNav.className = `shrink-0 sm:shrink sm:flex-1 ${wideMin} sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-indigo-400 bg-indigo-600/10`;
         if (isHidden) activeNav.classList.add('hidden');
         const svg = activeNav.querySelector('svg');
         if (svg) svg.style.strokeWidth = "2.5";
+        if (typeof activeNav.scrollIntoView === 'function') {
+          activeNav.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
       }
 
       if (tabId === 'my-tasks') initMyTasksTab();
@@ -1556,6 +1752,7 @@
       if (tabId === 'team') renderTeam();
       if (tabId === 'reports') initReportsTab();
       if (tabId === 'settings') initSettingsTab();
+      if (tabId === 'profile') initProfileTab();
     }
 
     // INSTRUCTION MODAL
@@ -1831,20 +2028,75 @@
 
     function populateSavedGroupsSelect(selectedChatId) {
       const select = document.getElementById('cfgGroupSelect');
-      let html = `<option value="">-- Выберите сохраненную группу --</option>`;
-      
-      state.savedGroups.forEach(g => {
-        const isSel = String(g.chat_id) === String(selectedChatId);
-        html += `<option value="${g.chat_id}" ${isSel ? 'selected' : ''}>${g.title} (${g.chat_id}) ${g.is_work_chat ? '⭐ [Рабочий чат]' : ''}</option>`;
-      });
-
-      html += `<option value="manual">+ Ввести новый ID группы вручную</option>`;
-      select.innerHTML = html;
+      if (!select) return;
 
       if (selectedChatId && !state.savedGroups.some(g => String(g.chat_id) === String(selectedChatId))) {
         select.value = 'manual';
         document.getElementById('cfgGroupId').value = selectedChatId;
+      } else if (selectedChatId) {
+        select.value = String(selectedChatId);
+      } else {
+        select.value = '';
       }
+      renderCfgGroupPickerBtn();
+    }
+
+    function renderCfgGroupPickerBtn() {
+      const btn = document.getElementById('cfgGroupPickerBtn');
+      const hidden = document.getElementById('cfgGroupSelect');
+      if (!btn || !hidden) return;
+      const val = String(hidden.value || '');
+      let labelHtml = `<span class="text-xs text-slate-400 truncate">-- Выберите сохраненную группу --</span>`;
+      if (val === 'manual') {
+        labelHtml = `<span class="text-xs font-semibold text-indigo-300 truncate">+ Ввести новый ID группы вручную</span>`;
+      } else if (val) {
+        const grp = (state.savedGroups || []).find(g => String(g.chat_id) === val);
+        if (grp) {
+          labelHtml = `<span class="text-xs font-semibold text-white truncate">${escapeReportHtml(grp.title)} <span class="text-slate-400 font-mono">(${escapeReportHtml(grp.chat_id)})</span> ${grp.is_work_chat ? '⭐' : ''}</span>`;
+        } else {
+          labelHtml = `<span class="text-xs text-white truncate">${escapeReportHtml(val)}</span>`;
+        }
+      }
+      btn.innerHTML = `${labelHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openGroupPickerModal() {
+      const hidden = document.getElementById('cfgGroupSelect');
+      const curVal = String(hidden?.value || '');
+      const items = [
+        {
+          value: '',
+          kind: 'plain',
+          title: '-- Выберите сохраненную группу --',
+          subtitle: '',
+          searchText: 'выберите группу сброс'
+        },
+        ...(state.savedGroups || []).map(g => ({
+          value: String(g.chat_id),
+          kind: 'plain',
+          title: `${g.title}${g.is_work_chat ? ' ⭐ [Рабочий чат]' : ''}`,
+          subtitle: `ID: ${g.chat_id}`,
+          searchText: `${g.title || ''} ${g.chat_id || ''}`
+        })),
+        {
+          value: 'manual',
+          kind: 'plain',
+          title: '+ Ввести новый ID группы вручную',
+          subtitle: 'Указать название и chat_id',
+          searchText: 'вручную manual id'
+        }
+      ];
+      openCustomPickerModal({
+        title: 'Выберите группу для уведомлений',
+        searchPlaceholder: 'Поиск по названию или ID группы...',
+        selectedValue: curVal,
+        items,
+        onSelect: (item) => {
+          if (hidden) hidden.value = item.value;
+          renderCfgGroupPickerBtn();
+          handleGroupSelectChange();
+        }
+      });
     }
 
     function toggleGroupFields() {
@@ -2101,6 +2353,43 @@
       renderCalendarWidget();
     }
 
+    function setDubArchiveFilter(filter) {
+      state.dubArchiveFilter = filter === 'archived' ? 'archived' : 'active';
+      renderCalendarWidget();
+    }
+
+    function updateDubArchiveToolbarUI() {
+      const toolbar = document.getElementById('dub-archive-toolbar');
+      const catalogSection = document.getElementById('dub-releases-catalog-section');
+      const isDubMode = state.calendarMode === 'dub';
+      if (toolbar) toolbar.classList.toggle('hidden', !isDubMode);
+      if (catalogSection) catalogSection.classList.toggle('hidden', !isDubMode);
+      if (!isDubMode) return;
+
+      const isArchivedView = state.dubArchiveFilter === 'archived';
+      const activeBtn = document.getElementById('dub-filter-active-btn');
+      const archivedBtn = document.getElementById('dub-filter-archived-btn');
+      if (activeBtn) {
+        activeBtn.className = isArchivedView
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition whitespace-nowrap';
+      }
+      if (archivedBtn) {
+        archivedBtn.className = isArchivedView
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md transition whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition whitespace-nowrap';
+      }
+
+      const activeShows = (state.dubScheduleList || []).filter(s => !isShowArchived(s));
+      const archivedShows = (state.dubScheduleList || []).filter(s => isShowArchived(s));
+      const countLabel = document.getElementById('dub-archive-count-label');
+      if (countLabel) {
+        countLabel.innerText = isArchivedView
+          ? `В архиве: ${archivedShows.length} (активных: ${activeShows.length})`
+          : `Активных релизов: ${activeShows.length} (в архиве: ${archivedShows.length})`;
+      }
+    }
+
     function changeCalendarOffset(delta) {
       state.calendarOffset += delta;
       renderCalendarWidget();
@@ -2112,9 +2401,14 @@
       renderCalendarWidget();
     }
 
+    function getFilteredDubScheduleShows() {
+      const wantArchived = state.dubArchiveFilter === 'archived';
+      return (state.dubScheduleList || []).filter(show => Boolean(isShowArchived(show)) === wantArchived);
+    }
+
     function getExpandedDubEpisodes() {
       const expanded = [];
-      state.dubScheduleList.forEach(show => {
+      getFilteredDubScheduleShows().forEach(show => {
         const firstDate = new Date(show.first_ep_date);
         if (!isNaN(firstDate.getTime())) {
           const totalEps = show.total_episodes || 12;
@@ -2140,7 +2434,148 @@
       return expanded;
     }
 
+    function renderDubShowManagementActionsHtml(show) {
+      const isCuratorForThis = isShowCurator(show);
+      const canManage = state.isGlobalAdmin || isCuratorForThis;
+      if (!canManage) return '';
+      const archived = isShowArchived(show);
+      const archiveBtn = archived
+        ? `<button type="button" onclick="unarchiveDubShow(${Number(show.anime_id)})" class="inline-flex items-center gap-1 text-[11px] bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg font-medium transition whitespace-nowrap">♻️ Вернуть в работу</button>`
+        : `<button type="button" onclick="archiveDubShow(${Number(show.anime_id)})" class="inline-flex items-center gap-1 text-[11px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg font-medium transition whitespace-nowrap">📦 В архив</button>`;
+      const deleteBtn = state.isGlobalAdmin
+        ? `<button type="button" onclick="deleteDubSchedule(${Number(show.anime_id)})" class="inline-flex items-center gap-1 text-[11px] bg-rose-600/15 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 px-2.5 py-1 rounded-lg font-medium transition whitespace-nowrap">🗑️ Удалить навсегда</button>`
+        : '';
+
+      return `
+        <div class="pt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] mt-2.5">
+          <button type="button" onclick="openDubModalForAnimeId(${Number(show.anime_id)})" class="flex items-center space-x-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>${state.isGlobalAdmin ? 'Редактировать релиз' : '✏️ Редактировать'}</span>
+          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${archiveBtn}
+            ${deleteBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDubReleasesCatalog() {
+      const container = document.getElementById('dub-releases-catalog-list');
+      const titleEl = document.getElementById('dub-releases-catalog-title');
+      const badgeEl = document.getElementById('dub-releases-catalog-badge');
+      if (!container || state.calendarMode !== 'dub') return;
+
+      const isArchivedView = state.dubArchiveFilter === 'archived';
+      const shows = getFilteredDubScheduleShows()
+        .slice()
+        .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ru'));
+
+      if (titleEl) {
+        titleEl.innerText = isArchivedView
+          ? '🗄 Архивные релизы озвучки'
+          : '🎬 Все активные релизы в графике';
+      }
+      if (badgeEl) {
+        badgeEl.innerText = `${shows.length} шт.`;
+      }
+
+      if (shows.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-[#151a24] border border-white/[0.08] rounded-2xl p-6 text-center text-xs text-slate-500">${isArchivedView ? 'Архив релизов пока пуст.' : 'Нет активных релизов в графике озвучки.'}</div>`;
+        return;
+      }
+
+      container.innerHTML = shows.map(show => {
+        const curatorClean = String(show.curator || '').replace(/^@/, '').trim();
+        const actorCount = parseTokens(show.actors || '').length;
+        const subCount = parseTokens(show.subbers || '').length;
+        const statusChip = isArchivedView
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10 shrink-0">🗄 Архив</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">В работе</span>`;
+
+        return `
+          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex gap-3 shadow-md">
+            ${renderPosterHtml(show.poster, show.title, 'w-16 h-24')}
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-semibold text-xs text-white line-clamp-2">${escapeReportHtml(show.title || `Релиз #${show.anime_id}`)}</h4>
+                  ${statusChip}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] text-slate-400">
+                  <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md">с ${Number(show.start_ep || 1)} / ${Number(show.total_episodes || 12)} сер.</span>
+                  <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md">🎭 ${actorCount} · 📝 ${subCount}</span>
+                  ${curatorClean ? `<span class="text-amber-300">👑 @${escapeReportHtml(curatorClean)}</span>` : ''}
+                </div>
+              </div>
+              ${renderDubShowManagementActionsHtml(show)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function archiveDubShow(animeId) {
+      const targetId = Number(animeId);
+      const show = (state.dubScheduleList || []).find(d => Number(d.anime_id) === targetId);
+      if (!show) return;
+      if (!state.isGlobalAdmin && !isShowCurator(show)) {
+        alert('Архивировать релиз может только владелец, админ команды или куратор этого релиза.');
+        return;
+      }
+
+      try {
+        const { error } = await supabaseClient
+          .from('dub_schedule')
+          .update({ status: 'archived' })
+          .match({ anime_id: targetId });
+        if (error) throw error;
+
+        show.status = 'archived';
+        recomputeUserPermissions();
+        populateOldEpAnimeSelect();
+        renderCalendarWidget();
+        renderMyTasksTab();
+        if (state.activeTab === 'reports') initReportsTab();
+        if (state.activeTab === 'profile') renderProfileTab();
+        showToast(`📦 Релиз «${show.title}» перенесён в архив`);
+      } catch (err) {
+        alert('Ошибка при переносе в архив: ' + (err?.message || err));
+      }
+    }
+
+    async function unarchiveDubShow(animeId) {
+      const targetId = Number(animeId);
+      const show = (state.dubScheduleList || []).find(d => Number(d.anime_id) === targetId);
+      if (!show) return;
+      if (!state.isGlobalAdmin && !isShowCurator(show)) {
+        alert('Восстанавливать релиз может только владелец, админ команды или куратор этого релиза.');
+        return;
+      }
+
+      try {
+        const { error } = await supabaseClient
+          .from('dub_schedule')
+          .update({ status: 'active' })
+          .match({ anime_id: targetId });
+        if (error) throw error;
+
+        show.status = 'active';
+        recomputeUserPermissions();
+        populateOldEpAnimeSelect();
+        renderCalendarWidget();
+        renderMyTasksTab();
+        if (state.activeTab === 'reports') initReportsTab();
+        if (state.activeTab === 'profile') renderProfileTab();
+        showToast(`♻️ Релиз «${show.title}» возвращён в работу`);
+      } catch (err) {
+        alert('Ошибка при восстановлении релиза: ' + (err?.message || err));
+      }
+    }
+
     function renderCalendarWidget() {
+      updateDubArchiveToolbarUI();
+
       const now = new Date();
       const targetYear = now.getFullYear();
       const targetMonth = now.getMonth() + state.calendarOffset;
@@ -2193,6 +2628,9 @@
 
       daysGrid.innerHTML = html;
       renderSelectedDayReleases();
+      if (state.calendarMode === 'dub') {
+        renderDubReleasesCatalog();
+      }
     }
 
     function selectCalendarDate(dateStr) {
@@ -2235,7 +2673,7 @@
         const list = allDubEps.filter(ep => ep.date_str === state.selectedDateStr);
 
         if (list.length === 0) {
-          container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs">Нет запланированных серий озвучки на этот день</div>`;
+          container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs">${state.dubArchiveFilter === 'archived' ? 'На этот день нет архивных серий' : 'Нет запланированных серий озвучки на этот день'}</div>`;
           return;
         }
 
@@ -2266,7 +2704,6 @@
           }).join(' • ');
 
           const subStatusText = `📝 Сабы: ${subSubmitted ? '✅' : '⏳'}`;
-          const isCuratorForThis = isShowCurator(ep);
           const curatorText = ep.curator ? `<p class="text-[10px] text-amber-300/90 mt-1">👑 Куратор: @${String(ep.curator).replace(/^@/, '')}</p>` : '';
           const pingDebtorsEnabled = ep.ping_debtors !== false;
           const pingBadgeHtml = pingDebtorsEnabled
@@ -2309,19 +2746,7 @@
                   </div>
                 </div>
 
-                ${(state.isGlobalAdmin || isCuratorForThis) ? `
-                  <div class="pt-2.5 flex items-center justify-between border-t border-white/[0.06] mt-2.5">
-                    <button onclick="openDubModalForAnimeId(${ep.anime_id})" class="flex items-center space-x-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      <span>${state.isGlobalAdmin ? 'Редактировать релиз' : '✏️ Редактировать'}</span>
-                    </button>
-                    ${state.isGlobalAdmin ? `
-                      <button onclick="deleteDubSchedule(${ep.anime_id})" class="text-xs text-rose-400 hover:text-rose-300">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                      </button>
-                    ` : ''}
-                  </div>
-                ` : ''}
+                ${renderDubShowManagementActionsHtml(ep)}
               </div>
             </div>
           `;
@@ -2330,36 +2755,86 @@
     }
 
     function populateDubCuratorControls(currentCurator, allowCuratorEdit = state.isGlobalAdmin) {
-      const select = document.getElementById('dub-curator-select');
+      const hidden = document.getElementById('dub-curator-select');
+      const btn = document.getElementById('dub-curator-picker-btn');
       const input = document.getElementById('dub-curator-input');
       const cleanCurator = String(currentCurator || '').replace(/^@/, '').trim().toLowerCase();
 
-      let optionsHtml = `<option value="">-- Без куратора / Выбрать из команды --</option>`;
-      state.teamMembers.forEach(m => {
-        const uname = String(m.username || '').replace(/^@/, '').trim().toLowerCase();
-        if (!uname) return;
-        const isSel = cleanCurator === uname;
-        optionsHtml += `<option value="${uname}" ${isSel ? 'selected' : ''}>${m.nickname} (@${uname})</option>`;
-      });
-
-      select.innerHTML = optionsHtml;
-      input.value = cleanCurator;
+      if (hidden) hidden.value = cleanCurator;
+      if (input) input.value = cleanCurator;
 
       const isReadonlyCurator = !allowCuratorEdit;
-      select.disabled = isReadonlyCurator;
-      input.disabled = isReadonlyCurator;
+      if (btn) btn.disabled = isReadonlyCurator;
+      if (input) input.disabled = isReadonlyCurator;
+      renderDubCuratorPickerBtn();
+    }
+
+    function renderDubCuratorPickerBtn() {
+      const hidden = document.getElementById('dub-curator-select');
+      const btn = document.getElementById('dub-curator-picker-btn');
+      if (!btn || !hidden) return;
+      const clean = String(hidden.value || '').replace(/^@/, '').trim().toLowerCase();
+      const member = clean ? resolveTeamMemberByToken(clean) : null;
+      const contentHtml = clean
+        ? renderMemberPickerTriggerHtml(member || { nickname: `@${clean}`, username: clean, role: '' }, '-- Без куратора --')
+        : `<span class="text-xs text-slate-400 truncate">-- Без куратора / Выбрать --</span>`;
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openDubCuratorPicker() {
+      const btn = document.getElementById('dub-curator-picker-btn');
+      if (btn && btn.disabled) return;
+      const hidden = document.getElementById('dub-curator-select');
+      const input = document.getElementById('dub-curator-input');
+      const currentVal = String(hidden?.value || input?.value || '').replace(/^@/, '').trim().toLowerCase();
+
+      const items = [
+        {
+          value: '',
+          kind: 'plain',
+          title: '-- Без куратора --',
+          subtitle: 'Управляют только админы и владелец',
+          searchText: 'без куратора очистить сброс'
+        },
+        ...(state.teamMembers || []).filter(m => String(m.username || '').trim()).map(m => {
+          const uname = String(m.username || '').replace(/^@/, '').trim().toLowerCase();
+          return {
+            value: uname,
+            kind: 'member',
+            member: m,
+            searchText: `${m.nickname || ''} @${uname} ${uname} ${m.role || ''}`
+          };
+        })
+      ];
+
+      openCustomPickerModal({
+        title: 'Выберите куратора релиза',
+        searchPlaceholder: 'Поиск по нику или @username...',
+        selectedValue: currentVal,
+        items,
+        onSelect: (item) => {
+          const clean = String(item.value || '').replace(/^@/, '').trim().toLowerCase();
+          if (hidden) hidden.value = clean;
+          if (input) input.value = clean;
+          renderDubCuratorPickerBtn();
+        }
+      });
     }
 
     function onDubCuratorSelectChange() {
       const selectVal = document.getElementById('dub-curator-select').value;
       document.getElementById('dub-curator-input').value = selectVal.replace(/^@/, '').trim().toLowerCase();
+      renderDubCuratorPickerBtn();
     }
 
     function onDubCuratorInputChange() {
       const cleanVal = document.getElementById('dub-curator-input').value.replace(/^@/, '').trim().toLowerCase();
-      const select = document.getElementById('dub-curator-select');
-      const hasOption = Array.from(select.options).some(opt => opt.value === cleanVal);
-      select.value = hasOption ? cleanVal : '';
+      const hidden = document.getElementById('dub-curator-select');
+      const matched = resolveTeamMemberByToken(cleanVal);
+      if (hidden) {
+        hidden.value = matched && matched.username ? String(matched.username).replace(/^@/, '').trim().toLowerCase() : '';
+      }
+      renderDubCuratorPickerBtn();
     }
 
     function pickOriginalShikimoriTitle(animeObj) {
@@ -2579,17 +3054,42 @@
 
     async function deleteDubSchedule(animeId) {
       if (!state.isGlobalAdmin) {
-        alert('Удалять релиз может только владелец или админ команды.');
+        alert('Удалять релиз навсегда может только владелец или админ команды.');
         return;
       }
-      if (!confirm('Удалить релиз из графиков озвучки?')) return;
-      state.dubScheduleList = state.dubScheduleList.filter(d => Number(d.anime_id) !== Number(animeId));
-      recomputeUserPermissions();
-      populateOldEpAnimeSelect();
-      if (state.activeTab === 'calendar') renderCalendarWidget();
+      const targetId = Number(animeId);
+      const show = (state.dubScheduleList || []).find(d => Number(d.anime_id) === targetId);
+      const showTitle = show?.title ? `«${show.title}»` : `#${targetId}`;
+      if (!confirm(`Удалить релиз ${showTitle} НАВСЕГДА? Будут безвозвратно удалены связанные данные из episode_casts, dub_submissions, forum_topics и dub_schedule.`)) {
+        return;
+      }
+
       try {
-        await supabaseClient.from('dub_schedule').delete().match({ anime_id: animeId });
-      } catch (e) {}
+        await Promise.all([
+          supabaseClient.from('episode_casts').delete().match({ anime_id: targetId }),
+          supabaseClient.from('dub_submissions').delete().match({ anime_id: targetId }),
+          supabaseClient.from('dub_fixes').delete().match({ anime_id: targetId }),
+          supabaseClient.from('forum_topics').delete().match({ bound_anime_id: targetId })
+        ]);
+        const { error } = await supabaseClient.from('dub_schedule').delete().match({ anime_id: targetId });
+        if (error) throw error;
+
+        state.dubScheduleList = (state.dubScheduleList || []).filter(d => Number(d.anime_id) !== targetId);
+        state.episodeCasts = (state.episodeCasts || []).filter(c => Number(c.anime_id) !== targetId);
+        state.dubSubmissions = (state.dubSubmissions || []).filter(s => Number(s.anime_id) !== targetId);
+        state.dubFixes = (state.dubFixes || []).filter(fx => Number(fx.anime_id) !== targetId);
+        state.forumTopics = (state.forumTopics || []).filter(t => Number(t.bound_anime_id) !== targetId);
+
+        recomputeUserPermissions();
+        populateOldEpAnimeSelect();
+        renderCalendarWidget();
+        renderMyTasksTab();
+        if (state.activeTab === 'reports') initReportsTab();
+        if (state.activeTab === 'profile') renderProfileTab();
+        showToast(`🗑️ Релиз ${showTitle} полностью удалён`);
+      } catch (err) {
+        alert('Ошибка полного удаления релиза: ' + (err?.message || err));
+      }
     }
 
     // TAB 4: HISTORY
@@ -2702,22 +3202,28 @@
       container.innerHTML = filtered.map(m => {
         const encTarget = encodeURIComponent(String(m.username || m.nickname || '').replace(/^@/, '').trim()).replace(/'/g, '%27');
         return `
-        <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-md">
-          <div class="flex items-center justify-between gap-2">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <h4 class="font-bold text-xs text-white">${m.nickname}</h4>
-                ${formatRoleBadgesHtml(m.role)}
+        <div role="button" tabindex="0" onclick="openMemberProfileModal('${encTarget}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberProfileModal('${encTarget}');}" aria-label="Открыть профиль ${escapeReportHtml(m.nickname)}" class="bg-[#151a24] border border-white/[0.08] hover:border-indigo-500/40 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-md cursor-pointer transition group">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-3 min-w-0">
+              ${renderMemberAvatarHtml(m.nickname || m.username, 'w-10 h-10 text-xs')}
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h4 class="font-bold text-xs text-white group-hover:text-indigo-300 transition">${escapeReportHtml(m.nickname)}</h4>
+                  ${formatRoleBadgesHtml(m.role)}
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-[11px] text-indigo-300 font-mono">@${escapeReportHtml(m.username || 'nouser')}</p>
+                  <span class="text-[10px] text-slate-500 group-hover:text-indigo-400 transition">Профиль →</span>
+                </div>
               </div>
-              <p class="text-[11px] text-indigo-300 font-mono">@${m.username || 'nouser'}</p>
             </div>
             ${(state.isAdmin || state.isCurator) ? `
               <div class="flex items-center space-x-1 shrink-0">
-                <button onclick="openEditTeamMemberModal('${m.id}')" title="Редактировать роли" aria-label="Редактировать роли ${escapeReportHtml(m.nickname)}" class="text-indigo-300 hover:text-white p-1.5 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/30 transition text-xs">
+                <button type="button" onclick="event.stopPropagation(); openEditTeamMemberModal('${m.id}')" title="Редактировать роли" aria-label="Редактировать роли ${escapeReportHtml(m.nickname)}" class="text-indigo-300 hover:text-white p-1.5 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/30 transition text-xs">
                   ✏️
                 </button>
                 ${state.isAdmin ? `
-                  <button onclick="deleteTeamMember('${m.id}')" title="Удалить" aria-label="Удалить ${escapeReportHtml(m.nickname)}" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg bg-rose-600/15 transition">
+                  <button type="button" onclick="event.stopPropagation(); deleteTeamMember('${m.id}')" title="Удалить" aria-label="Удалить ${escapeReportHtml(m.nickname)}" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg bg-rose-600/15 transition">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   </button>
                 ` : ''}
@@ -2726,7 +3232,7 @@
           </div>
           ${state.isGlobalAdmin ? `
             <div class="pt-2 border-t border-white/[0.06]">
-              <button type="button" onclick="openAdjustStatsModal('${encTarget}')" class="w-full py-2 px-3 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/30 text-violet-200 text-xs font-medium transition text-center">
+              <button type="button" onclick="event.stopPropagation(); openAdjustStatsModal('${encTarget}')" class="w-full py-2 px-3 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/30 text-violet-200 text-xs font-medium transition text-center">
                 ✏️ Скорректировать статистику
               </button>
             </div>
@@ -2734,6 +3240,391 @@
         </div>
       `;
       }).join('');
+    }
+
+    function normalizeProfileRoleKey(submission) {
+      const raw = String(submission?.role_type || submission?.file_type || 'actor').trim().toLowerCase();
+      if (raw === 'subs' || raw === 'sub' || raw === 'subber') return 'subs';
+      if (raw === 'sound' || raw === 'mixing' || raw === 'sound_engineer') return 'sound';
+      return 'actor';
+    }
+
+    function computeMemberProfileStats(targetTokenOrUser, teamMembers = [], dubScheduleList = [], dubSubmissions = [], episodeCasts = [], nowMs = Date.now()) {
+      const membersList = teamMembers || [];
+      let rawToken = '';
+      let tgId = 0;
+      let fallbackFirstName = '';
+
+      if (targetTokenOrUser && typeof targetTokenOrUser === 'object') {
+        rawToken = String(targetTokenOrUser.username || targetTokenOrUser.nickname || '').replace(/^@/, '').trim().toLowerCase();
+        tgId = Number(targetTokenOrUser.id || targetTokenOrUser.tg_id || 0);
+        fallbackFirstName = String(targetTokenOrUser.first_name || targetTokenOrUser.nickname || '').trim();
+      } else {
+        rawToken = String(targetTokenOrUser || '').replace(/^@/, '').trim().toLowerCase();
+      }
+
+      let member = rawToken ? resolveTeamMemberByToken(rawToken, membersList) : null;
+      if (!member && tgId > 0) {
+        member = membersList.find(m => m.tg_id && Number(m.tg_id) === tgId) || null;
+      }
+
+      const memberUname = String(member?.username || rawToken || '').replace(/^@/, '').trim().toLowerCase();
+      const displayNick = String(member?.nickname || fallbackFirstName || memberUname || '').trim();
+      const canonKey = String(memberUname || displayNick || (tgId > 0 ? `id_${tgId}` : '')).toLowerCase();
+
+      const targetTokens = new Set();
+      if (rawToken) targetTokens.add(rawToken);
+      if (memberUname) targetTokens.add(memberUname);
+      if (member?.nickname) targetTokens.add(String(member.nickname).trim().toLowerCase());
+      if (tgId > 0) targetTokens.add(`id_${tgId}`);
+
+      const matchesTarget = (tok) => {
+        const clean = String(tok || '').replace(/^@/, '').trim().toLowerCase();
+        if (!clean || targetTokens.size === 0) return false;
+        if (targetTokens.has(clean)) return true;
+        return Array.from(targetTokens).some(ut => isSamePersonToken(clean, ut, membersList));
+      };
+
+      const cutoff7 = nowMs - 7 * 24 * 60 * 60 * 1000;
+      const cutoff30 = nowMs - 30 * 24 * 60 * 60 * 1000;
+
+      const makeBucket = () => ({ all: new Set(), actor: new Set(), subs: new Set(), sound: new Set() });
+      const buckets = { d7: makeBucket(), d30: makeBucket(), all: makeBucket() };
+      const ranking30dEps = new Map();
+      membersList.forEach(m => {
+        const mk = String(m.username || m.nickname || '').replace(/^@/, '').trim().toLowerCase();
+        if (mk) ranking30dEps.set(mk, new Set());
+      });
+      if (canonKey && !ranking30dEps.has(canonKey)) {
+        ranking30dEps.set(canonKey, new Set());
+      }
+
+      const castStartedMap = new Map();
+      (episodeCasts || []).forEach(c => {
+        const aId = Number(c?.anime_id);
+        const epNum = Number(c?.ep_num);
+        const startMs = parseUtcTimestampMs(c?.started_at);
+        if (aId && epNum && startMs !== null) {
+          castStartedMap.set(`${aId}:${epNum}`, startMs);
+        }
+      });
+
+      const subsEarliestMap = new Map();
+      const userActorEarliestMap = new Map();
+      const userEpsByAnime = new Map();
+
+      (dubSubmissions || []).forEach(s => {
+        const aId = Number(s?.anime_id);
+        const epNum = Number(s?.ep_num);
+        if (!aId || !epNum) return;
+        const epKey = `${aId}:${epNum}`;
+        const roleKey = normalizeProfileRoleKey(s);
+        const subMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
+
+        if (roleKey === 'subs' && subMs !== null) {
+          const prevSubMs = subsEarliestMap.get(epKey);
+          if (prevSubMs === undefined || subMs < prevSubMs) {
+            subsEarliestMap.set(epKey, subMs);
+          }
+        }
+
+        const sUname = String(s.username || '').replace(/^@/, '').trim().toLowerCase();
+        const sNick = String(s.nickname || '').trim();
+        const resolvedSubMember = (sUname ? resolveTeamMemberByToken(sUname, membersList) : null) || (sNick ? resolveTeamMemberByToken(sNick, membersList) : null);
+        const subCanon = String(
+          resolvedSubMember?.username || resolvedSubMember?.nickname || sUname || sNick
+        ).replace(/^@/, '').trim().toLowerCase();
+
+        if (subCanon && subMs !== null && subMs >= cutoff30) {
+          if (!ranking30dEps.has(subCanon)) ranking30dEps.set(subCanon, new Set());
+          ranking30dEps.get(subCanon).add(epKey);
+        }
+
+        if (matchesTarget(s.username) || matchesTarget(s.nickname)) {
+          buckets.all.all.add(epKey);
+          buckets.all[roleKey].add(epKey);
+
+          if (!userEpsByAnime.has(aId)) userEpsByAnime.set(aId, new Set());
+          userEpsByAnime.get(aId).add(epNum);
+
+          if (subMs !== null) {
+            if (subMs >= cutoff30) {
+              buckets.d30.all.add(epKey);
+              buckets.d30[roleKey].add(epKey);
+            }
+            if (subMs >= cutoff7) {
+              buckets.d7.all.add(epKey);
+              buckets.d7[roleKey].add(epKey);
+            }
+            if (roleKey === 'actor') {
+              const prevU = userActorEarliestMap.get(epKey);
+              if (prevU === undefined || subMs < prevU) {
+                userActorEarliestMap.set(epKey, subMs);
+              }
+            }
+          }
+        }
+      });
+
+      const speedDiffsMin = [];
+      userActorEarliestMap.forEach((uMs, epKey) => {
+        const refMs = subsEarliestMap.get(epKey) ?? castStartedMap.get(epKey);
+        if (refMs !== undefined && uMs >= refMs) {
+          const diffMin = (uMs - refMs) / 60000;
+          if (diffMin <= 43200) {
+            speedDiffsMin.push(diffMin);
+          }
+        }
+      });
+
+      const avgSpeedMinutes = speedDiffsMin.length > 0
+        ? speedDiffsMin.reduce((acc, v) => acc + v, 0) / speedDiffsMin.length
+        : null;
+
+      const user30dCount = buckets.d30.all.size;
+      if (canonKey) {
+        ranking30dEps.set(canonKey, new Set(buckets.d30.all));
+      }
+      const allCounts = Array.from(ranking30dEps.values()).map(set => set.size);
+      const totalRanked = Math.max(1, allCounts.length);
+      const rank30d = targetTokens.size > 0
+        ? (1 + allCounts.filter(cnt => cnt > user30dCount).length)
+        : null;
+
+      const shows = [];
+      const seenAnimeIds = new Set();
+
+      (dubScheduleList || []).forEach(show => {
+        const aId = Number(show?.anime_id);
+        if (!aId) return;
+        const showRoles = [];
+        if (parseTokens(show.actors || '').some(t => matchesTarget(t))) showRoles.push('actor');
+        if (parseTokens(show.subbers || '').some(t => matchesTarget(t))) showRoles.push('subber');
+        if (parseTokens(show.sound_engineers || '').some(t => matchesTarget(t))) showRoles.push('sound');
+        if (parseTokens(show.curator || '').some(t => matchesTarget(t))) showRoles.push('curator');
+
+        const submittedSet = userEpsByAnime.get(aId);
+        const submittedCount = submittedSet ? submittedSet.size : 0;
+        if (showRoles.length === 0 && submittedCount === 0) return;
+
+        seenAnimeIds.add(aId);
+        shows.push({
+          anime_id: aId,
+          title: show.title || `Релиз #${aId}`,
+          poster: show.poster || '',
+          isArchived: isShowArchived(show),
+          roles: showRoles,
+          submittedEpsCount: submittedCount
+        });
+      });
+
+      userEpsByAnime.forEach((epSet, aId) => {
+        if (seenAnimeIds.has(aId)) return;
+        shows.push({
+          anime_id: aId,
+          title: getAnimeTitleForStats(aId),
+          poster: '',
+          isArchived: true,
+          roles: [],
+          submittedEpsCount: epSet.size
+        });
+      });
+
+      shows.sort((a, b) => {
+        if (a.isArchived !== b.isArchived) return a.isArchived ? 1 : -1;
+        return String(a.title || '').localeCompare(String(b.title || ''), 'ru');
+      });
+
+      return {
+        isIdentified: targetTokens.size > 0,
+        canonKey,
+        member,
+        nickname: displayNick || 'Участник',
+        username: memberUname,
+        rolesRaw: member?.role || '',
+        count7d: buckets.d7.all.size,
+        count30d: buckets.d30.all.size,
+        countAll: buckets.all.all.size,
+        rank30d,
+        totalRanked,
+        rolesAll: {
+          actor: buckets.all.actor.size,
+          subs: buckets.all.subs.size,
+          sound: buckets.all.sound.size
+        },
+        avgSpeedMinutes,
+        speedCount: speedDiffsMin.length,
+        shows
+      };
+    }
+
+    function renderMemberProfileContent(stats, containerEl, options = {}) {
+      if (!containerEl) return;
+      if (!stats || !stats.isIdentified) {
+        containerEl.innerHTML = `
+          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-6 text-center space-y-2.5">
+            <div class="text-2xl">👤</div>
+            <h3 class="text-sm font-bold text-white">Профиль не определён</h3>
+            <p class="text-xs text-slate-400">Откройте мини-приложение через Telegram с активным @username или выберите участника в разделе «Команда».</p>
+          </div>
+        `;
+        return;
+      }
+
+      const encTarget = encodeURIComponent(stats.username || stats.canonKey || stats.nickname).replace(/'/g, '%27');
+      const roleIconMap = { actor: '🎭', subber: '📝', sound: '🎛', curator: '👑' };
+      const speedBadge = stats.avgSpeedMinutes !== null
+        ? `<span class="text-[11px] px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-medium">⚡ Ср. скорость: ${escapeReportHtml(formatLeaderboardDuration(stats.avgSpeedMinutes))}</span>`
+        : '';
+
+      const showsHtml = stats.shows.length > 0
+        ? stats.shows.map(sh => {
+            const roleBadges = sh.roles.map(r => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#151a24] border border-white/[0.08]">${roleIconMap[r] || r}</span>`).join('');
+            const statusBadge = sh.isArchived
+              ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10 font-medium shrink-0">Архив</span>`
+              : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium shrink-0">В работе</span>`;
+
+            return `
+              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-2.5 flex items-center gap-3">
+                ${renderPosterHtml(sh.poster, sh.title, 'w-10 h-14')}
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <h5 class="text-xs font-semibold text-white line-clamp-1">${escapeReportHtml(sh.title)}</h5>
+                    ${statusBadge}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                    ${roleBadges}
+                    <span class="text-indigo-300 font-semibold">Сдано серий: ${sh.submittedEpsCount}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-500">Пока нет участия в релизах из графика озвучки.</div>`;
+
+      containerEl.innerHTML = `
+        <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              ${renderMemberAvatarHtml(stats.nickname || stats.username, 'w-14 h-14 text-base')}
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-bold text-white truncate">${escapeReportHtml(stats.nickname)}</h3>
+                  ${stats.username ? `<span class="text-xs font-mono text-indigo-300">@${escapeReportHtml(stats.username)}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${formatRoleBadgesHtml(stats.rolesRaw)}
+                  ${speedBadge}
+                </div>
+              </div>
+            </div>
+            ${(options.showAdminAdjust && state.isGlobalAdmin) ? `
+              <button type="button" onclick="closeModal('modal-member-profile'); openAdjustStatsModal('${encTarget}')" class="px-3 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/35 text-violet-200 text-xs font-semibold transition whitespace-nowrap shrink-0">
+                ✏️ Скорректировать
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-indigo-300 tabular-nums">${stats.count7d}</div>
+              <div class="text-[11px] font-medium text-slate-300 mt-0.5">За 7 дней</div>
+            </div>
+            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-emerald-400 tabular-nums">${stats.count30d}</div>
+              <div class="text-[11px] font-medium text-slate-300 mt-0.5">За 30 дней</div>
+            </div>
+            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-white tabular-nums">${stats.countAll}</div>
+              <div class="text-[11px] font-medium text-slate-300 mt-0.5">За всё время</div>
+            </div>
+            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 text-center">
+              <div class="text-lg font-extrabold text-amber-300 tabular-nums">${stats.rank30d !== null ? `#${stats.rank30d}` : '—'}</div>
+              <div class="text-[11px] font-medium text-slate-300 mt-0.5 whitespace-nowrap">Место в топе</div>
+              ${stats.rank30d !== null ? `<div class="text-[10px] text-slate-500">из ${stats.totalRanked}</div>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-2.5">
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Разбивка по ролям (за всё время)</h4>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[#0b0e14] border border-indigo-500/20 rounded-xl p-3 text-center">
+              <div class="text-base font-bold text-indigo-300 tabular-nums">${stats.rolesAll.actor}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">🎭 Озвучено</div>
+            </div>
+            <div class="bg-[#0b0e14] border border-emerald-500/20 rounded-xl p-3 text-center">
+              <div class="text-base font-bold text-emerald-300 tabular-nums">${stats.rolesAll.subs}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">📝 Переведено</div>
+            </div>
+            <div class="bg-[#0b0e14] border border-purple-500/20 rounded-xl p-3 text-center">
+              <div class="text-base font-bold text-purple-300 tabular-nums">${stats.rolesAll.sound}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">🎛 Сведено</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider">🎬 Тайтлы с участием (${stats.shows.length})</h4>
+            <span class="text-[11px] text-slate-400">Активные и архивные</span>
+          </div>
+          <div class="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+            ${showsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function openMemberProfileModal(encodedTarget) {
+      const decoded = encodedTarget ? decodeURIComponent(String(encodedTarget)) : '';
+      const stats = computeMemberProfileStats(
+        decoded,
+        state.teamMembers,
+        state.dubScheduleList,
+        state.dubSubmissions,
+        state.episodeCasts
+      );
+      const bodyEl = document.getElementById('modal-member-profile-body');
+      renderMemberProfileContent(stats, bodyEl, { showAdminAdjust: true });
+      document.getElementById('modal-member-profile').classList.remove('hidden');
+    }
+
+    function renderProfileTab() {
+      const container = document.getElementById('profile-tab-content');
+      if (!container) return;
+      const stats = computeMemberProfileStats(
+        state.tgUser,
+        state.teamMembers,
+        state.dubScheduleList,
+        state.dubSubmissions,
+        state.episodeCasts
+      );
+      renderMemberProfileContent(stats, container, { showAdminAdjust: false });
+    }
+
+    async function initProfileTab(showRefreshToast = false) {
+      const btn = document.getElementById('btn-refresh-profile');
+      if (btn) btn.disabled = true;
+      renderProfileTab();
+      try {
+        const [subsRes, schRes, membersRes, castsRes] = await Promise.all([
+          supabaseClient.from('dub_submissions').select('*'),
+          supabaseClient.from('dub_schedule').select('*'),
+          supabaseClient.from('team_members').select('*'),
+          supabaseClient.from('episode_casts').select('*')
+        ]);
+        if (!subsRes.error && Array.isArray(subsRes.data)) state.dubSubmissions = subsRes.data;
+        if (!schRes.error && Array.isArray(schRes.data)) state.dubScheduleList = schRes.data;
+        if (!membersRes.error && Array.isArray(membersRes.data)) state.teamMembers = membersRes.data;
+        if (!castsRes.error && Array.isArray(castsRes.data)) state.episodeCasts = castsRes.data;
+        renderProfileTab();
+        if (showRefreshToast) showToast('Профиль обновлён');
+      } catch (err) {
+        console.warn('Failed to refresh Profile tab:', err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function addTeamMember() {
@@ -2858,20 +3749,71 @@
       const accessibleShows = getAccessibleReportShows();
 
       if (accessibleShows.length === 0) {
-        selectAnime.innerHTML = `<option value="">-- Нет доступных релизов --</option>`;
-        document.getElementById('report-select-ep').innerHTML = `<option value="">Нет серий</option>`;
+        if (selectAnime) selectAnime.value = '';
+        currentReportAnimeId = null;
+        renderReportAnimePickerBtn();
+        const selectEp = document.getElementById('report-select-ep');
+        if (selectEp) selectEp.value = '';
+        currentReportEpNum = 0;
+        renderReportEpPickerBtn();
         const deleteEpBtn = document.getElementById('btn-delete-report-ep');
         if (deleteEpBtn) deleteEpBtn.classList.add('hidden');
-        document.getElementById('reports-blocks-container').innerHTML = `<div class="text-center py-16 text-slate-500 col-span-full text-xs">Нет доступных релизов для отчёта. Добавьте тайтлы в график озвучки или назначьте куратора.</div>`;
+        document.getElementById('reports-blocks-container').innerHTML = `<div class="text-center py-16 text-slate-500 col-span-full text-xs">Нет активных релизов для отчёта. Добавьте тайтлы в график озвучки или верните релиз из архива.</div>`;
         return;
       }
 
-      selectAnime.innerHTML = accessibleShows.map(s => `<option value="${s.anime_id}">${s.title}</option>`).join('');
       if (!currentReportAnimeId || !accessibleShows.some(s => Number(s.anime_id) === Number(currentReportAnimeId))) {
         currentReportAnimeId = accessibleShows[0].anime_id;
       }
-      selectAnime.value = currentReportAnimeId;
+      if (selectAnime) selectAnime.value = String(currentReportAnimeId);
+      renderReportAnimePickerBtn();
       onReportAnimeChange();
+    }
+
+    function renderReportAnimePickerBtn() {
+      const btn = document.getElementById('report-anime-picker-btn');
+      if (!btn) return;
+      const accessibleShows = getAccessibleReportShows();
+      const show = accessibleShows.find(s => Number(s.anime_id) === Number(currentReportAnimeId));
+      let epLabel = '';
+      if (show) {
+        const activeEps = getActiveReportEpisodes(show.anime_id);
+        epLabel = activeEps.length > 0 ? `Серия ${activeEps[activeEps.length - 1]}` : `Старт: ${Number(show.start_ep || 1)} сер.`;
+      }
+      const contentHtml = show
+        ? renderShowPickerTriggerHtml(show, '-- Выберите релиз --', epLabel)
+        : `<span class="text-xs text-slate-400 truncate">-- Нет доступных релизов --</span>`;
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openReportAnimePicker() {
+      const accessibleShows = getAccessibleReportShows();
+      if (accessibleShows.length === 0) {
+        showToast('Нет активных релизов для отчёта');
+        return;
+      }
+      const items = accessibleShows.map(s => {
+        const activeEps = getActiveReportEpisodes(s.anime_id);
+        const epBadge = activeEps.length > 0 ? `Серия ${activeEps[activeEps.length - 1]}` : `с ${Number(s.start_ep || 1)} из ${Number(s.total_episodes || 12)} сер.`;
+        return {
+          value: String(s.anime_id),
+          kind: 'show',
+          show: s,
+          epBadge,
+          searchText: `${s.title || ''} ${s.en_title || ''} ${s.hashtag || ''} ${s.curator || ''}`
+        };
+      });
+      openCustomPickerModal({
+        title: 'Выберите релиз для отчёта',
+        searchPlaceholder: 'Поиск по названию релиза...',
+        selectedValue: String(currentReportAnimeId || ''),
+        items,
+        onSelect: (item) => {
+          const input = document.getElementById('report-select-anime');
+          if (input) input.value = item.value;
+          onReportAnimeChange();
+        }
+      });
     }
 
     async function loadEpisodeFixes(animeId, epNum) {
@@ -2909,13 +3851,47 @@
       return Array.from(epSet).sort((a, b) => a - b);
     }
 
+    function renderReportEpPickerBtn() {
+      const labelEl = document.getElementById('report-ep-picker-label');
+      if (!labelEl) return;
+      labelEl.innerText = currentReportEpNum > 0 ? `Серия ${currentReportEpNum}` : 'Нет серий';
+    }
+
+    function openReportEpPicker() {
+      const activeEps = getActiveReportEpisodes(currentReportAnimeId);
+      if (activeEps.length === 0) {
+        showToast('По этому релизу пока нет активных серий');
+        return;
+      }
+      const items = activeEps.map(ep => ({
+        value: String(ep),
+        kind: 'plain',
+        title: `Серия ${ep}`,
+        subtitle: `Открыть отчёт по ${ep}-й серии`,
+        searchText: `серия ${ep} ${ep}`
+      }));
+      openCustomPickerModal({
+        title: 'Выберите серию',
+        searchPlaceholder: 'Номер серии...',
+        selectedValue: String(currentReportEpNum || ''),
+        items,
+        onSelect: (item) => {
+          const selectEp = document.getElementById('report-select-ep');
+          if (selectEp) selectEp.value = item.value;
+          onReportEpChange();
+        }
+      });
+    }
+
     function populateReportEpisodeDropdown(animeId) {
       const selectEp = document.getElementById('report-select-ep');
       const activeEps = getActiveReportEpisodes(animeId);
 
       if (activeEps.length === 0) {
-        selectEp.innerHTML = `<option value="">Нет активных серий</option>`;
+        if (selectEp) selectEp.value = '';
         currentReportEpNum = 0;
+        renderReportEpPickerBtn();
+        renderReportAnimePickerBtn();
         return;
       }
 
@@ -2923,10 +3899,9 @@
         currentReportEpNum = activeEps[activeEps.length - 1];
       }
 
-      selectEp.innerHTML = activeEps.map(ep =>
-        `<option value="${ep}" ${ep === currentReportEpNum ? 'selected' : ''}>Серия ${ep}</option>`
-      ).join('');
-      currentReportEpNum = Number(selectEp.value) || 0;
+      if (selectEp) selectEp.value = String(currentReportEpNum);
+      renderReportEpPickerBtn();
+      renderReportAnimePickerBtn();
     }
 
     async function loadAnimeReportData(animeId) {
@@ -2973,6 +3948,7 @@
       const show = accessibleShows.find(s => Number(s.anime_id) === currentReportAnimeId);
       if (!show) return;
 
+      renderReportAnimePickerBtn();
       populateReportEpisodeDropdown(currentReportAnimeId);
       renderReportsTabContent();
       loadAnimeReportData(currentReportAnimeId);
@@ -2981,6 +3957,7 @@
     function onReportEpChange() {
       const selectEp = document.getElementById('report-select-ep');
       currentReportEpNum = Number(selectEp.value) || 0;
+      renderReportEpPickerBtn();
       renderReportsTabContent();
       if (currentReportEpNum > 0) {
         loadEpisodeFixes(currentReportAnimeId, currentReportEpNum);
@@ -3449,6 +4426,68 @@
       }
     }
 
+    function getAvailableEpisodeActorMembers() {
+      const accessibleShows = getAccessibleReportShows();
+      const show = accessibleShows.find(s => Number(s.anime_id) === currentReportAnimeId);
+      if (!show) return [];
+      const castRow = state.episodeCasts.find(
+        c => Number(c.anime_id) === currentReportAnimeId && Number(c.ep_num) === currentReportEpNum
+      );
+      const assignedActors = castRow ? parseTokens(castRow.actors) : parseTokens(show.actors);
+
+      return (state.teamMembers || []).filter(m => {
+        const tok = (m.username || m.nickname || '').replace(/^@/, '').trim();
+        if (!tok) return false;
+        return !assignedActors.some(act => isSamePersonToken(act, tok));
+      });
+    }
+
+    function renderAddEpActorPickerBtn() {
+      const btn = document.getElementById('add-ep-actor-picker-btn');
+      const hidden = document.getElementById('add-ep-actor-select');
+      if (!btn || !hidden) return;
+      const val = String(hidden.value || '').replace(/^@/, '').trim();
+      const available = getAvailableEpisodeActorMembers();
+      if (available.length === 0) {
+        btn.innerHTML = `<span class="text-xs text-slate-500 truncate">Все участники команды уже в этой серии</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+        return;
+      }
+      const member = val ? resolveTeamMemberByToken(val, available) : null;
+      const contentHtml = member
+        ? renderMemberPickerTriggerHtml(member, '-- Выберите участника --')
+        : `<span class="text-xs text-slate-400 truncate">-- Выберите участника --</span>`;
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openAddEpActorPicker() {
+      const available = getAvailableEpisodeActorMembers();
+      if (available.length === 0) {
+        showToast('Все участники команды уже добавлены в эту серию');
+        return;
+      }
+      const hidden = document.getElementById('add-ep-actor-select');
+      const curVal = String(hidden?.value || '').replace(/^@/, '').trim().toLowerCase();
+      const items = available.map(m => {
+        const val = (m.username || m.nickname).replace(/^@/, '').trim();
+        return {
+          value: val,
+          kind: 'member',
+          member: m,
+          searchText: `${m.nickname || ''} @${m.username || ''} ${m.username || ''} ${m.role || ''}`
+        };
+      });
+      openCustomPickerModal({
+        title: 'Добавить участника в серию',
+        searchPlaceholder: 'Поиск по нику или @username...',
+        selectedValue: curVal,
+        items,
+        onSelect: (item) => {
+          if (hidden) hidden.value = item.value;
+          renderAddEpActorPickerBtn();
+        }
+      });
+    }
+
     function openAddEpisodeActorModal() {
       const accessibleShows = getAccessibleReportShows();
       const show = accessibleShows.find(s => Number(s.anime_id) === currentReportAnimeId);
@@ -3458,33 +4497,19 @@
       }
       if (!currentReportEpNum) return;
 
-      const castRow = state.episodeCasts.find(
-        c => Number(c.anime_id) === currentReportAnimeId && Number(c.ep_num) === currentReportEpNum
-      );
-      const assignedActors = castRow ? parseTokens(castRow.actors) : parseTokens(show.actors);
-
-      const availableMembers = state.teamMembers.filter(m => {
-        const tok = (m.username || m.nickname || '').replace(/^@/, '').trim();
-        if (!tok) return false;
-        return !assignedActors.some(act => isSamePersonToken(act, tok));
-      });
-
+      const availableMembers = getAvailableEpisodeActorMembers();
       const subtitle = document.getElementById('add-ep-actor-subtitle');
       if (subtitle) {
         subtitle.innerText = `Релиз «${show.title}» • Серия ${currentReportEpNum}`;
       }
 
       const selectEl = document.getElementById('add-ep-actor-select');
-      if (availableMembers.length === 0) {
-        selectEl.innerHTML = `<option value="">Все участники команды уже в этой серии</option>`;
-      } else {
-        selectEl.innerHTML = availableMembers.map(m => {
-          const val = (m.username || m.nickname).replace(/^@/, '').trim();
-          const unameTag = m.username ? `@${m.username.replace(/^@/, '')}` : 'без @username';
-          return `<option value="${escapeReportHtml(val)}">${escapeReportHtml(m.nickname)} (${escapeReportHtml(unameTag)})</option>`;
-        }).join('');
+      if (selectEl) {
+        selectEl.value = availableMembers.length > 0
+          ? (availableMembers[0].username || availableMembers[0].nickname || '').replace(/^@/, '').trim()
+          : '';
       }
-
+      renderAddEpActorPickerBtn();
       document.getElementById('modal-add-ep-actor').classList.remove('hidden');
     }
 
@@ -3625,6 +4650,43 @@
       }
     }
 
+    function renderOldEpAnimePickerBtn() {
+      const btn = document.getElementById('oldEpAnimePickerBtn');
+      const hidden = document.getElementById('oldEpAnimeSelect');
+      if (!btn || !hidden) return;
+      const sourceShows = getOldEpSelectableShows();
+      const selectedShow = sourceShows.find(s => String(s.anime_id) === String(hidden.value));
+      const contentHtml = selectedShow
+        ? renderShowPickerTriggerHtml(selectedShow, '-- Выберите релиз --')
+        : `<span class="text-xs text-slate-400 truncate">${sourceShows.length === 0 ? '-- Нет доступных активных релизов --' : '-- Выберите релиз --'}</span>`;
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openOldEpAnimePicker() {
+      const sourceShows = getOldEpSelectableShows();
+      if (sourceShows.length === 0) {
+        showToast('Нет активных релизов в расписании');
+        return;
+      }
+      const hidden = document.getElementById('oldEpAnimeSelect');
+      const items = sourceShows.map(s => ({
+        value: String(s.anime_id),
+        kind: 'show',
+        show: s,
+        searchText: `${s.title || ''} ${s.en_title || ''} ${s.hashtag || ''}`
+      }));
+      openCustomPickerModal({
+        title: 'Выберите релиз для отправки звукарю',
+        searchPlaceholder: 'Поиск по названию релиза...',
+        selectedValue: String(hidden?.value || ''),
+        items,
+        onSelect: (item) => {
+          if (hidden) hidden.value = item.value;
+          renderOldEpAnimePickerBtn();
+        }
+      });
+    }
+
     function populateOldEpAnimeSelect() {
       const selectEl = document.getElementById('oldEpAnimeSelect');
       if (!selectEl) return;
@@ -3632,18 +4694,17 @@
       const prevValue = selectEl.value;
       const sourceShows = getOldEpSelectableShows();
       if (!Array.isArray(sourceShows) || sourceShows.length === 0) {
-        selectEl.innerHTML = `<option value="">-- Нет доступных релизов в расписании --</option>`;
+        selectEl.value = '';
+        renderOldEpAnimePickerBtn();
         return;
       }
 
-      const optionsHtml = sourceShows
-        .map(show => `<option value="${Number(show.anime_id)}">${escapeReportHtml(show.title || `ID ${show.anime_id}`)}</option>`)
-        .join('');
-      selectEl.innerHTML = `<option value="">-- Выберите релиз --</option>${optionsHtml}`;
-
       if (prevValue && sourceShows.some(s => String(s.anime_id) === String(prevValue))) {
         selectEl.value = prevValue;
+      } else {
+        selectEl.value = '';
       }
+      renderOldEpAnimePickerBtn();
     }
 
     function setOldEpSendStatus(message, type = 'info') {
@@ -3718,6 +4779,7 @@
       }
 
       const selectEl = document.getElementById('oldEpAnimeSelect');
+      const pickerBtnEl = document.getElementById('oldEpAnimePickerBtn');
       const epInputEl = document.getElementById('oldEpNumInput');
       const btnEl = document.getElementById('btn-send-old-ep-sound');
 
@@ -3728,7 +4790,7 @@
       if (!selectedAnimeId || Number.isNaN(selectedAnimeId)) {
         setOldEpSendStatus('⚠️ Сначала выберите релиз из списка.', 'error');
         showToast('Выберите релиз из списка');
-        selectEl?.focus();
+        pickerBtnEl?.focus();
         return;
       }
 
@@ -3865,7 +4927,7 @@
 
       const showsById = new Map();
       (dubScheduleList || []).forEach(s => {
-        if (s?.anime_id !== undefined && s?.anime_id !== null) {
+        if (s?.anime_id !== undefined && s?.anime_id !== null && !isShowArchived(s)) {
           showsById.set(Number(s.anime_id), s);
         }
       });
@@ -4471,6 +5533,103 @@
       return `Релиз #${idNum}`;
     }
 
+    function setAdjustStatsRole(roleVal) {
+      const normalized = roleVal === 'subs' ? 'subs' : 'actor';
+      const hidden = document.getElementById('adjust-stats-role');
+      if (hidden) hidden.value = normalized;
+      const actorBtn = document.getElementById('adjust-stats-role-btn-actor');
+      const subsBtn = document.getElementById('adjust-stats-role-btn-subs');
+      if (actorBtn) {
+        actorBtn.className = normalized === 'actor'
+          ? 'px-2 py-2 rounded-xl text-[11px] font-semibold border bg-indigo-600 text-white border-indigo-500/40 transition'
+          : 'px-2 py-2 rounded-xl text-[11px] font-semibold border bg-[#151a24] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
+      }
+      if (subsBtn) {
+        subsBtn.className = normalized === 'subs'
+          ? 'px-2 py-2 rounded-xl text-[11px] font-semibold border bg-indigo-600 text-white border-indigo-500/40 transition'
+          : 'px-2 py-2 rounded-xl text-[11px] font-semibold border bg-[#151a24] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
+      }
+    }
+
+    function renderAdjustStatsMemberPickerBtn() {
+      const btn = document.getElementById('adjust-stats-member-picker-btn');
+      const hidden = document.getElementById('adjust-stats-member-select');
+      if (!btn || !hidden) return;
+      const key = String(hidden.value || '').replace(/^@/, '').trim().toLowerCase();
+      const opts = getAdjustStatsMemberOptions();
+      const opt = opts.find(o => o.key === key) || null;
+      const resolved = key ? resolveTeamMemberByToken(key) : null;
+      const displayObj = resolved || (opt ? { nickname: opt.nickname, username: opt.username, role: '' } : null);
+      const contentHtml = renderMemberPickerTriggerHtml(displayObj, '-- Нет участников --');
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openAdjustStatsMemberPicker() {
+      const opts = getAdjustStatsMemberOptions();
+      if (opts.length === 0) {
+        showToast('Список участников пуст');
+        return;
+      }
+      const hidden = document.getElementById('adjust-stats-member-select');
+      const curVal = String(hidden?.value || '').replace(/^@/, '').trim().toLowerCase();
+      const items = opts.map(opt => {
+        const resolved = resolveTeamMemberByToken(opt.key);
+        return {
+          value: opt.key,
+          kind: 'member',
+          member: resolved || { nickname: opt.nickname, username: opt.username, role: '' },
+          searchText: `${opt.nickname || ''} @${opt.username || ''} ${opt.key} ${resolved?.role || ''}`
+        };
+      });
+      openCustomPickerModal({
+        title: 'Выберите участника',
+        searchPlaceholder: 'Поиск по нику или @username...',
+        selectedValue: curVal,
+        items,
+        onSelect: (item) => {
+          if (hidden) hidden.value = item.value;
+          onAdjustStatsMemberChange();
+        }
+      });
+    }
+
+    function renderAdjustStatsAnimePickerBtn() {
+      const btn = document.getElementById('adjust-stats-anime-picker-btn');
+      const hidden = document.getElementById('adjust-stats-anime');
+      if (!btn || !hidden) return;
+      const animeId = Number(hidden.value);
+      const show = (state.dubScheduleList || []).find(s => Number(s.anime_id) === animeId);
+      const contentHtml = show
+        ? renderShowPickerTriggerHtml(show, '-- Выберите тайтл --')
+        : `<span class="text-xs text-slate-400 truncate">${(state.dubScheduleList || []).length === 0 ? '-- Нет релизов --' : '-- Выберите тайтл --'}</span>`;
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openAdjustStatsAnimePicker() {
+      const shows = state.dubScheduleList || [];
+      if (shows.length === 0) {
+        showToast('Нет релизов в dub_schedule');
+        return;
+      }
+      const hidden = document.getElementById('adjust-stats-anime');
+      const items = shows.map(s => ({
+        value: String(s.anime_id),
+        kind: 'show',
+        show: s,
+        searchText: `${s.title || ''} ${s.en_title || ''} ${s.hashtag || ''}`
+      }));
+      openCustomPickerModal({
+        title: 'Выберите тайтл для сдачи',
+        searchPlaceholder: 'Поиск по названию тайтла...',
+        selectedValue: String(hidden?.value || ''),
+        items,
+        onSelect: (item) => {
+          if (hidden) hidden.value = item.value;
+          renderAdjustStatsAnimePickerBtn();
+        }
+      });
+    }
+
     function openAdjustStatsModal(encodedTarget = '') {
       if (!state.isGlobalAdmin) {
         alert('Корректировка статистики доступна только владельцу или админу команды.');
@@ -4494,27 +5653,17 @@
 
       const memberSelect = document.getElementById('adjust-stats-member-select');
       if (memberSelect) {
-        if (options.length === 0) {
-          memberSelect.innerHTML = `<option value="">-- Нет участников --</option>`;
-        } else {
-          memberSelect.innerHTML = options.map(opt => {
-            const label = opt.username ? `${opt.nickname} (@${opt.username})` : opt.nickname;
-            return `<option value="${escapeReportHtml(opt.key)}" ${opt.key === state.adjustStatsTargetKey ? 'selected' : ''}>${escapeReportHtml(label)}</option>`;
-          }).join('');
-        }
+        memberSelect.value = resolvedKey || '';
       }
+      renderAdjustStatsMemberPickerBtn();
 
       const animeSelect = document.getElementById('adjust-stats-anime');
       if (animeSelect) {
         const shows = state.dubScheduleList || [];
-        if (shows.length === 0) {
-          animeSelect.innerHTML = `<option value="">-- Нет релизов в dub_schedule --</option>`;
-        } else {
-          animeSelect.innerHTML = shows
-            .map(s => `<option value="${Number(s.anime_id)}">${escapeReportHtml(s.title || `Релиз #${s.anime_id}`)}</option>`)
-            .join('');
-        }
+        const activeFirst = [...shows.filter(s => !isShowArchived(s)), ...shows.filter(s => isShowArchived(s))];
+        animeSelect.value = activeFirst.length > 0 ? String(activeFirst[0].anime_id) : '';
       }
+      renderAdjustStatsAnimePickerBtn();
 
       const epInput = document.getElementById('adjust-stats-ep');
       if (epInput) epInput.value = '1';
@@ -4522,8 +5671,7 @@
       const dateInput = document.getElementById('adjust-stats-date');
       if (dateInput) dateInput.value = getLocalDateTimeInputValue(new Date());
 
-      const roleSelect = document.getElementById('adjust-stats-role');
-      if (roleSelect) roleSelect.value = 'actor';
+      setAdjustStatsRole('actor');
 
       renderAdjustStatsModalList();
       document.getElementById('modal-adjust-stats').classList.remove('hidden');
@@ -4532,6 +5680,7 @@
     function onAdjustStatsMemberChange() {
       const select = document.getElementById('adjust-stats-member-select');
       state.adjustStatsTargetKey = String(select?.value || '').replace(/^@/, '').trim().toLowerCase();
+      renderAdjustStatsMemberPickerBtn();
       renderAdjustStatsModalList();
     }
 
@@ -4790,6 +5939,109 @@
       }
     }
 
+    function getPrioritizedManualSubMembers(teamMembers = state.teamMembers, currentShow = null, currentCastRow = null, fileType = 'actor') {
+      const members = (teamMembers || []).slice().sort((a, b) =>
+        String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ru')
+      );
+      if (fileType !== 'actor' || !currentShow) {
+        return { releaseActors: [], otherMembers: members };
+      }
+
+      const epCastActors = currentCastRow ? parseTokens(currentCastRow.actors) : [];
+      const showActors = parseTokens(currentShow.actors);
+      const assignedTokens = epCastActors.length > 0 ? epCastActors : showActors;
+
+      if (assignedTokens.length === 0) {
+        return { releaseActors: [], otherMembers: members };
+      }
+
+      const releaseActors = [];
+      const otherMembers = [];
+
+      members.forEach(m => {
+        const tok = String(m.username || m.nickname || '').replace(/^@/, '').trim();
+        const isAssigned = tok && assignedTokens.some(a => isSamePersonToken(a, tok, members));
+        if (isAssigned) {
+          releaseActors.push(m);
+        } else {
+          otherMembers.push(m);
+        }
+      });
+
+      return { releaseActors, otherMembers };
+    }
+
+    function setManualSubType(fileType) {
+      const normalized = fileType === 'subs' ? 'subs' : 'actor';
+      const hidden = document.getElementById('manual-sub-type');
+      if (hidden) hidden.value = normalized;
+      const actorBtn = document.getElementById('manual-sub-type-btn-actor');
+      const subsBtn = document.getElementById('manual-sub-type-btn-subs');
+      if (actorBtn) {
+        actorBtn.className = normalized === 'actor'
+          ? 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition'
+          : 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
+      }
+      if (subsBtn) {
+        subsBtn.className = normalized === 'subs'
+          ? 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition'
+          : 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
+      }
+    }
+
+    function renderManualSubUserPickerBtn() {
+      const btn = document.getElementById('manual-sub-user-picker-btn');
+      const hidden = document.getElementById('manual-sub-user');
+      if (!btn || !hidden) return;
+      const val = String(hidden.value || '').replace(/^@/, '').trim();
+      const member = val ? resolveTeamMemberByToken(val) : null;
+      const contentHtml = member
+        ? renderMemberPickerTriggerHtml(member, '-- Выберите участника --')
+        : (val
+          ? renderMemberPickerTriggerHtml({ nickname: val, username: val, role: '' })
+          : `<span class="text-xs text-slate-400 truncate">-- Выберите участника --</span>`);
+      btn.innerHTML = `${contentHtml}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>`;
+    }
+
+    function openManualSubUserPicker() {
+      const fileType = document.getElementById('manual-sub-type')?.value || 'actor';
+      const epVal = parseInt(document.getElementById('manual-sub-ep')?.value || currentReportEpNum || '0', 10);
+      const accessibleShows = getAccessibleReportShows();
+      const show = accessibleShows.find(s => Number(s.anime_id) === Number(currentReportAnimeId)) || null;
+      const castRow = state.episodeCasts.find(c => Number(c.anime_id) === Number(currentReportAnimeId) && Number(c.ep_num) === epVal) || null;
+
+      const { releaseActors, otherMembers } = getPrioritizedManualSubMembers(state.teamMembers, show, castRow, fileType);
+      const toItem = (m, section) => ({
+        value: String(m.username || m.nickname || '').replace(/^@/, '').trim(),
+        kind: 'member',
+        member: m,
+        section,
+        searchText: `${m.nickname || ''} @${m.username || ''} ${m.username || ''} ${m.role || ''}`
+      });
+
+      const items = [
+        ...releaseActors.map(m => toItem(m, '🎭 Актёры этого релиза')),
+        ...otherMembers.map(m => toItem(m, releaseActors.length > 0 ? '👥 Остальная команда' : ''))
+      ];
+
+      if (items.length === 0) {
+        showToast('В справочнике команды пока нет участников');
+        return;
+      }
+
+      const hidden = document.getElementById('manual-sub-user');
+      openCustomPickerModal({
+        title: fileType === 'actor' ? 'Выберите актёра' : 'Выберите саббера / участника',
+        searchPlaceholder: 'Поиск по нику или @username...',
+        selectedValue: String(hidden?.value || '').replace(/^@/, '').trim().toLowerCase(),
+        items,
+        onSelect: (item) => {
+          if (hidden) hidden.value = item.value;
+          renderManualSubUserPickerBtn();
+        }
+      });
+    }
+
     function openManualSubModal() {
       const accessibleShows = getAccessibleReportShows();
       const show = accessibleShows.find(s => Number(s.anime_id) === currentReportAnimeId);
@@ -4797,8 +6049,16 @@
       const epInput = document.getElementById('manual-sub-ep');
       if (epInput) epInput.value = defaultEp;
 
+      setManualSubType('actor');
+      const castRow = state.episodeCasts.find(c => Number(c.anime_id) === Number(currentReportAnimeId) && Number(c.ep_num) === Number(defaultEp)) || null;
+      const { releaseActors, otherMembers } = getPrioritizedManualSubMembers(state.teamMembers, show, castRow, 'actor');
+      const firstMember = releaseActors[0] || otherMembers[0] || null;
+
       const selectUser = document.getElementById('manual-sub-user');
-      selectUser.innerHTML = state.teamMembers.map(m => `<option value="${m.username || m.nickname}">${m.nickname} (@${m.username || 'nouser'}) [${m.role}]</option>`).join('');
+      if (selectUser) {
+        selectUser.value = firstMember ? String(firstMember.username || firstMember.nickname || '').replace(/^@/, '').trim() : '';
+      }
+      renderManualSubUserPickerBtn();
       document.getElementById('modal-manual-sub').classList.remove('hidden');
     }
 
@@ -4923,26 +6183,58 @@
       }
 
       container.innerHTML = state.forumTopics.map(topic => {
-        let animeOptions = `<option value="">-- Привязать тему к аниме --</option>`;
-        state.dubScheduleList.forEach(show => {
-          const isSel = Number(topic.bound_anime_id) === Number(show.anime_id);
-          animeOptions += `<option value="${show.anime_id}" ${isSel ? 'selected' : ''}>${show.title}</option>`;
-        });
+        const boundShow = topic.bound_anime_id
+          ? state.dubScheduleList.find(s => Number(s.anime_id) === Number(topic.bound_anime_id))
+          : null;
+        const triggerContent = boundShow
+          ? renderShowPickerTriggerHtml(boundShow, '-- Привязать тему к аниме --')
+          : (topic.bound_anime_title
+            ? `<span class="text-xs font-semibold text-indigo-300 truncate">${escapeReportHtml(topic.bound_anime_title)}</span>`
+            : `<span class="text-xs text-slate-400 truncate">-- Привязать тему к аниме --</span>`);
 
         return `
           <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
-            <div class="flex items-center justify-between">
-              <h5 class="font-bold text-xs text-white">💬 Тема: "${topic.topic_title}"</h5>
-              <span class="text-[10px] text-slate-400 font-mono">Thread ID: ${topic.thread_id}</span>
+            <div class="flex items-center justify-between gap-2">
+              <h5 class="font-bold text-xs text-white truncate">💬 Тема: "${escapeReportHtml(topic.topic_title)}"</h5>
+              <span class="text-[10px] text-slate-400 font-mono shrink-0">Thread ID: ${escapeReportHtml(topic.thread_id)}</span>
             </div>
-            <div>
-              <select onchange="bindTopicToAnime('${topic.id}', this.value)" class="w-full bg-[#151a24] border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs text-indigo-300 focus:outline-none focus:border-indigo-500">
-                ${animeOptions}
-              </select>
-            </div>
+            <button type="button" onclick="openTopicBindAnimePicker('${escapeReportHtml(String(topic.id))}')" class="w-full bg-[#151a24] hover:bg-[#1a202c] border border-white/[0.08] hover:border-indigo-500/40 rounded-xl px-3 py-2 text-left transition flex items-center justify-between gap-2">
+              ${triggerContent}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400 shrink-0"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
           </div>
         `;
       }).join('');
+    }
+
+    function openTopicBindAnimePicker(topicId) {
+      const topic = (state.forumTopics || []).find(t => String(t.id) === String(topicId));
+      if (!topic) return;
+      const items = [
+        {
+          value: '',
+          kind: 'plain',
+          title: '-- Без привязки к аниме --',
+          subtitle: 'Отвязать тему форума от релиза',
+          searchText: 'сброс без привязки отвязать'
+        },
+        ...(state.dubScheduleList || []).map(show => ({
+          value: String(show.anime_id),
+          kind: 'show',
+          show,
+          searchText: `${show.title || ''} ${show.en_title || ''} ${show.hashtag || ''}`
+        }))
+      ];
+      openCustomPickerModal({
+        title: `Привязать тему «${topic.topic_title}»`,
+        searchPlaceholder: 'Поиск по названию релиза...',
+        selectedValue: String(topic.bound_anime_id || ''),
+        items,
+        onSelect: async (item) => {
+          await bindTopicToAnime(topicId, item.value);
+          renderForumTopicsList();
+        }
+      });
     }
 
     async function bindTopicToAnime(topicId, animeIdStr) {
@@ -4957,7 +6249,7 @@
           bound_anime_id: animeId,
           bound_anime_title: boundTitle
         }).match({ id: topicId });
-        showToast('Тема успешно привязана к релизу!');
+        showToast(animeId ? 'Тема успешно привязана к релизу!' : 'Привязка темы снята');
       } catch (e) {
         console.warn("Error binding topic:", e);
       }
@@ -5049,6 +6341,146 @@
         await supabaseClient.from('team_admins').delete().match({ id: rowId });
       } catch (e) {}
     }
+
+    // CUSTOM SEARCHABLE PICKER MODAL CONTROLLER
+    function filterCustomPickerItems(items = [], query = '') {
+      const cleanQ = String(query || '').trim().toLowerCase();
+      if (!cleanQ) return items;
+      return items.filter(it => {
+        const haystack = String(
+          it.searchText ||
+          it.title ||
+          it.member?.nickname ||
+          it.member?.username ||
+          it.show?.title ||
+          it.value ||
+          ''
+        ).toLowerCase();
+        return haystack.includes(cleanQ);
+      });
+    }
+
+    function openCustomPickerModal(config) {
+      state.customPickerConfig = config || {};
+      state.customPickerSearch = '';
+      const modal = document.getElementById('modal-custom-picker');
+      const titleEl = document.getElementById('custom-picker-title');
+      const searchInput = document.getElementById('custom-picker-search');
+      const clearBtn = document.getElementById('custom-picker-clear-btn');
+
+      if (titleEl) titleEl.innerText = config?.title || 'Выберите значение';
+      if (searchInput) {
+        searchInput.placeholder = config?.searchPlaceholder || 'Поиск...';
+        searchInput.value = '';
+      }
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      renderCustomPickerModalList();
+      if (modal) modal.classList.remove('hidden');
+
+      if (searchInput && window.innerWidth >= 640) {
+        setTimeout(() => searchInput.focus(), 40);
+      }
+    }
+
+    function closeCustomPickerModal() {
+      const modal = document.getElementById('modal-custom-picker');
+      if (modal) modal.classList.add('hidden');
+      state.customPickerConfig = null;
+      state.customPickerSearch = '';
+      state.customPickerFiltered = [];
+    }
+
+    function onCustomPickerSearch(value) {
+      state.customPickerSearch = String(value || '');
+      const clearBtn = document.getElementById('custom-picker-clear-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !state.customPickerSearch.trim());
+      }
+      renderCustomPickerModalList();
+    }
+
+    function clearCustomPickerSearch() {
+      const searchInput = document.getElementById('custom-picker-search');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      onCustomPickerSearch('');
+    }
+
+    function handleCustomPickerSelect(idx) {
+      const item = state.customPickerFiltered?.[idx];
+      const onSelect = state.customPickerConfig?.onSelect;
+      closeCustomPickerModal();
+      if (item && typeof onSelect === 'function') {
+        onSelect(item);
+      }
+    }
+
+    function renderCustomPickerModalList() {
+      const listEl = document.getElementById('custom-picker-list');
+      if (!listEl || !state.customPickerConfig) return;
+
+      const allItems = state.customPickerConfig.items || [];
+      const filtered = filterCustomPickerItems(allItems, state.customPickerSearch);
+      state.customPickerFiltered = filtered;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">Ничего не найдено по запросу</div>`;
+        return;
+      }
+
+      const selectedVal = String(state.customPickerConfig.selectedValue ?? '').replace(/^@/, '').trim().toLowerCase();
+      let lastSection = null;
+
+      listEl.innerHTML = filtered.map((item, idx) => {
+        const itemValNorm = String(item.value ?? '').replace(/^@/, '').trim().toLowerCase();
+        const isSelected = selectedVal !== '' && itemValNorm === selectedVal;
+        let sectionHtml = '';
+        if (item.section && item.section !== lastSection) {
+          lastSection = item.section;
+          sectionHtml = `<div class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 px-1 pt-2 pb-1">${escapeReportHtml(item.section)}</div>`;
+        } else if (!item.section && lastSection !== null && lastSection !== '') {
+          lastSection = '';
+        }
+
+        const checkBadge = isSelected
+          ? `<span class="text-indigo-400 font-bold text-xs shrink-0">✓</span>`
+          : '';
+        const borderClass = isSelected
+          ? 'bg-indigo-600/15 border-indigo-500/45'
+          : 'bg-[#0b0e14] hover:bg-slate-900 border-white/[0.08] hover:border-indigo-500/35';
+
+        let innerHtml = '';
+        if (item.kind === 'member' && item.member) {
+          innerHtml = renderMemberPickerTriggerHtml(item.member);
+        } else if (item.kind === 'show' && item.show) {
+          innerHtml = renderShowPickerTriggerHtml(item.show, '-- Выберите релиз --', item.epBadge || '');
+        } else {
+          innerHtml = `
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-white truncate">${escapeReportHtml(item.title || item.value)}</div>
+              ${item.subtitle ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeReportHtml(item.subtitle)}</div>` : ''}
+            </div>
+          `;
+        }
+
+        return `
+          ${sectionHtml}
+          <button type="button" onclick="handleCustomPickerSelect(${idx})" class="w-full text-left rounded-xl p-2.5 border transition flex items-center justify-between gap-2.5 ${borderClass}">
+            ${innerHtml}
+            ${checkBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.customPickerConfig) {
+        closeCustomPickerModal();
+      }
+    });
 
     // GENERAL MODAL CLOSE HELPER
     function closeModal(modalId) {
