@@ -345,61 +345,12 @@
       </div>
     </div>
 
-    <!-- TAB 8: MY TASKS & TEAM SPEED LEADERBOARD (All Members) -->
-    <div id="tab-my-tasks" class="space-y-5 hidden">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-white">🎙 Мои задачи</h2>
-          <p class="text-xs text-slate-400">Личный кабинет даббера и рейтинг скорости команды</p>
-        </div>
-        <button type="button" id="btn-refresh-my-tasks" onclick="initMyTasksTab(true)" aria-label="Обновить мои задачи" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#151a24] hover:bg-slate-800 border border-white/[0.08] text-xs font-medium text-indigo-300 transition shrink-0">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          <span>Обновить</span>
-        </button>
-      </div>
-
-      <!-- Current User Profile & Personal Stats -->
-      <div id="my-tasks-profile-card" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg">
-        <!-- Rendered via JS -->
-      </div>
-
-      <!-- Block 1: Pending Active Tasks -->
-      <div id="my-tasks-active-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-amber-300">⏳ Мои активные задачи (что нужно сдать)</h3>
-          <span id="my-tasks-pending-count" class="text-xs font-semibold text-slate-400 tabular-nums whitespace-nowrap shrink-0">0 задач</span>
-        </div>
-        <div id="my-tasks-pending-list" class="space-y-2.5">
-          <!-- Rendered via JS -->
-        </div>
-      </div>
-
-      <!-- Block 2: Team Speed Leaderboard (Day / 30 Days / Season) -->
-      <div id="my-tasks-leaderboard-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-          <div class="space-y-1">
-            <h3 class="text-sm font-bold text-white">🏆 Стахановцы (Топ скорости и активности команды)</h3>
-            <p class="text-[11px] text-slate-400">Среднее время сдачи дорожки после выхода субтитров</p>
-          </div>
-          <button type="button" id="owner-adjust-stats-leaderboard-btn" onclick="openAdjustStatsModal()" class="hidden px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/35 text-violet-200 text-xs font-semibold transition whitespace-nowrap shrink-0">
-            ✏️ Скорректировать статистику
-          </button>
-        </div>
-        <div id="my-tasks-period-filters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Период статистики">
-          <!-- Rendered via JS -->
-        </div>
-        <div id="my-tasks-leaderboard-list" class="space-y-2.5">
-          <!-- Rendered via JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 9: USER PROFILE & PERSONAL STATS (All Roles) -->
+    <!-- TAB 8: USER PROFILE, MY TASKS & TEAM SPEED LEADERBOARD -->
     <div id="tab-profile" class="space-y-5 hidden">
       <div class="flex items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-white">👤 Мой профиль</h2>
-          <p class="text-xs text-slate-400">Личная статистика сданных серий, рейтинг и список релизов</p>
+          <p class="text-xs text-slate-400">Активные задачи, статистика по ролям, рейтинг и ваши релизы</p>
         </div>
         <button type="button" id="btn-refresh-profile" onclick="initProfileTab(true)" aria-label="Обновить профиль" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#151a24] hover:bg-slate-800 border border-white/[0.08] text-xs font-medium text-indigo-300 transition shrink-0">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -408,7 +359,7 @@
       </div>
 
       <div id="profile-tab-content" class="space-y-4">
-        <!-- Rendered via JS -->
+        <!-- Rendered via JS (Personal tasks, role breakdown & speeds, shows, team leaderboard) -->
       </div>
     </div>
 
@@ -581,6 +532,28 @@
           <input type="checkbox" id="dub-track-erai" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-[#0b0e14] border-white/20 shrink-0" />
           <span class="text-xs text-slate-200 leading-snug">📡 Отслеживать выход равок и сабов на Erai-raws (сообщать в тему)</span>
         </label>
+
+        <label for="dub-is-mono" class="flex items-center justify-between gap-4 bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer hover:border-indigo-500/40 transition">
+          <div class="space-y-0.5 min-w-0">
+            <span class="text-xs font-semibold text-slate-100 block">🎙 Моно-релиз (без росписи саббера)</span>
+            <span class="text-[11px] text-slate-400 block leading-snug">Оповещать актёров сразу после равки с Erai-raws, не ожидая субтитров</span>
+          </div>
+          <div class="relative inline-flex items-center shrink-0">
+            <input type="checkbox" id="dub-is-mono" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10 peer" />
+            <div class="pointer-events-none w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-indigo-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </div>
+        </label>
+
+        <label for="dub-sound-auto" class="flex items-center justify-between gap-4 bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] cursor-pointer hover:border-indigo-500/40 transition">
+          <div class="space-y-0.5 min-w-0">
+            <span class="text-xs font-semibold text-slate-100 block">🎛 Авто-зачёт дорожки звукаря</span>
+            <span class="text-[11px] text-slate-400 block leading-snug">Автоматически отмечать сведение при выходе серии на Kodik</span>
+          </div>
+          <div class="relative inline-flex items-center shrink-0">
+            <input type="checkbox" id="dub-sound-auto" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10 peer" />
+            <div class="pointer-events-none w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-indigo-600 transition-colors after:content-[''] after:top-[2px] after:left-[2px] after:absolute after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </div>
+        </label>
       </div>
 
       <div class="flex space-x-3 pt-2">
@@ -749,9 +722,10 @@
         <div>
           <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Тип материала</label>
           <input type="hidden" id="manual-sub-type" value="actor" />
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="manual-sub-type-btn-actor" onclick="setManualSubType('actor')" class="px-3 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition">🎭 Дорожка актера</button>
-            <button type="button" id="manual-sub-type-btn-subs" onclick="setManualSubType('subs')" class="px-3 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition">📝 Субтитры</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="manual-sub-type-btn-actor" onclick="setManualSubType('actor')" class="px-2.5 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition">🎭 Дорожка актёра</button>
+            <button type="button" id="manual-sub-type-btn-subs" onclick="setManualSubType('subs')" class="px-2.5 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition">📝 Субтитры</button>
+            <button type="button" id="manual-sub-type-btn-sound" onclick="setManualSubType('sound')" class="px-2.5 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition">🎛 Сведение / Kodik</button>
           </div>
         </div>
         <div>
@@ -957,13 +931,9 @@
     </div>
   </div>
 
-  <!-- Bottom Navigation Bar (9 Tabs) -->
+  <!-- Bottom Navigation Bar (8 Tabs) -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#151a24]/95 backdrop-blur-md border-t border-white/[0.08] px-1.5 sm:px-3 py-1.5 sm:py-2" style="padding-bottom: env(safe-area-inset-bottom);">
     <div class="max-w-3xl mx-auto flex justify-start sm:justify-around items-center w-full gap-1 overflow-x-auto no-scrollbar">
-      <button onclick="switchTab('my-tasks')" id="nav-my-tasks" aria-label="Мои задачи" class="shrink-0 sm:shrink sm:flex-1 min-w-[56px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-slate-400 hover:text-slate-200">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Задачи</span>
-      </button>
       <button onclick="switchTab('search')" id="nav-search" aria-label="Поиск" class="shrink-0 sm:shrink sm:flex-1 min-w-[56px] sm:min-w-[44px] min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1.5 rounded-2xl transition text-indigo-400 bg-indigo-600/10">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="text-[10px] font-medium mt-1 whitespace-nowrap">Поиск</span>
@@ -1364,6 +1334,8 @@
       historyModalItem: null,
       editingMemberId: null,
       autoPingDebtors: false,
+      botSettingsMap: {},
+      anilistCache: {},
       leaderboardPeriod: '30d',
       adjustStatsTargetKey: '',
       customPickerConfig: null,
@@ -1530,12 +1502,12 @@
 
     function getVisibleTabsForRole(isGlobalAdmin, isCurator) {
       if (isGlobalAdmin) {
-        return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'];
+        return ['search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'];
       }
       if (isCurator) {
-        return ['my-tasks', 'calendar', 'team', 'reports', 'settings', 'profile'];
+        return ['calendar', 'team', 'reports', 'settings', 'profile'];
       }
-      return ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'profile'];
+      return ['search', 'tracking', 'calendar', 'history', 'team', 'profile'];
     }
 
     function getOldEpSelectableShows(isGlobalAdmin = state.isGlobalAdmin, dubSchedule = state.dubScheduleList, curatedReleases = state.curatedReleases) {
@@ -1580,10 +1552,27 @@
       }
 
       await loadAppData();
-      const defaultStartTab = state.isGlobalAdmin ? 'search' : 'my-tasks';
+      const defaultStartTab = state.isGlobalAdmin ? 'search' : 'profile';
       switchTab(defaultStartTab);
       loadPopularFeed();
     });
+
+    async function loadBotSettingsMap() {
+      try {
+        const { data, error } = await supabaseClient.from('bot_settings').select('key, value');
+        if (error) throw error;
+        const nextMap = {};
+        (data || []).forEach(row => {
+          if (row && row.key) nextMap[String(row.key)] = row.value;
+        });
+        state.botSettingsMap = nextMap;
+        state.autoPingDebtors = String(nextMap.auto_ping_debtors || '').toLowerCase() === 'true';
+        return nextMap;
+      } catch (err) {
+        console.warn('Failed to load bot_settings map:', err);
+        return state.botSettingsMap || {};
+      }
+    }
 
     async function loadAppData() {
       try {
@@ -1607,6 +1596,8 @@
 
         const { data: fixes } = await supabaseClient.from('dub_fixes').select('*');
         if (fixes) state.dubFixes = fixes;
+
+        await loadBotSettingsMap();
       } catch (e) {
         console.warn("Failed to load metadata tables:", e);
       }
@@ -1648,7 +1639,7 @@
 
     function updateBottomNavVisibility() {
       const visibleTabs = new Set(getVisibleTabsForRole(state.isGlobalAdmin, state.isCurator));
-      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'].forEach(t => {
+      ['search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'].forEach(t => {
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           navBtn.classList.toggle('hidden', !visibleTabs.has(t));
@@ -1663,7 +1654,7 @@
       } else {
         reportsNavBtn.classList.add('hidden');
         if (state.activeTab === 'reports') {
-          switchTab(state.isGlobalAdmin ? 'search' : 'my-tasks');
+          switchTab(state.isGlobalAdmin ? 'search' : 'profile');
         }
       }
     }
@@ -1682,7 +1673,7 @@
         } else {
           settingsNavBtn.classList.add('hidden');
           if (state.activeTab === 'settings') {
-            switchTab('my-tasks');
+            switchTab('profile');
           }
         }
       }
@@ -1700,8 +1691,9 @@
       }
     }
 
-    // SWITCH TABS (9 Tabs including My Tasks, Reports, Settings & Profile)
+    // SWITCH TABS (8 Tabs including Reports, Settings & Unified Profile)
     function switchTab(tabId) {
+      if (tabId === 'my-tasks') tabId = 'profile';
       if (tabId === 'reports' && !state.canViewReports) {
         alert('У вас нет доступа к отчётам.');
         return;
@@ -1711,11 +1703,11 @@
         return;
       }
       if (state.isCurator && ['search', 'tracking', 'history'].includes(tabId)) {
-        tabId = 'my-tasks';
+        tabId = 'profile';
       }
 
       state.activeTab = tabId;
-      ['my-tasks', 'search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'].forEach(t => {
+      ['search', 'tracking', 'calendar', 'history', 'team', 'reports', 'settings', 'profile'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
@@ -1745,7 +1737,6 @@
         }
       }
 
-      if (tabId === 'my-tasks') initMyTasksTab();
       if (tabId === 'tracking') renderTracking();
       if (tabId === 'calendar') renderCalendarWidget();
       if (tabId === 'history') renderHistory();
@@ -2460,6 +2451,190 @@
       `;
     }
 
+    const ANILIST_CACHE_PREFIX = 'anisync_anilist_v1_';
+    const ANILIST_CACHE_TTL_MS = 30 * 60 * 1000;
+    const anilistInFlightPromises = new Map();
+
+    function isTruthSetting(val) {
+      if (val === true || val === 1) return true;
+      return ['true', '1', 'yes', 'on'].includes(String(val ?? '').trim().toLowerCase());
+    }
+
+    function isShowMonoMode(show, settingsMap = state.botSettingsMap) {
+      if (!show) return false;
+      if (isTruthSetting(show.is_mono)) return true;
+      const aId = Number(show.anime_id);
+      if (!aId || !settingsMap) return false;
+      return isTruthSetting(settingsMap[`mono_${aId}`] ?? settingsMap[`is_mono_${aId}`]);
+    }
+
+    function isShowSoundAutoMode(show, settingsMap = state.botSettingsMap) {
+      if (!show) return false;
+      if (isTruthSetting(show.sound_auto_credit)) return true;
+      const aId = Number(show.anime_id);
+      if (!aId || !settingsMap) return false;
+      return isTruthSetting(settingsMap[`sound_auto_${aId}`] ?? settingsMap[`sound_auto_credit_${aId}`]);
+    }
+
+    function getCachedAniListEntry(malId, nowMs = Date.now()) {
+      const id = Number(malId);
+      if (!id) return null;
+      const mem = state.anilistCache?.[id];
+      if (mem && Number.isFinite(mem.checkedAt) && (nowMs - mem.checkedAt) < ANILIST_CACHE_TTL_MS) {
+        return mem;
+      }
+      try {
+        const raw = localStorage.getItem(`${ANILIST_CACHE_PREFIX}${id}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Number.isFinite(parsed.checkedAt) && (nowMs - parsed.checkedAt) < ANILIST_CACHE_TTL_MS) {
+            if (!state.anilistCache) state.anilistCache = {};
+            state.anilistCache[id] = parsed;
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function setCachedAniListEntry(malId, nextAiringEpisode, nowMs = Date.now()) {
+      const id = Number(malId);
+      if (!id) return null;
+      const entry = {
+        checkedAt: nowMs,
+        nextAiringEpisode: nextAiringEpisode || null
+      };
+      if (!state.anilistCache) state.anilistCache = {};
+      state.anilistCache[id] = entry;
+      try {
+        localStorage.setItem(`${ANILIST_CACHE_PREFIX}${id}`, JSON.stringify(entry));
+      } catch (e) {}
+      return entry;
+    }
+
+    function formatAniListCountdownText(nextEp, nowMs = Date.now()) {
+      if (!nextEp || !nextEp.episode) return '';
+      let remainingSec = 0;
+      if (Number.isFinite(Number(nextEp.airingAt)) && Number(nextEp.airingAt) > 0) {
+        remainingSec = Math.floor((Number(nextEp.airingAt) * 1000 - nowMs) / 1000);
+      } else if (Number.isFinite(Number(nextEp.timeUntilAiring))) {
+        remainingSec = Math.floor(Number(nextEp.timeUntilAiring));
+      }
+      if (remainingSec <= 0) return '';
+
+      const days = Math.floor(remainingSec / 86400);
+      const hours = Math.floor((remainingSec % 86400) / 3600);
+      const mins = Math.floor((remainingSec % 3600) / 60);
+
+      let durationStr = '';
+      if (days > 0) {
+        durationStr = `${days}д ${hours}ч`;
+      } else if (hours > 0) {
+        durationStr = `${hours}ч ${mins}м`;
+      } else {
+        durationStr = `${Math.max(1, mins)}м`;
+      }
+      return `⏳ Серия ${Number(nextEp.episode)} через ${durationStr}`;
+    }
+
+    function formatAniListCountdownBadgeHtml(nextEp, nowMs = Date.now()) {
+      const label = formatAniListCountdownText(nextEp, nowMs);
+      if (!label) return '';
+      return `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-200 border border-violet-500/30 font-medium whitespace-nowrap">${escapeReportHtml(label)}</span>`;
+    }
+
+    async function fetchAniListNextEpisode(malId) {
+      const id = Number(malId);
+      if (!id) return null;
+
+      const cached = getCachedAniListEntry(id);
+      if (cached) return cached.nextAiringEpisode;
+
+      if (anilistInFlightPromises.has(id)) {
+        return anilistInFlightPromises.get(id);
+      }
+
+      const promise = (async () => {
+        try {
+          const query = `
+            query ($malId: Int) {
+              Media(idMal: $malId, type: ANIME) {
+                nextAiringEpisode {
+                  airingAt
+                  episode
+                  timeUntilAiring
+                }
+              }
+            }
+          `;
+          const res = await fetch('https://graphql.anilist.co', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ query, variables: { malId: id } })
+          });
+          if (!res.ok) {
+            if (res.status === 404) {
+              setCachedAniListEntry(id, null);
+            }
+            return null;
+          }
+          const json = await res.json();
+          const nextEp = json?.data?.Media?.nextAiringEpisode || null;
+          setCachedAniListEntry(id, nextEp);
+          return nextEp;
+        } catch (err) {
+          return null;
+        } finally {
+          anilistInFlightPromises.delete(id);
+        }
+      })();
+
+      anilistInFlightPromises.set(id, promise);
+      return promise;
+    }
+
+    async function hydrateAniListBadges(root = document) {
+      if (!root || typeof root.querySelectorAll !== 'function') return;
+      const slots = Array.from(root.querySelectorAll('[data-anilist-mal]'));
+      if (slots.length === 0) return;
+
+      const missingIds = [];
+      const seenMissing = new Set();
+
+      slots.forEach(el => {
+        const malId = Number(el.getAttribute('data-anilist-mal'));
+        if (!malId) return;
+        const cached = getCachedAniListEntry(malId);
+        if (cached) {
+          el.innerHTML = formatAniListCountdownBadgeHtml(cached.nextAiringEpisode);
+        } else if (!seenMissing.has(malId)) {
+          seenMissing.add(malId);
+          missingIds.push(malId);
+        }
+      });
+
+      if (missingIds.length === 0) return;
+
+      // Throttle requests politely (max 2 concurrent) to avoid AniList rate-limits
+      const queue = missingIds.slice();
+      const workerCount = Math.min(2, queue.length);
+      const workers = Array.from({ length: workerCount }, async () => {
+        while (queue.length > 0) {
+          const malId = queue.shift();
+          if (!malId) continue;
+          const nextEp = await fetchAniListNextEpisode(malId);
+          const badgeHtml = formatAniListCountdownBadgeHtml(nextEp);
+          document.querySelectorAll(`[data-anilist-mal="${malId}"]`).forEach(targetEl => {
+            targetEl.innerHTML = badgeHtml;
+          });
+        }
+      });
+      await Promise.all(workers);
+    }
+
     function renderDubReleasesCatalog() {
       const container = document.getElementById('dub-releases-catalog-list');
       const titleEl = document.getElementById('dub-releases-catalog-title');
@@ -2489,9 +2664,16 @@
         const curatorClean = String(show.curator || '').replace(/^@/, '').trim();
         const actorCount = parseTokens(show.actors || '').length;
         const subCount = parseTokens(show.subbers || '').length;
+        const isMono = isShowMonoMode(show);
+        const isSoundAuto = isShowSoundAutoMode(show);
         const statusChip = isArchivedView
           ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10 shrink-0">🗄 Архив</span>`
           : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">В работе</span>`;
+
+        const cachedAnilist = !isArchivedView ? getCachedAniListEntry(show.anime_id) : null;
+        const countdownSlot = !isArchivedView
+          ? `<span data-anilist-mal="${Number(show.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`
+          : '';
 
         return `
           <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex gap-3 shadow-md">
@@ -2505,7 +2687,10 @@
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] text-slate-400">
                   <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md">с ${Number(show.start_ep || 1)} / ${Number(show.total_episodes || 12)} сер.</span>
                   <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md">🎭 ${actorCount} · 📝 ${subCount}</span>
+                  ${isMono ? `<span class="bg-amber-500/15 text-amber-200 border border-amber-500/25 px-2 py-0.5 rounded-md">🎙 Моно</span>` : ''}
+                  ${isSoundAuto ? `<span class="bg-purple-500/15 text-purple-200 border border-purple-500/25 px-2 py-0.5 rounded-md">🎛 Авто-звук</span>` : ''}
                   ${curatorClean ? `<span class="text-amber-300">👑 @${escapeReportHtml(curatorClean)}</span>` : ''}
+                  ${countdownSlot}
                 </div>
               </div>
               ${renderDubShowManagementActionsHtml(show)}
@@ -2513,6 +2698,8 @@
           </div>
         `;
       }).join('');
+
+      hydrateAniListBadges(container);
     }
 
     async function archiveDubShow(animeId) {
@@ -2528,14 +2715,13 @@
         const { error } = await supabaseClient
           .from('dub_schedule')
           .update({ status: 'archived' })
-          .match({ anime_id: targetId });
+          .eq('anime_id', targetId);
         if (error) throw error;
 
         show.status = 'archived';
         recomputeUserPermissions();
         populateOldEpAnimeSelect();
         renderCalendarWidget();
-        renderMyTasksTab();
         if (state.activeTab === 'reports') initReportsTab();
         if (state.activeTab === 'profile') renderProfileTab();
         showToast(`📦 Релиз «${show.title}» перенесён в архив`);
@@ -2557,14 +2743,14 @@
         const { error } = await supabaseClient
           .from('dub_schedule')
           .update({ status: 'active' })
-          .match({ anime_id: targetId });
+          .eq('anime_id', targetId);
         if (error) throw error;
 
         show.status = 'active';
+        if ('is_archived' in show) show.is_archived = false;
         recomputeUserPermissions();
         populateOldEpAnimeSelect();
         renderCalendarWidget();
-        renderMyTasksTab();
         if (state.activeTab === 'reports') initReportsTab();
         if (state.activeTab === 'profile') renderProfileTab();
         showToast(`♻️ Релиз «${show.title}» возвращён в работу`);
@@ -2654,6 +2840,8 @@
 
         container.innerHTML = list.map(item => {
           const releaseInfo = getAnimeReleaseInfo(item.next_episode_at, item.status);
+          const cachedAnilist = getCachedAniListEntry(item.anime_id);
+          const countdownSlot = `<span data-anilist-mal="${Number(item.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`;
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex items-center space-x-3.5 shadow-md">
               ${renderPosterHtml(item.poster, item.title, 'w-16 h-24')}
@@ -2663,11 +2851,15 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   <span>${releaseInfo.text}</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-1">Лицензия: ${getLicenseName(item) || 'Нет'}</p>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <p class="text-[11px] text-slate-400">Лицензия: ${getLicenseName(item) || 'Нет'}</p>
+                  ${countdownSlot}
+                </div>
               </div>
             </div>
           `;
         }).join('');
+        hydrateAniListBadges(container);
       } else {
         const allDubEps = getExpandedDubEpisodes();
         const list = allDubEps.filter(ep => ep.date_str === state.selectedDateStr);
@@ -2703,7 +2895,8 @@
             return `<span class="${hasSubmitted ? 'text-emerald-400 font-medium' : 'text-slate-400'}">${hasSubmitted ? '✅' : '⏳'} ${nickName}</span>`;
           }).join(' • ');
 
-          const subStatusText = `📝 Сабы: ${subSubmitted ? '✅' : '⏳'}`;
+          const isMono = isShowMonoMode(ep);
+          const subStatusText = isMono ? '🎙 Моно-релиз' : `📝 Сабы: ${subSubmitted ? '✅' : '⏳'}`;
           const curatorText = ep.curator ? `<p class="text-[10px] text-amber-300/90 mt-1">👑 Куратор: @${String(ep.curator).replace(/^@/, '')}</p>` : '';
           const pingDebtorsEnabled = ep.ping_debtors !== false;
           const pingBadgeHtml = pingDebtorsEnabled
@@ -2714,6 +2907,10 @@
           const eraiBadgeHtml = eraiEnabled
             ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20" title="${safeEnTitle ? 'Erai-raws: ' + safeEnTitle : 'Erai-raws включён'}">📡 Erai-raws</span>`
             : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-500 border border-white/[0.08]">📡 Erai выкл.</span>`;
+          const cachedAnilist = !isShowArchived(ep) ? getCachedAniListEntry(ep.anime_id) : null;
+          const countdownSlot = !isShowArchived(ep)
+            ? `<span data-anilist-mal="${Number(ep.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`
+            : '';
 
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-md">
@@ -2733,7 +2930,7 @@
                     </div>
                     <div class="flex items-center justify-between pt-1 border-t border-white/[0.05]">
                       <span class="text-slate-300 font-medium">Субтитры:</span>
-                      <span class="${subSubmitted ? 'text-emerald-400 font-medium' : 'text-slate-400'}">${subStatusText}</span>
+                      <span class="${(subSubmitted || isMono) ? 'text-emerald-400 font-medium' : 'text-slate-400'}">${subStatusText}</span>
                     </div>
                   </div>
 
@@ -2742,7 +2939,7 @@
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                       <span>Время выхода: ${ep.time_str}</span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">${pingBadgeHtml}${eraiBadgeHtml}</div>
+                    <div class="flex flex-wrap items-center gap-1.5">${countdownSlot}${pingBadgeHtml}${eraiBadgeHtml}</div>
                   </div>
                 </div>
 
@@ -2751,6 +2948,7 @@
             </div>
           `;
         }).join('');
+        hydrateAniListBadges(container);
       }
     }
 
@@ -2954,6 +3152,15 @@
       document.getElementById('dub-ping-debtors').checked = existingDub ? (existingDub.ping_debtors !== false) : true;
       document.getElementById('dub-track-erai').checked = resolveTrackEraiChecked(existingDub);
 
+      const monoCheckbox = document.getElementById('dub-is-mono');
+      if (monoCheckbox) {
+        monoCheckbox.checked = isShowMonoMode(existingDub || item);
+      }
+      const soundAutoCheckbox = document.getElementById('dub-sound-auto');
+      if (soundAutoCheckbox) {
+        soundAutoCheckbox.checked = isShowSoundAutoMode(existingDub || item);
+      }
+
       populateDubCuratorControls(existingDub ? existingDub.curator : '', state.isGlobalAdmin || isShowCurator(existingDub));
 
       const selectedActors = existingDub ? parseTokens(existingDub.actors) : [];
@@ -2965,6 +3172,15 @@
       renderTeamCheckboxes('dub-sound-checkboxes', 'sound', selectedSound);
 
       document.getElementById('modal-dub').classList.remove('hidden');
+
+      if ((!state.botSettingsMap || Object.keys(state.botSettingsMap).length === 0) && item.anime_id) {
+        loadBotSettingsMap().then(sMap => {
+          if (state.dubModalAnime && Number(state.dubModalAnime.anime_id) === Number(item.anime_id)) {
+            if (monoCheckbox) monoCheckbox.checked = isShowMonoMode(existingDub || item, sMap);
+            if (soundAutoCheckbox) soundAutoCheckbox.checked = isShowSoundAutoMode(existingDub || item, sMap);
+          }
+        });
+      }
 
       if (!initialEnTitle && item.anime_id) {
         return autoFillDubEnTitleFromShikimori(item.anime_id);
@@ -3014,8 +3230,12 @@
         return Array.from(checkboxes).map(cb => cb.value).join(' ');
       };
 
+      const isMono = Boolean(document.getElementById('dub-is-mono')?.checked);
+      const soundAuto = Boolean(document.getElementById('dub-sound-auto')?.checked);
+      const animeIdNum = Number(item.anime_id);
+
       const dubRecord = {
-        anime_id: Number(item.anime_id),
+        anime_id: animeIdNum,
         title: item.title,
         en_title: (document.getElementById('dub-en-title')?.value || '').trim(),
         erai_url: (document.getElementById('dub-erai-url')?.value || '').trim(),
@@ -3031,13 +3251,38 @@
         notify_before_min: parseInt(document.getElementById('dub-notify-min').value) || 30,
         ping_debtors: document.getElementById('dub-ping-debtors').checked,
         track_erai: Boolean(document.getElementById('dub-track-erai')?.checked),
+        is_mono: isMono,
+        status: existingDub ? (existingDub.status || 'active') : 'active',
         notify_target: 'group',
         last_notified_ep: existingDub ? (existingDub.last_notified_ep || 0) : 0
       };
 
       try {
-        const { error } = await supabaseClient.from('dub_schedule').upsert(dubRecord, { onConflict: 'anime_id' });
-        if (error) throw error;
+        let upsertRes = await supabaseClient.from('dub_schedule').upsert(dubRecord, { onConflict: 'anime_id' });
+        if (upsertRes.error) {
+          const msg = String(upsertRes.error.message || '').toLowerCase();
+          if (msg.includes('is_mono') || msg.includes('pgrst204') || msg.includes('column')) {
+            const fallbackRecord = { ...dubRecord };
+            delete fallbackRecord.is_mono;
+            upsertRes = await supabaseClient.from('dub_schedule').upsert(fallbackRecord, { onConflict: 'anime_id' });
+          }
+          if (upsertRes.error) throw upsertRes.error;
+        }
+
+        const settingsRows = [
+          { key: `mono_${animeIdNum}`, value: isMono ? 'true' : 'false' },
+          { key: `sound_auto_${animeIdNum}`, value: soundAuto ? 'true' : 'false' }
+        ];
+        const { error: settingsErr } = await supabaseClient
+          .from('bot_settings')
+          .upsert(settingsRows, { onConflict: 'key' });
+        if (settingsErr) {
+          console.warn('Warning saving bot_settings release flags:', settingsErr);
+        } else {
+          if (!state.botSettingsMap) state.botSettingsMap = {};
+          state.botSettingsMap[`mono_${animeIdNum}`] = isMono ? 'true' : 'false';
+          state.botSettingsMap[`sound_auto_${animeIdNum}`] = soundAuto ? 'true' : 'false';
+        }
 
         const { data: d } = await supabaseClient.from('dub_schedule').select('*');
         if (d) state.dubScheduleList = d;
@@ -3046,6 +3291,7 @@
 
         closeModal('modal-dub');
         if (state.activeTab === 'calendar') renderCalendarWidget();
+        if (state.activeTab === 'profile') renderProfileTab();
         showToast('Расписание озвучки успешно сохранено!');
       } catch (err) {
         alert('Ошибка сохранения графика озвучки: ' + err.message);
@@ -3083,7 +3329,6 @@
         recomputeUserPermissions();
         populateOldEpAnimeSelect();
         renderCalendarWidget();
-        renderMyTasksTab();
         if (state.activeTab === 'reports') initReportsTab();
         if (state.activeTab === 'profile') renderProfileTab();
         showToast(`🗑️ Релиз ${showTitle} полностью удалён`);
@@ -3249,7 +3494,24 @@
       return 'actor';
     }
 
-    function computeMemberProfileStats(targetTokenOrUser, teamMembers = [], dubScheduleList = [], dubSubmissions = [], episodeCasts = [], nowMs = Date.now()) {
+    function computeMemberProfileStats(
+      targetTokenOrUser,
+      teamMembers = [],
+      dubScheduleList = [],
+      dubSubmissions = [],
+      episodeCasts = [],
+      botSettingsMapOrNow = state.botSettingsMap,
+      maybeNowMs
+    ) {
+      let settingsMap = state.botSettingsMap || {};
+      let nowMs = Date.now();
+      if (typeof botSettingsMapOrNow === 'number') {
+        nowMs = botSettingsMapOrNow;
+      } else if (botSettingsMapOrNow && typeof botSettingsMapOrNow === 'object') {
+        settingsMap = botSettingsMapOrNow;
+        if (typeof maybeNowMs === 'number') nowMs = maybeNowMs;
+      }
+
       const membersList = teamMembers || [];
       let rawToken = '';
       let tgId = 0;
@@ -3299,6 +3561,12 @@
         ranking30dEps.set(canonKey, new Set());
       }
 
+      const showsById = new Map();
+      (dubScheduleList || []).forEach(sh => {
+        const aId = Number(sh?.anime_id);
+        if (aId) showsById.set(aId, sh);
+      });
+
       const castStartedMap = new Map();
       (episodeCasts || []).forEach(c => {
         const aId = Number(c?.anime_id);
@@ -3310,7 +3578,10 @@
       });
 
       const subsEarliestMap = new Map();
+      const latestSourceMap = new Map();
       const userActorEarliestMap = new Map();
+      const userSubsEarliestMap = new Map();
+      const userSoundEarliestMap = new Map();
       const userEpsByAnime = new Map();
 
       (dubSubmissions || []).forEach(s => {
@@ -3320,11 +3591,20 @@
         const epKey = `${aId}:${epNum}`;
         const roleKey = normalizeProfileRoleKey(s);
         const subMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
+        const kodikMs = roleKey === 'sound'
+          ? (parseUtcTimestampMs(s.kodik_released_at) ?? subMs)
+          : subMs;
 
         if (roleKey === 'subs' && subMs !== null) {
           const prevSubMs = subsEarliestMap.get(epKey);
           if (prevSubMs === undefined || subMs < prevSubMs) {
             subsEarliestMap.set(epKey, subMs);
+          }
+        }
+        if ((roleKey === 'subs' || roleKey === 'actor') && subMs !== null) {
+          const prevLatest = latestSourceMap.get(epKey);
+          if (prevLatest === undefined || subMs > prevLatest) {
+            latestSourceMap.set(epKey, subMs);
           }
         }
 
@@ -3340,46 +3620,83 @@
           ranking30dEps.get(subCanon).add(epKey);
         }
 
-        if (matchesTarget(s.username) || matchesTarget(s.nickname)) {
+        const showObj = showsById.get(aId);
+        const isAssignedSound = roleKey === 'sound' && showObj && parseTokens(showObj.sound_engineers || '').some(t => matchesTarget(t));
+        if (matchesTarget(s.username) || matchesTarget(s.nickname) || isAssignedSound) {
           buckets.all.all.add(epKey);
           buckets.all[roleKey].add(epKey);
 
           if (!userEpsByAnime.has(aId)) userEpsByAnime.set(aId, new Set());
           userEpsByAnime.get(aId).add(epNum);
 
-          if (subMs !== null) {
-            if (subMs >= cutoff30) {
+          const effMs = roleKey === 'sound' ? kodikMs : subMs;
+          if (effMs !== null) {
+            if (effMs >= cutoff30) {
               buckets.d30.all.add(epKey);
               buckets.d30[roleKey].add(epKey);
             }
-            if (subMs >= cutoff7) {
+            if (effMs >= cutoff7) {
               buckets.d7.all.add(epKey);
               buckets.d7[roleKey].add(epKey);
             }
             if (roleKey === 'actor') {
               const prevU = userActorEarliestMap.get(epKey);
-              if (prevU === undefined || subMs < prevU) {
-                userActorEarliestMap.set(epKey, subMs);
-              }
+              if (prevU === undefined || effMs < prevU) userActorEarliestMap.set(epKey, effMs);
+            } else if (roleKey === 'subs') {
+              const prevU = userSubsEarliestMap.get(epKey);
+              if (prevU === undefined || effMs < prevU) userSubsEarliestMap.set(epKey, effMs);
+            } else if (roleKey === 'sound') {
+              const prevU = userSoundEarliestMap.get(epKey);
+              if (prevU === undefined || effMs < prevU) userSoundEarliestMap.set(epKey, effMs);
             }
           }
         }
       });
 
-      const speedDiffsMin = [];
+      const getEraiMs = (aId, epNum) => parseUtcTimestampMs(settingsMap?.[`erai_ts_${aId}_${epNum}`]);
+      const getPackSentMs = (aId, epNum) => {
+        const raw = parseUtcTimestampMs(settingsMap?.[`pack_sent_${aId}_${epNum}`]);
+        return raw !== null ? raw : (latestSourceMap.get(`${aId}:${epNum}`) ?? null);
+      };
+
+      const actorSpeedDiffsMin = [];
       userActorEarliestMap.forEach((uMs, epKey) => {
-        const refMs = subsEarliestMap.get(epKey) ?? castStartedMap.get(epKey);
-        if (refMs !== undefined && uMs >= refMs) {
+        const [aIdStr, epStr] = epKey.split(':');
+        const showObj = showsById.get(Number(aIdStr));
+        const monoEp = isShowMonoMode(showObj, settingsMap);
+        const refMs = monoEp
+          ? (getEraiMs(aIdStr, epStr) ?? castStartedMap.get(epKey) ?? null)
+          : (subsEarliestMap.get(epKey) ?? castStartedMap.get(epKey) ?? null);
+        if (refMs !== null && refMs !== undefined && uMs >= refMs) {
           const diffMin = (uMs - refMs) / 60000;
-          if (diffMin <= 43200) {
-            speedDiffsMin.push(diffMin);
-          }
+          if (diffMin <= 43200) actorSpeedDiffsMin.push(diffMin);
         }
       });
 
-      const avgSpeedMinutes = speedDiffsMin.length > 0
-        ? speedDiffsMin.reduce((acc, v) => acc + v, 0) / speedDiffsMin.length
-        : null;
+      const subsSpeedDiffsMin = [];
+      userSubsEarliestMap.forEach((sMs, epKey) => {
+        const [aIdStr, epStr] = epKey.split(':');
+        const refMs = getEraiMs(aIdStr, epStr);
+        if (refMs !== null && sMs >= refMs) {
+          const diffMin = (sMs - refMs) / 60000;
+          if (diffMin <= 43200) subsSpeedDiffsMin.push(diffMin);
+        }
+      });
+
+      const soundSpeedDiffsMin = [];
+      userSoundEarliestMap.forEach((kdMs, epKey) => {
+        const [aIdStr, epStr] = epKey.split(':');
+        const refMs = getPackSentMs(aIdStr, epStr);
+        if (refMs !== null && refMs !== undefined && kdMs >= refMs) {
+          const diffMin = (kdMs - refMs) / 60000;
+          if (diffMin <= 43200) soundSpeedDiffsMin.push(diffMin);
+        }
+      });
+
+      const calcAvg = (arr) => arr.length > 0 ? arr.reduce((acc, v) => acc + v, 0) / arr.length : null;
+      const avgSpeedMinutes = calcAvg(actorSpeedDiffsMin);
+      const subsAvgSpeedMinutes = calcAvg(subsSpeedDiffsMin);
+      const soundAvgSpeedMinutes = calcAvg(soundSpeedDiffsMin);
 
       const user30dCount = buckets.d30.all.size;
       if (canonKey) {
@@ -3452,21 +3769,262 @@
           subs: buckets.all.subs.size,
           sound: buckets.all.sound.size
         },
+        roleStats: {
+          actor: {
+            count: buckets.all.actor.size,
+            avgMinutes: avgSpeedMinutes,
+            speedCount: actorSpeedDiffsMin.length
+          },
+          subs: {
+            count: buckets.all.subs.size,
+            avgMinutes: subsAvgSpeedMinutes,
+            speedCount: subsSpeedDiffsMin.length
+          },
+          sound: {
+            count: buckets.all.sound.size,
+            avgMinutes: soundAvgSpeedMinutes,
+            speedCount: soundSpeedDiffsMin.length
+          }
+        },
         avgSpeedMinutes,
-        speedCount: speedDiffsMin.length,
+        speedCount: actorSpeedDiffsMin.length,
         shows
       };
     }
 
+    function renderProfilePersonalTasksHtml(personal) {
+      if (!personal || !personal.isIdentified) {
+        return `
+          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-amber-300">⏳ Мои активные задачи</h3>
+              <button type="button" onclick="openInstructionModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-200 text-xs font-medium transition whitespace-nowrap">📖 Как сдавать</button>
+            </div>
+            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
+              Войдите через Telegram с привязанным @username или напишите боту в личку команду <code class="text-indigo-300 font-bold">/мое</code>, чтобы видеть активные задачи.
+            </div>
+          </div>
+        `;
+      }
+
+      const tasksListHtml = personal.pendingTasks.length === 0
+        ? `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center text-xs font-medium text-emerald-300">
+            🎉 У тебя сейчас нет несданных дорожек и фиксов, ты молодец!
+          </div>
+        `
+        : personal.pendingTasks.map(task => {
+            const isFix = task.type === 'fix';
+            const badgeHtml = isFix
+              ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold whitespace-nowrap">🛠 ФИКС / правка</span>`
+              : `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold whitespace-nowrap">🎙 Основная дорожка</span>`;
+            const startedTimeStr = task.started_at ? formatFixTime(task.started_at) : '';
+            const tagStr = task.hashtag ? `#${String(task.hashtag).replace(/^#/, '')}` : '';
+            const cachedAnilist = getCachedAniListEntry(task.anime_id);
+            const countdownSlot = `<span data-anilist-mal="${Number(task.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`;
+
+            return `
+              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 flex items-center gap-3">
+                ${renderPosterHtml(task.poster, task.title, 'w-12 h-16')}
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <h4 class="font-semibold text-xs text-white truncate">${escapeReportHtml(task.title)}</h4>
+                    <span class="text-[11px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-lg tabular-nums shrink-0">Серия ${task.ep_num}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${badgeHtml}
+                    ${startedTimeStr ? `<span class="text-[11px] text-slate-400">Сабы с ${escapeReportHtml(startedTimeStr)}</span>` : ''}
+                    ${countdownSlot}
+                  </div>
+                  ${task.comment ? `<p class="text-[11px] text-rose-200/90 truncate">💬 ${escapeReportHtml(task.comment)}</p>` : ''}
+                  ${tagStr ? `
+                    <div class="pt-0.5">
+                      <button type="button" onclick="copyToClipboard('${escapeReportHtml(tagStr)}')" class="text-[10px] font-mono text-indigo-300 hover:text-indigo-200 underline decoration-indigo-500/40">
+                        ${escapeReportHtml(tagStr)} · скопировать тег
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div id="profile-active-tasks-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-amber-300">⏳ Мои активные задачи (что нужно сдать)</h3>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-semibold text-slate-400 tabular-nums whitespace-nowrap">${personal.pendingTasks.length} активн.</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 tabular-nums">Сдано: ${personal.totalSubmittedEpisodes}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 tabular-nums">Фиксов: ${personal.totalDoneFixes}</span>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            ${tasksListHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfileTeamLeaderboardHtml(currentUserKey = '') {
+      const activePeriod = ['day', '30d', 'season'].includes(state.leaderboardPeriod) ? state.leaderboardPeriod : '30d';
+      const seasonInfo = getSeasonPeriodInfo();
+      const periodOptions = [
+        { id: 'day', label: 'За день' },
+        { id: '30d', label: 'За 30 дней' },
+        { id: 'season', label: `За сезон (${seasonInfo.labelShort})` }
+      ];
+
+      const periodButtonsHtml = periodOptions.map(opt => {
+        const isActive = opt.id === activePeriod;
+        return `
+          <button
+            type="button"
+            data-period="${opt.id}"
+            aria-pressed="${isActive ? 'true' : 'false'}"
+            onclick="setLeaderboardPeriod('${opt.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap shrink-0 ${
+              isActive
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                : 'bg-[#0b0e14] text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-white/[0.08]'
+            }"
+          >${escapeReportHtml(opt.label)}</button>
+        `;
+      }).join('');
+
+      const { speedLeaders, activityLeaders, bounds } = computeTeamSpeedLeaderboard(
+        state.episodeCasts,
+        state.dubSubmissions,
+        state.teamMembers,
+        activePeriod
+      );
+
+      let bodyHtml = '';
+      if (speedLeaders.length === 0 && activityLeaders.length === 0) {
+        bodyHtml = `
+          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
+            ${escapeReportHtml(`За период «${bounds.label}» пока нет данных о сдачах дорожек.`)}
+          </div>
+        `;
+      } else {
+        const medals = ['🥇', '🥈', '🥉'];
+        const speedRowsHtml = speedLeaders.length > 0
+          ? speedLeaders.slice(0, 10).map((item, idx) => {
+              const rankBadge = idx < 3 ? medals[idx] : `${idx + 1}.`;
+              const isMe = currentUserKey && (item.canonKey === currentUserKey || item.username === currentUserKey);
+              const encTarget = encodeURIComponent(item.username || item.canonKey || item.nickname).replace(/'/g, '%27');
+              return `
+                <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/15 border-indigo-500/40' : 'bg-[#0b0e14] border-white/[0.08]'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 text-center text-sm font-bold text-slate-300 tabular-nums shrink-0">${rankBadge}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-white truncate">
+                        ${escapeReportHtml(item.nickname)}
+                        ${isMe ? '<span class="text-[10px] text-indigo-300 ml-1">(Вы)</span>' : ''}
+                      </div>
+                      ${item.username ? `<div class="text-[10px] font-mono text-slate-400 truncate">@${escapeReportHtml(item.username)}</div>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 text-right tabular-nums">
+                    <span class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">⚡ ${formatLeaderboardDuration(item.avgMinutes)}</span>
+                    <span class="text-[11px] font-medium text-slate-300 min-w-[44px]">${item.totalEpisodes} сер.</span>
+                    ${state.isGlobalAdmin ? `
+                      <button type="button" onclick="openAdjustStatsModal('${encTarget}')" title="Скорректировать статистику ${escapeReportHtml(item.nickname)}" aria-label="Скорректировать статистику ${escapeReportHtml(item.nickname)}" class="p-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 text-violet-200 border border-violet-500/30 text-[11px] transition shrink-0">
+                        ✏️
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">Пока нет сдач с привязкой ко времени выхода сабов ${escapeReportHtml(bounds.emptyLabel)}.</div>`;
+
+        const activityRowsHtml = activityLeaders.length > 0
+          ? `
+            <div class="pt-3 border-t border-white/[0.08] space-y-2">
+              <h4 class="text-xs font-bold text-indigo-300">🎬 Лидеры по количеству серий ${escapeReportHtml(bounds.activityLabel)}</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${activityLeaders.slice(0, 6).map((item, idx) => `
+                  <div class="flex items-center justify-between gap-2 bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs">
+                    <span class="text-slate-200 font-medium truncate tabular-nums">${idx + 1}. ${escapeReportHtml(item.nickname)}</span>
+                    <span class="text-indigo-300 font-bold tabular-nums shrink-0">${item.totalEpisodes} сер.</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        bodyHtml = `<div class="space-y-2">${speedRowsHtml}</div>${activityRowsHtml}`;
+      }
+
+      return `
+        <div id="profile-leaderboard-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-white">🏆 Стахановцы (Топ скорости и активности команды)</h3>
+              <p class="text-[11px] text-slate-400">Среднее время сдачи дорожки после выхода субтитров</p>
+            </div>
+            ${state.isGlobalAdmin ? `
+              <button type="button" onclick="openAdjustStatsModal()" class="px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/35 text-violet-200 text-xs font-semibold transition whitespace-nowrap shrink-0">
+                ✏️ Скорректировать статистику
+              </button>
+            ` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Период статистики">
+            ${periodButtonsHtml}
+          </div>
+          <div class="space-y-2.5">
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoleStatCardHtml(title, icon, count, avgMinutes, speedCount, hintText, accentClass) {
+      const speedText = avgMinutes !== null && avgMinutes !== undefined
+        ? `⚡ ${escapeReportHtml(formatLeaderboardDuration(avgMinutes))}`
+        : 'Нет замеров';
+      const speedSub = speedCount > 0 ? `по ${speedCount} сер.` : hintText;
+      return `
+        <div class="bg-[#0b0e14] border ${accentClass} rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-bold text-slate-200 truncate">${icon} ${escapeReportHtml(title)}</span>
+            <span class="text-sm font-extrabold text-white tabular-nums shrink-0">${count} сер.</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+            <span class="font-semibold ${avgMinutes !== null && avgMinutes !== undefined ? 'text-emerald-300' : 'text-slate-500'}">${speedText}</span>
+            <span class="text-slate-400 truncate">${escapeReportHtml(speedSub)}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderMemberProfileContent(stats, containerEl, options = {}) {
       if (!containerEl) return;
+      const isSelfProfile = Boolean(options.isSelfProfile);
+      const personal = isSelfProfile
+        ? computePersonalTasksData(
+            state.tgUser,
+            state.teamMembers,
+            state.dubScheduleList,
+            state.episodeCasts,
+            state.dubSubmissions,
+            state.dubFixes
+          )
+        : null;
+
       if (!stats || !stats.isIdentified) {
+        const tasksSectionHtml = isSelfProfile ? renderProfilePersonalTasksHtml(personal) : '';
+        const leaderboardHtml = isSelfProfile ? renderProfileTeamLeaderboardHtml(getCurrentUsername()) : '';
         containerEl.innerHTML = `
-          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-6 text-center space-y-2.5">
+          ${tasksSectionHtml}
+          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 text-center space-y-2">
             <div class="text-2xl">👤</div>
             <h3 class="text-sm font-bold text-white">Профиль не определён</h3>
             <p class="text-xs text-slate-400">Откройте мини-приложение через Telegram с активным @username или выберите участника в разделе «Команда».</p>
           </div>
+          ${leaderboardHtml}
         `;
         return;
       }
@@ -3474,8 +4032,14 @@
       const encTarget = encodeURIComponent(stats.username || stats.canonKey || stats.nickname).replace(/'/g, '%27');
       const roleIconMap = { actor: '🎭', subber: '📝', sound: '🎛', curator: '👑' };
       const speedBadge = stats.avgSpeedMinutes !== null
-        ? `<span class="text-[11px] px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-medium">⚡ Ср. скорость: ${escapeReportHtml(formatLeaderboardDuration(stats.avgSpeedMinutes))}</span>`
+        ? `<span class="text-[11px] px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-medium">⚡ Озвучка ср.: ${escapeReportHtml(formatLeaderboardDuration(stats.avgSpeedMinutes))}</span>`
         : '';
+
+      const roleStats = stats.roleStats || {
+        actor: { count: stats.rolesAll.actor, avgMinutes: stats.avgSpeedMinutes, speedCount: stats.speedCount || 0 },
+        subs: { count: stats.rolesAll.subs, avgMinutes: null, speedCount: 0 },
+        sound: { count: stats.rolesAll.sound, avgMinutes: null, speedCount: 0 }
+      };
 
       const showsHtml = stats.shows.length > 0
         ? stats.shows.map(sh => {
@@ -3483,6 +4047,10 @@
             const statusBadge = sh.isArchived
               ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10 font-medium shrink-0">Архив</span>`
               : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium shrink-0">В работе</span>`;
+            const cachedAnilist = !sh.isArchived ? getCachedAniListEntry(sh.anime_id) : null;
+            const countdownSlot = !sh.isArchived
+              ? `<span data-anilist-mal="${Number(sh.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`
+              : '';
 
             return `
               <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-2.5 flex items-center gap-3">
@@ -3495,12 +4063,17 @@
                   <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
                     ${roleBadges}
                     <span class="text-indigo-300 font-semibold">Сдано серий: ${sh.submittedEpsCount}</span>
+                    ${countdownSlot}
                   </div>
                 </div>
               </div>
             `;
           }).join('')
         : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-500">Пока нет участия в релизах из графика озвучки.</div>`;
+
+      const topTasksHtml = isSelfProfile ? renderProfilePersonalTasksHtml(personal) : '';
+      const currentUserKey = String(personal?.memberUsername || stats.username || getCurrentUsername() || '').toLowerCase();
+      const bottomLeaderboardHtml = isSelfProfile ? renderProfileTeamLeaderboardHtml(currentUserKey) : '';
 
       containerEl.innerHTML = `
         <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
@@ -3546,21 +4119,14 @@
           </div>
         </div>
 
+        ${topTasksHtml}
+
         <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-2.5">
-          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Разбивка по ролям (за всё время)</h4>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-[#0b0e14] border border-indigo-500/20 rounded-xl p-3 text-center">
-              <div class="text-base font-bold text-indigo-300 tabular-nums">${stats.rolesAll.actor}</div>
-              <div class="text-[11px] text-slate-300 mt-0.5">🎭 Озвучено</div>
-            </div>
-            <div class="bg-[#0b0e14] border border-emerald-500/20 rounded-xl p-3 text-center">
-              <div class="text-base font-bold text-emerald-300 tabular-nums">${stats.rolesAll.subs}</div>
-              <div class="text-[11px] text-slate-300 mt-0.5">📝 Переведено</div>
-            </div>
-            <div class="bg-[#0b0e14] border border-purple-500/20 rounded-xl p-3 text-center">
-              <div class="text-base font-bold text-purple-300 tabular-nums">${stats.rolesAll.sound}</div>
-              <div class="text-[11px] text-slate-300 mt-0.5">🎛 Сведено</div>
-            </div>
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Статистика по ролям (серии и средняя скорость)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${renderRoleStatCardHtml('Озвучка', '🎙', roleStats.actor.count, roleStats.actor.avgMinutes, roleStats.actor.speedCount, 'после сабов / равки', 'border-indigo-500/25')}
+            ${renderRoleStatCardHtml('Перевод / Сабы', '📝', roleStats.subs.count, roleStats.subs.avgMinutes, roleStats.subs.speedCount, 'после равки Erai', 'border-emerald-500/25')}
+            ${renderRoleStatCardHtml('Сведение', '🎛', roleStats.sound.count, roleStats.sound.avgMinutes, roleStats.sound.speedCount, 'от пака до Kodik', 'border-purple-500/25')}
           </div>
         </div>
 
@@ -3573,7 +4139,11 @@
             ${showsHtml}
           </div>
         </div>
+
+        ${bottomLeaderboardHtml}
       `;
+
+      hydrateAniListBadges(containerEl);
     }
 
     function openMemberProfileModal(encodedTarget) {
@@ -3583,10 +4153,11 @@
         state.teamMembers,
         state.dubScheduleList,
         state.dubSubmissions,
-        state.episodeCasts
+        state.episodeCasts,
+        state.botSettingsMap
       );
       const bodyEl = document.getElementById('modal-member-profile-body');
-      renderMemberProfileContent(stats, bodyEl, { showAdminAdjust: true });
+      renderMemberProfileContent(stats, bodyEl, { showAdminAdjust: true, isSelfProfile: false });
       document.getElementById('modal-member-profile').classList.remove('hidden');
     }
 
@@ -3598,9 +4169,10 @@
         state.teamMembers,
         state.dubScheduleList,
         state.dubSubmissions,
-        state.episodeCasts
+        state.episodeCasts,
+        state.botSettingsMap
       );
-      renderMemberProfileContent(stats, container, { showAdminAdjust: false });
+      renderMemberProfileContent(stats, container, { showAdminAdjust: false, isSelfProfile: true });
     }
 
     async function initProfileTab(showRefreshToast = false) {
@@ -3608,18 +4180,21 @@
       if (btn) btn.disabled = true;
       renderProfileTab();
       try {
-        const [subsRes, schRes, membersRes, castsRes] = await Promise.all([
+        const [subsRes, schRes, membersRes, castsRes, fixesRes] = await Promise.all([
           supabaseClient.from('dub_submissions').select('*'),
           supabaseClient.from('dub_schedule').select('*'),
           supabaseClient.from('team_members').select('*'),
-          supabaseClient.from('episode_casts').select('*')
+          supabaseClient.from('episode_casts').select('*'),
+          supabaseClient.from('dub_fixes').select('*'),
+          loadBotSettingsMap()
         ]);
         if (!subsRes.error && Array.isArray(subsRes.data)) state.dubSubmissions = subsRes.data;
         if (!schRes.error && Array.isArray(schRes.data)) state.dubScheduleList = schRes.data;
         if (!membersRes.error && Array.isArray(membersRes.data)) state.teamMembers = membersRes.data;
         if (!castsRes.error && Array.isArray(castsRes.data)) state.episodeCasts = castsRes.data;
+        if (!fixesRes.error && Array.isArray(fixesRes.data)) state.dubFixes = fixesRes.data;
         renderProfileTab();
-        if (showRefreshToast) showToast('Профиль обновлён');
+        if (showRefreshToast) showToast('Профиль и задачи обновлены');
       } catch (err) {
         console.warn('Failed to refresh Profile tab:', err);
       } finally {
@@ -4056,6 +4631,7 @@
       const epSubs = state.dubSubmissions.filter(s => Number(s.anime_id) === currentReportAnimeId && Number(s.ep_num) === currentReportEpNum);
       const subRecord = epSubs.find(s => s.role_type === 'subs' || s.file_type === 'subs');
       const actorSubs = epSubs.filter(s => s.role_type === 'actor' || s.file_type === 'actor');
+      const soundSubs = epSubs.filter(s => s.role_type === 'sound' || s.file_type === 'sound');
 
       // Check episode_casts for (anime_id, ep_num)
       const castRow = state.episodeCasts.find(c => Number(c.anime_id) === currentReportAnimeId && Number(c.ep_num) === currentReportEpNum);
@@ -4094,6 +4670,22 @@
           </div>
         `;
       }
+
+      soundSubs.forEach(sSub => {
+        submittedCount++;
+        const member = resolveTeamMemberByToken(sSub.username || sSub.nickname);
+        const nick = member ? member.nickname : (sSub.nickname || sSub.username);
+        const uname = member && member.username ? member.username.replace(/^@/, '').toLowerCase() : String(sSub.username || '').replace(/^@/, '').toLowerCase();
+        submittedHtml += `
+          <div class="flex items-center justify-between gap-2 bg-[#0b0e14] px-3.5 py-2.5 rounded-xl border border-purple-500/20">
+            <div class="text-xs text-slate-200 min-w-0 truncate">🎛 Сведение / Kodik — ${escapeReportHtml(nick)} ${uname ? `(@${escapeReportHtml(uname)})` : ''}</div>
+            <div class="flex items-center space-x-2 shrink-0">
+              <span class="text-[10px] text-purple-300 font-medium whitespace-nowrap">✅ Сведено</span>
+              ${canManageThisReport ? `<button onclick="deleteSubmission('${sSub.id}')" title="Удалить отметку" class="text-rose-400 hover:text-rose-300 p-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>` : ''}
+            </div>
+          </div>
+        `;
+      });
 
       if (hasEpisodeCast || assignedActors.length > 0) {
         assignedActors.forEach(act => {
@@ -5082,7 +5674,7 @@
     function setLeaderboardPeriod(period) {
       if (!['day', '30d', 'season'].includes(period)) return;
       state.leaderboardPeriod = period;
-      renderMyTasksTab();
+      renderProfileTab();
     }
 
     function computeTeamSpeedLeaderboard(episodeCasts, dubSubmissions, teamMembers, periodOrNowMs = '30d', maybeNowMs) {
@@ -5218,256 +5810,11 @@
     }
 
     function renderMyTasksTab() {
-      const profileCard = document.getElementById('my-tasks-profile-card');
-      const pendingCountEl = document.getElementById('my-tasks-pending-count');
-      const pendingListEl = document.getElementById('my-tasks-pending-list');
-      const periodFiltersEl = document.getElementById('my-tasks-period-filters');
-      const ownerAdjustBtn = document.getElementById('owner-adjust-stats-leaderboard-btn');
-      const leaderboardListEl = document.getElementById('my-tasks-leaderboard-list');
-      if (!profileCard || !pendingListEl || !leaderboardListEl) return;
-
-      if (ownerAdjustBtn) {
-        if (state.isGlobalAdmin) {
-          ownerAdjustBtn.classList.remove('hidden');
-        } else {
-          ownerAdjustBtn.classList.add('hidden');
-        }
-      }
-
-      const personal = computePersonalTasksData(
-        state.tgUser,
-        state.teamMembers,
-        state.dubScheduleList,
-        state.episodeCasts,
-        state.dubSubmissions,
-        state.dubFixes
-      );
-
-      if (personal.isIdentified) {
-        const nickText = escapeReportHtml(personal.displayNickname || 'Участник команды');
-        const unameTag = personal.memberUsername ? `@${escapeReportHtml(personal.memberUsername)}` : `ID: ${Number(state.tgUser?.id || 0)}`;
-        profileCard.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base font-bold text-white">${nickText}</h3>
-                <span class="text-xs font-mono text-indigo-300">${unameTag}</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${formatRoleBadgesHtml(personal.rolesRaw)}
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
-              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-center">
-                <div class="text-sm font-bold text-amber-300 tabular-nums">${personal.pendingTasks.length}</div>
-                <div class="text-[10px] text-slate-400">В работе</div>
-              </div>
-              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-center">
-                <div class="text-sm font-bold text-emerald-400 tabular-nums">${personal.totalSubmittedEpisodes}</div>
-                <div class="text-[10px] text-slate-400">Сдано серий</div>
-              </div>
-              <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-center">
-                <div class="text-sm font-bold text-indigo-300 tabular-nums">${personal.totalDoneFixes}</div>
-                <div class="text-[10px] text-slate-400">Фиксов</div>
-              </div>
-            </div>
-          </div>
-        `;
-      } else {
-        profileCard.innerHTML = `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <h3 class="text-sm font-bold text-white">Профиль не определён автоматически</h3>
-              <p class="text-xs text-slate-400">Откройте Anisync через Telegram-бота с активным @username, чтобы увидеть персональные долги по дорожкам и фиксам.</p>
-            </div>
-            <button type="button" onclick="openInstructionModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-200 text-xs font-medium transition whitespace-nowrap shrink-0">
-              📖 Как сдавать файлы
-            </button>
-          </div>
-        `;
-      }
-
-      if (pendingCountEl) {
-        pendingCountEl.innerText = `${personal.pendingTasks.length} активн.`;
-      }
-
-      if (!personal.isIdentified) {
-        pendingListEl.innerHTML = `
-          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
-            Войдите через Telegram с привязанным @username или напишите боту в личку команду <code class="text-indigo-300 font-bold">/мое</code>.
-          </div>
-        `;
-      } else if (personal.pendingTasks.length === 0) {
-        pendingListEl.innerHTML = `
-          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center text-xs font-medium text-emerald-300">
-            🎉 У тебя сейчас нет несданных дорожек и фиксов, ты молодец!
-          </div>
-        `;
-      } else {
-        pendingListEl.innerHTML = personal.pendingTasks.map(task => {
-          const isFix = task.type === 'fix';
-          const badgeHtml = isFix
-            ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold whitespace-nowrap">🛠 ФИКС / правка</span>`
-            : `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold whitespace-nowrap">🎭 Основная дорожка</span>`;
-          const startedTimeStr = task.started_at ? formatFixTime(task.started_at) : '';
-          const tagStr = task.hashtag ? `#${String(task.hashtag).replace(/^#/, '')}` : '';
-
-          return `
-            <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 flex items-center gap-3">
-              ${renderPosterHtml(task.poster, task.title, 'w-12 h-16')}
-              <div class="flex-1 min-w-0 space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                  <h4 class="font-semibold text-xs text-white truncate">${escapeReportHtml(task.title)}</h4>
-                  <span class="text-[11px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded-lg tabular-nums shrink-0">Серия ${task.ep_num}</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${badgeHtml}
-                  ${startedTimeStr ? `<span class="text-[11px] text-slate-400">Сабы с ${escapeReportHtml(startedTimeStr)}</span>` : ''}
-                </div>
-                ${task.comment ? `<p class="text-[11px] text-rose-200/90 truncate">💬 ${escapeReportHtml(task.comment)}</p>` : ''}
-                ${tagStr ? `
-                  <div class="pt-0.5">
-                    <button type="button" onclick="copyToClipboard('${escapeReportHtml(tagStr)}')" class="text-[10px] font-mono text-indigo-300 hover:text-indigo-200 underline decoration-indigo-500/40">
-                      ${escapeReportHtml(tagStr)} · скопировать тег
-                    </button>
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const activePeriod = ['day', '30d', 'season'].includes(state.leaderboardPeriod) ? state.leaderboardPeriod : '30d';
-      const seasonInfo = getSeasonPeriodInfo();
-      const periodOptions = [
-        { id: 'day', label: 'За день' },
-        { id: '30d', label: 'За 30 дней' },
-        { id: 'season', label: `За сезон (${seasonInfo.labelShort})` }
-      ];
-
-      if (periodFiltersEl) {
-        periodFiltersEl.innerHTML = periodOptions.map(opt => {
-          const isActive = opt.id === activePeriod;
-          return `
-            <button
-              type="button"
-              data-period="${opt.id}"
-              aria-pressed="${isActive ? 'true' : 'false'}"
-              onclick="setLeaderboardPeriod('${opt.id}')"
-              class="px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap shrink-0 ${
-                isActive
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
-                  : 'bg-[#0b0e14] text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-white/[0.08]'
-              }"
-            >${escapeReportHtml(opt.label)}</button>
-          `;
-        }).join('');
-      }
-
-      const { speedLeaders, activityLeaders, bounds } = computeTeamSpeedLeaderboard(
-        state.episodeCasts,
-        state.dubSubmissions,
-        state.teamMembers,
-        activePeriod
-      );
-
-      if (speedLeaders.length === 0 && activityLeaders.length === 0) {
-        leaderboardListEl.innerHTML = `
-          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
-            ${escapeReportHtml(`За период «${bounds.label}» пока нет данных о сдачах дорожек.`)}
-          </div>
-        `;
-        return;
-      }
-
-      const medals = ['🥇', '🥈', '🥉'];
-      const currentKey = String(personal.memberUsername || getCurrentUsername() || '').toLowerCase();
-
-      const speedRowsHtml = speedLeaders.length > 0
-        ? speedLeaders.slice(0, 10).map((item, idx) => {
-            const rankBadge = idx < 3 ? medals[idx] : `${idx + 1}.`;
-            const isMe = currentKey && (item.canonKey === currentKey || item.username === currentKey);
-            const encTarget = encodeURIComponent(item.username || item.canonKey || item.nickname).replace(/'/g, '%27');
-            return `
-              <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-indigo-600/15 border-indigo-500/40' : 'bg-[#0b0e14] border-white/[0.08]'}">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-6 text-center text-sm font-bold text-slate-300 tabular-nums shrink-0">${rankBadge}</span>
-                  <div class="min-w-0">
-                    <div class="text-xs font-semibold text-white truncate">
-                      ${escapeReportHtml(item.nickname)}
-                      ${isMe ? '<span class="text-[10px] text-indigo-300 ml-1">(Вы)</span>' : ''}
-                    </div>
-                    ${item.username ? `<div class="text-[10px] font-mono text-slate-400 truncate">@${escapeReportHtml(item.username)}</div>` : ''}
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0 text-right tabular-nums">
-                  <span class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">⚡ ${formatLeaderboardDuration(item.avgMinutes)}</span>
-                  <span class="text-[11px] font-medium text-slate-300 min-w-[44px]">${item.totalEpisodes} сер.</span>
-                  ${state.isGlobalAdmin ? `
-                    <button type="button" onclick="openAdjustStatsModal('${encTarget}')" title="Скорректировать статистику ${escapeReportHtml(item.nickname)}" aria-label="Скорректировать статистику ${escapeReportHtml(item.nickname)}" class="p-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 text-violet-200 border border-violet-500/30 text-[11px] transition shrink-0">
-                      ✏️
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">Пока нет сдач с привязкой ко времени выхода сабов ${escapeReportHtml(bounds.emptyLabel)}.</div>`;
-
-      const activityRowsHtml = activityLeaders.length > 0
-        ? `
-          <div class="pt-3 border-t border-white/[0.08] space-y-2">
-            <h4 class="text-xs font-bold text-indigo-300">🎬 Лидеры по количеству серий ${escapeReportHtml(bounds.activityLabel)}</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${activityLeaders.slice(0, 6).map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs">
-                  <span class="text-slate-200 font-medium truncate tabular-nums">${idx + 1}. ${escapeReportHtml(item.nickname)}</span>
-                  <span class="text-indigo-300 font-bold tabular-nums shrink-0">${item.totalEpisodes} сер.</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `
-        : '';
-
-      leaderboardListEl.innerHTML = `
-        <div class="space-y-2">
-          ${speedRowsHtml}
-        </div>
-        ${activityRowsHtml}
-      `;
+      renderProfileTab();
     }
 
     async function initMyTasksTab(showRefreshToast = false) {
-      const btn = document.getElementById('btn-refresh-my-tasks');
-      if (btn) btn.disabled = true;
-
-      renderMyTasksTab();
-
-      try {
-        const [castsRes, subsRes, fixesRes, schRes, membersRes] = await Promise.all([
-          supabaseClient.from('episode_casts').select('*'),
-          supabaseClient.from('dub_submissions').select('*'),
-          supabaseClient.from('dub_fixes').select('*'),
-          supabaseClient.from('dub_schedule').select('*'),
-          supabaseClient.from('team_members').select('*')
-        ]);
-
-        if (!castsRes.error && Array.isArray(castsRes.data)) state.episodeCasts = castsRes.data;
-        if (!subsRes.error && Array.isArray(subsRes.data)) state.dubSubmissions = subsRes.data;
-        if (!fixesRes.error && Array.isArray(fixesRes.data)) state.dubFixes = fixesRes.data;
-        if (!schRes.error && Array.isArray(schRes.data)) state.dubScheduleList = schRes.data;
-        if (!membersRes.error && Array.isArray(membersRes.data)) state.teamMembers = membersRes.data;
-
-        renderMyTasksTab();
-        if (showRefreshToast) showToast('Задачи и топ обновлены');
-      } catch (err) {
-        console.warn('Failed to refresh My Tasks tab:', err);
-        if (showRefreshToast) showToast('Не удалось обновить данные', 2500);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+      return initProfileTab(showRefreshToast);
     }
 
     // ✏️ OWNER STATS ADJUSTMENT MODAL LOGIC
@@ -5719,7 +6066,8 @@
       listEl.innerHTML = subs.map(sub => {
         const title = getAnimeTitleForStats(sub.anime_id);
         const dateStr = formatSubmissionDateTime(sub.submitted_at || sub.created_at || sub.updated_at);
-        const rType = (sub.role_type || sub.file_type || 'actor') === 'subs' ? '📝 Сабы' : '🎭 Дорожка';
+        const rawRole = String(sub.role_type || sub.file_type || 'actor').toLowerCase();
+        const rType = rawRole === 'subs' ? '📝 Сабы' : (rawRole === 'sound' ? '🎛 Сведение' : '🎭 Дорожка');
         const hasId = sub.id !== undefined && sub.id !== null;
         const delArg = hasId
           ? `'id', '${escapeReportHtml(String(sub.id))}'`
@@ -5940,27 +6288,37 @@
     }
 
     function getPrioritizedManualSubMembers(teamMembers = state.teamMembers, currentShow = null, currentCastRow = null, fileType = 'actor') {
-      const members = (teamMembers || []).slice().sort((a, b) =>
-        String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ru')
-      );
-      if (fileType !== 'actor' || !currentShow) {
-        return { releaseActors: [], otherMembers: members };
+      const normalizedType = fileType === 'subs' ? 'subs' : (fileType === 'sound' ? 'sound' : 'actor');
+      const requiredRole = normalizedType === 'subs' ? 'subber' : (normalizedType === 'sound' ? 'sound' : 'actor');
+
+      const roleMembers = (teamMembers || [])
+        .filter(m => parseMemberRoles(m.role).includes(requiredRole))
+        .slice()
+        .sort((a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ru'));
+
+      let assignedTokens = [];
+      if (currentShow) {
+        if (normalizedType === 'actor') {
+          const epCastActors = currentCastRow ? parseTokens(currentCastRow.actors) : [];
+          assignedTokens = epCastActors.length > 0 ? epCastActors : parseTokens(currentShow.actors);
+        } else if (normalizedType === 'subs') {
+          const epCastSubbers = currentCastRow ? parseTokens(currentCastRow.subbers) : [];
+          assignedTokens = epCastSubbers.length > 0 ? epCastSubbers : parseTokens(currentShow.subbers);
+        } else if (normalizedType === 'sound') {
+          assignedTokens = parseTokens(currentShow.sound_engineers);
+        }
       }
 
-      const epCastActors = currentCastRow ? parseTokens(currentCastRow.actors) : [];
-      const showActors = parseTokens(currentShow.actors);
-      const assignedTokens = epCastActors.length > 0 ? epCastActors : showActors;
-
       if (assignedTokens.length === 0) {
-        return { releaseActors: [], otherMembers: members };
+        return { releaseActors: [], otherMembers: roleMembers };
       }
 
       const releaseActors = [];
       const otherMembers = [];
 
-      members.forEach(m => {
+      roleMembers.forEach(m => {
         const tok = String(m.username || m.nickname || '').replace(/^@/, '').trim();
-        const isAssigned = tok && assignedTokens.some(a => isSamePersonToken(a, tok, members));
+        const isAssigned = tok && assignedTokens.some(a => isSamePersonToken(a, tok, roleMembers));
         if (isAssigned) {
           releaseActors.push(m);
         } else {
@@ -5972,20 +6330,37 @@
     }
 
     function setManualSubType(fileType) {
-      const normalized = fileType === 'subs' ? 'subs' : 'actor';
+      const normalized = fileType === 'subs' ? 'subs' : (fileType === 'sound' ? 'sound' : 'actor');
       const hidden = document.getElementById('manual-sub-type');
       if (hidden) hidden.value = normalized;
-      const actorBtn = document.getElementById('manual-sub-type-btn-actor');
-      const subsBtn = document.getElementById('manual-sub-type-btn-subs');
-      if (actorBtn) {
-        actorBtn.className = normalized === 'actor'
-          ? 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition'
-          : 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
-      }
-      if (subsBtn) {
-        subsBtn.className = normalized === 'subs'
-          ? 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition'
-          : 'px-3 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
+
+      const btnMap = {
+        actor: document.getElementById('manual-sub-type-btn-actor'),
+        subs: document.getElementById('manual-sub-type-btn-subs'),
+        sound: document.getElementById('manual-sub-type-btn-sound')
+      };
+      Object.entries(btnMap).forEach(([key, btn]) => {
+        if (!btn) return;
+        btn.className = key === normalized
+          ? 'px-2.5 py-2.5 rounded-xl text-xs font-semibold border bg-indigo-600 text-white border-indigo-500/40 shadow-md transition'
+          : 'px-2.5 py-2.5 rounded-xl text-xs font-semibold border bg-[#0b0e14] text-slate-300 border-white/[0.08] hover:bg-slate-800 transition';
+      });
+
+      const selectUser = document.getElementById('manual-sub-user');
+      if (selectUser) {
+        const epVal = parseInt(document.getElementById('manual-sub-ep')?.value || currentReportEpNum || '0', 10);
+        const accessibleShows = getAccessibleReportShows();
+        const show = accessibleShows.find(s => Number(s.anime_id) === Number(currentReportAnimeId)) || null;
+        const castRow = state.episodeCasts.find(c => Number(c.anime_id) === Number(currentReportAnimeId) && Number(c.ep_num) === epVal) || null;
+        const { releaseActors, otherMembers } = getPrioritizedManualSubMembers(state.teamMembers, show, castRow, normalized);
+        const allowedList = [...releaseActors, ...otherMembers];
+        const currentTok = String(selectUser.value || '').replace(/^@/, '').trim().toLowerCase();
+        const stillAllowed = currentTok && allowedList.some(m => isSamePersonToken(m.username || m.nickname, currentTok, allowedList));
+        if (!stillAllowed) {
+          const first = allowedList[0] || null;
+          selectUser.value = first ? String(first.username || first.nickname || '').replace(/^@/, '').trim() : '';
+        }
+        renderManualSubUserPickerBtn();
       }
     }
 
@@ -6019,19 +6394,26 @@
         searchText: `${m.nickname || ''} @${m.username || ''} ${m.username || ''} ${m.role || ''}`
       });
 
+      const sectionTitleMap = {
+        actor: { assigned: '🎭 Актёры этого релиза', rest: '🎭 Другие актёры команды', modal: 'Выберите актёра', empty: 'В команде нет участников с ролью «Актёр»' },
+        subs: { assigned: '📝 Сабберы этого релиза', rest: '📝 Другие сабберы команды', modal: 'Выберите саббера', empty: 'В команде нет участников с ролью «Саббер»' },
+        sound: { assigned: '🎛 Звукари этого релиза', rest: '🎛 Другие звукари команды', modal: 'Выберите звукаря', empty: 'В команде нет участников с ролью «Звукарь»' }
+      };
+      const meta = sectionTitleMap[fileType] || sectionTitleMap.actor;
+
       const items = [
-        ...releaseActors.map(m => toItem(m, '🎭 Актёры этого релиза')),
-        ...otherMembers.map(m => toItem(m, releaseActors.length > 0 ? '👥 Остальная команда' : ''))
+        ...releaseActors.map(m => toItem(m, meta.assigned)),
+        ...otherMembers.map(m => toItem(m, releaseActors.length > 0 ? meta.rest : ''))
       ];
 
       if (items.length === 0) {
-        showToast('В справочнике команды пока нет участников');
+        showToast(meta.empty);
         return;
       }
 
       const hidden = document.getElementById('manual-sub-user');
       openCustomPickerModal({
-        title: fileType === 'actor' ? 'Выберите актёра' : 'Выберите саббера / участника',
+        title: meta.modal,
         searchPlaceholder: 'Поиск по нику или @username...',
         selectedValue: String(hidden?.value || '').replace(/^@/, '').trim().toLowerCase(),
         items,
@@ -6073,10 +6455,15 @@
       const epInput = document.getElementById('manual-sub-ep');
       const epNum = Math.max(1, parseInt(epInput?.value || currentReportEpNum || show.start_ep || 1, 10));
       const fileType = document.getElementById('manual-sub-type').value;
-      const userToken = document.getElementById('manual-sub-user').value;
-      const member = state.teamMembers.find(m => m.username === userToken || m.nickname === userToken);
+      const userToken = String(document.getElementById('manual-sub-user').value || '').trim();
+      if (!userToken) {
+        alert('Выберите участника команды.');
+        return;
+      }
+      const member = resolveTeamMemberByToken(userToken) || state.teamMembers.find(m => m.username === userToken || m.nickname === userToken);
       const username = member ? (member.username || member.nickname).replace(/^@/, '').toLowerCase() : userToken.replace(/^@/, '').toLowerCase();
       const nickname = member ? member.nickname : username;
+      const nowIso = new Date().toISOString();
 
       const payload = {
         anime_id: Number(currentReportAnimeId),
@@ -6085,12 +6472,24 @@
         file_type: fileType,
         nickname: nickname,
         username: username,
-        file_name: 'manual_admin_submission'
+        file_name: fileType === 'sound' ? 'manual_sound_submission' : 'manual_admin_submission',
+        submitted_at: nowIso
       };
+      if (fileType === 'sound') {
+        payload.kodik_released_at = nowIso;
+      }
 
       try {
-        const { error } = await supabaseClient.from('dub_submissions').insert(payload);
-        if (error) throw error;
+        let insRes = await supabaseClient.from('dub_submissions').insert(payload);
+        if (insRes.error) {
+          const msg = String(insRes.error.message || '').toLowerCase();
+          if (msg.includes('kodik_released_at') || msg.includes('pgrst204') || msg.includes('column')) {
+            const fallbackPayload = { ...payload };
+            delete fallbackPayload.kodik_released_at;
+            insRes = await supabaseClient.from('dub_submissions').insert(fallbackPayload);
+          }
+          if (insRes.error) throw insRes.error;
+        }
 
         const { data: subs } = await supabaseClient.from('dub_submissions').select('*');
         if (subs) state.dubSubmissions = subs;
@@ -6099,6 +6498,7 @@
         populateReportEpisodeDropdown(currentReportAnimeId);
         closeModal('modal-manual-sub');
         renderReportsTabContent();
+        if (state.activeTab === 'profile') renderProfileTab();
         showToast('Сдача отмечена вручную!');
       } catch (err) {
         alert('Ошибка при сохранении сдачи: ' + err.message);
