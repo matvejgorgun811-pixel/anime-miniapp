@@ -175,6 +175,8 @@
 
     <!-- TAB 4: HISTORY -->
     <div id="tab-history" class="space-y-5 hidden">
+      <div id="history-leaderboard-container"></div>
+
       <div>
         <h2 class="text-lg font-bold text-white">История просмотров</h2>
         <p id="history-count-label" class="text-xs text-slate-400">Завершенные тайтлы и оценки команды (0)</p>
@@ -649,52 +651,47 @@
     </div>
   </div>
 
-  <!-- Modal 6: Instruction Modal (Updated with #ботзапиши & /должники) -->
+  <!-- Modal 6: Instruction Modal (Updated with #ботзапиши, Erai/Kodik, Profile, Archive & Commands) -->
   <div id="modal-instruction" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="bg-[#151a24] border border-white/[0.08] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white flex items-center space-x-2">
           <span>📖 Инструкция для команды Anisync</span>
         </h3>
-        <button onclick="closeModal('modal-instruction')" class="text-slate-400 hover:text-white">
+        <button onclick="closeModal('modal-instruction')" aria-label="Закрыть инструкцию" class="text-slate-400 hover:text-white">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="space-y-3.5 text-xs text-slate-300 leading-relaxed">
         <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
-          <h4 class="font-bold text-emerald-300 text-sm">1. 📝 Сабберы (Запуск серии):</h4>
-          <p>Скиньте файл субтитров (<code class="text-indigo-300">ep8 Светлячки.ass</code>) в <strong class="text-white">тему тайтла</strong> и в подписи укажите <code class="text-indigo-400 font-bold">#ботзапиши</code> + тегните актеров этой серии.</p>
-          <p class="text-indigo-300 font-mono text-[11px] bg-indigo-950/40 p-2 rounded-xl">Подпись: #ботзапиши @актер1 @актер2</p>
-          <p class="text-slate-400">Бот сам запустит серию, отметит сабы как сданные и поставит на учёт именно этих актеров.</p>
+          <h4 class="font-bold text-indigo-300 text-sm">1. 🎙 Сдача файлов (#ботзапиши)</h4>
+          <p><strong class="text-white">Сабы (запуск серии):</strong> отправьте файл <code class="text-indigo-300">.ass</code> / <code class="text-indigo-300">.srt</code> в <strong class="text-white">тему тайтла</strong> с подписью <code class="text-indigo-400 font-bold">#ботзапиши @актер1 @актер2</code> — бот откроет серию и учтёт нужных актёров.</p>
+          <p><strong class="text-white">Дорожки актёров:</strong> отправляйте <code class="text-indigo-300">WAV / FLAC / MP3</code> размером <strong class="text-white">до 2 ГБ</strong> (бот скачивает крупные файлы через MTProto) в тему тайтла с подписью <code class="text-indigo-400 font-bold">#ботзапиши</code>.</p>
+          <p class="text-slate-400">• При сдаче дорожки бот автоматически сверяет реплики по таймкодам эталонных субтитров и предупредит, если пропущена фраза.<br>• При повторной отправке дорожки (дозапись или <code class="text-indigo-300">фикс</code> / <code class="text-indigo-300">fix</code>) старый файл аккуратно перезаписывается.</p>
         </div>
 
         <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
-          <h4 class="font-bold text-indigo-300 text-sm">2. 🎭 Актеры:</h4>
-          <p>Скиньте дорожку (<code class="text-indigo-300">ep8 Светлячки - Ник.flac</code>) в <strong class="text-white">тему тайтла</strong> с подписью <code class="text-indigo-400 font-bold">#ботзапиши</code>.</p>
+          <h4 class="font-bold text-emerald-300 text-sm">2. ⚡ Автоматика Erai-raws и Kodik</h4>
+          <p><strong class="text-white">Erai-raws:</strong> бот отслеживает выход свежих серий, выкладывает торренты <code class="text-indigo-300">480p</code> + <code class="text-indigo-300">1080p</code> и оригинальные <code class="text-indigo-300">.ass</code> субтитры прямо в тему релиза.</p>
+          <p><strong class="text-white">Режим «Моно-релиз»:</strong> если роспись саббера не требуется, включите тумблер в настройках релиза — актёры получат уведомление сразу после равки Erai-raws.</p>
+          <p><strong class="text-white">Kodik и «Авто-зачёт звукаря»:</strong> бот проверяет выход серии на Kodik, уведомляет куратора/владельца и при включённом авто-зачёте автоматически засчитывает сведение звукарю с замером скорости.</p>
         </div>
 
         <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
-          <h4 class="font-bold text-amber-300 text-sm">3. 🚨 Команда /должники:</h4>
-          <p>Напишите боту в личку или в чат команду <code class="text-indigo-400 font-bold">/должники</code>, чтобы увидеть список только тех, кто ещё не сдал свою часть.</p>
-        </div>
-
-        <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
-          <h4 class="font-bold text-rose-300 text-sm">4. 🛠 Фиксы (Правки):</h4>
-          <p><strong class="text-white">Для звукаря (выдача фиксов):</strong> напишите в теме тайтла команду <code class="text-indigo-400 font-bold">/фиксы 8 @актер1 @актер2</code> (указав номер серии и теги тех, кому нужны правки).</p>
-          <p><strong class="text-white">Для актеров (сдача фиксов):</strong> назовите файл так, чтобы в имени было слово <code class="text-indigo-300 font-bold">фикс</code> (или <code class="text-indigo-300">fix</code>, <code class="text-indigo-300">правка</code>), номер серии, ваш ник и тайтл (например: <code class="text-indigo-300">ep8 Светлячки - Алена фикс.flac</code>), и отправьте в тему тайтла с подписью <code class="text-indigo-400 font-bold">#ботзапиши</code>.</p>
-          <p class="text-slate-400">Бот автоматически отметит зачёт фикса и позовёт звукаря, когда все правки будут сданы.</p>
-        </div>
-
-        <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-2">
-          <h4 class="font-bold text-cyan-300 text-sm">5. 🎙 Личный кабинет и рейтинг (/мое, /топ):</h4>
-          <p><code class="text-indigo-400 font-bold">/мое</code> — напишите боту в личку, чтобы увидеть все свои текущие долги по сериям и фиксам и личную статистику.</p>
-          <p><code class="text-indigo-400 font-bold">/топ</code> — рейтинг самых быстрых дабберов и лидеров по количеству серий за месяц.</p>
-        </div>
-
-        <div class="bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] space-y-1.5">
-          <h4 class="font-bold text-slate-200 text-xs">📊 Отчёты в ЛС:</h4>
-          <p class="text-slate-400">Кураторы и участники с доступом к отчётам должны один раз нажать <code class="text-indigo-400">/start</code> в личных сообщениях с ботом, чтобы получать сводки после каждой сдачи.</p>
+          <h4 class="font-bold text-amber-300 text-sm">3. 👤 Профиль, Архив и Команды бота</h4>
+          <p><strong class="text-white">Профиль и Стахановцы:</strong> во вкладке <strong class="text-white">«👤 Профиль»</strong> собраны ваши активные задачи/фиксы, таймер до следующей серии и раздельная статистика (Озвучка, Перевод, Сведение). Топ скорости по ролям доступен в разделе <strong class="text-white">«🏆 История»</strong> и в профиле.</p>
+          <p><strong class="text-white">Архив релизов:</strong> завершённые тайтлы можно убрать в <strong class="text-white">📦 Архив</strong> в «Календаре → График озвучки» (они скрываются из должников и отчётов, но в любой момент возвращаются обратно).</p>
+          <div class="bg-[#151a24] p-2.5 rounded-xl border border-white/[0.06] space-y-1 text-[11px]">
+            <p class="font-semibold text-slate-200">Команды Telegram-бота:</p>
+            <p><code class="text-indigo-400 font-bold">/профиль</code> — личная карточка и скорость по ролям</p>
+            <p><code class="text-indigo-400 font-bold">/должники</code> — список несдавших по сериям и фиксам</p>
+            <p><code class="text-indigo-400 font-bold">/отчет</code> — статус сдачи серии и состав</p>
+            <p><code class="text-indigo-400 font-bold">/erai</code> — ручная проверка равок и сабов на Erai-raws</p>
+            <p><code class="text-indigo-400 font-bold">/сайты</code> — привязка ссылок YummyAnime / AnimeSSS к релизу</p>
+            <p><code class="text-indigo-400 font-bold">/охваты</code> — сбор просмотров и % популярности AniTime Voice</p>
+            <p class="text-slate-400">Также работают <code class="text-indigo-300">/мое</code>, <code class="text-indigo-300">/переслать</code> и <code class="text-indigo-300">/фиксы</code>.</p>
+          </div>
         </div>
       </div>
 
@@ -1337,6 +1334,7 @@
       botSettingsMap: {},
       anilistCache: {},
       leaderboardPeriod: '30d',
+      leaderboardRole: 'actor',
       adjustStatsTargetKey: '',
       customPickerConfig: null,
       customPickerSearch: '',
@@ -2397,27 +2395,78 @@
       return (state.dubScheduleList || []).filter(show => Boolean(isShowArchived(show)) === wantArchived);
     }
 
-    function getExpandedDubEpisodes() {
+    function getExpandedDubEpisodes(nowMs = Date.now()) {
       const expanded = [];
       getFilteredDubScheduleShows().forEach(show => {
-        const firstDate = new Date(show.first_ep_date);
-        if (!isNaN(firstDate.getTime())) {
-          const totalEps = show.total_episodes || 12;
-          const startEp = show.start_ep || 1;
+        const totalEps = Math.max(1, Number(show.total_episodes || 12));
+        const startEp = Math.max(1, Number(show.start_ep || 1));
+        const rawFirst = show.next_episode_date || show.first_ep_date;
+        const firstDate = rawFirst ? new Date(rawFirst) : null;
+        const hasValidFirst = Boolean(firstDate && !isNaN(firstDate.getTime()));
 
+        const isArchived = isShowArchived(show);
+        const cachedAnilist = !isArchived ? getCachedAniListEntry(show.anime_id, nowMs) : null;
+        const anilistInfo = getAniListAiringDateInfo(cachedAnilist?.nextAiringEpisode, nowMs);
+
+        if (anilistInfo) {
+          const anchorEp = anilistInfo.episode || startEp;
+          const maxEp = Math.max(totalEps, anchorEp);
+          const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+          const firstIsAligned = hasValidFirst && Math.abs((firstDate.getTime() + (anchorEp - startEp) * sevenDaysMs) - anilistInfo.airMs) <= 3 * 24 * 60 * 60 * 1000;
+          for (let ep = startEp; ep <= maxEp; ep++) {
+            let epDateObj = null;
+            let isAnilistSynced = false;
+            if (ep >= anchorEp || !firstIsAligned) {
+              const offsetFromAnchor = ep - anchorEp;
+              epDateObj = new Date(anilistInfo.airMs + offsetFromAnchor * sevenDaysMs);
+              isAnilistSynced = ep >= anchorEp;
+            } else {
+              const weekOffset = ep - startEp;
+              epDateObj = new Date(firstDate.getTime() + weekOffset * sevenDaysMs);
+              if (toLocalDateKey(epDateObj) >= anilistInfo.dateKey) {
+                continue;
+              }
+            }
+            expanded.push({
+              ...show,
+              episode_number: ep,
+              date_str: toLocalDateKey(epDateObj),
+              time_str: `${String(epDateObj.getHours()).padStart(2, '0')}:${String(epDateObj.getMinutes()).padStart(2, '0')}`,
+              date_obj: epDateObj,
+              isAnilistSynced
+            });
+          }
+          return;
+        }
+
+        if (hasValidFirst) {
           for (let ep = startEp; ep <= totalEps; ep++) {
             const weekOffset = ep - startEp;
             const epTime = firstDate.getTime() + weekOffset * 7 * 24 * 60 * 60 * 1000;
             const epDateObj = new Date(epTime);
             const dateStr = toLocalDateKey(epDateObj);
-            const timeStr = epDateObj.toTimeString().slice(0, 5);
+            const timeStr = `${String(epDateObj.getHours()).padStart(2, '0')}:${String(epDateObj.getMinutes()).padStart(2, '0')}`;
 
             expanded.push({
               ...show,
               episode_number: ep,
               date_str: dateStr,
               time_str: timeStr,
-              date_obj: epDateObj
+              date_obj: epDateObj,
+              isAnilistSynced: false
+            });
+          }
+        } else {
+          const fallbackWd = parseFallbackWeekdayMon0(show.day_of_week);
+          if (fallbackWd !== null) {
+            expanded.push({
+              ...show,
+              episode_number: startEp,
+              date_str: '',
+              time_str: 'По графику',
+              date_obj: null,
+              fallbackWeekdayMon0: fallbackWd,
+              isAnilistSynced: false
             });
           }
         }
@@ -2454,6 +2503,8 @@
     const ANILIST_CACHE_PREFIX = 'anisync_anilist_v1_';
     const ANILIST_CACHE_TTL_MS = 30 * 60 * 1000;
     const anilistInFlightPromises = new Map();
+    const anilistCalendarCooldown = new Map();
+    let calendarAniListSyncRunning = false;
 
     function isTruthSetting(val) {
       if (val === true || val === 1) return true;
@@ -2476,18 +2527,93 @@
       return isTruthSetting(settingsMap[`sound_auto_${aId}`] ?? settingsMap[`sound_auto_credit_${aId}`]);
     }
 
+    function parseFallbackWeekdayMon0(rawDay) {
+      if (rawDay === null || rawDay === undefined || rawDay === '') return null;
+      if (typeof rawDay === 'number' && Number.isFinite(rawDay)) {
+        const n = Math.trunc(rawDay);
+        if (n >= 0 && n <= 6) return n;
+        if (n === 7) return 6;
+        return null;
+      }
+      const s = String(rawDay).trim().toLowerCase();
+      if (/^\d+$/.test(s)) {
+        const n = parseInt(s, 10);
+        if (n >= 0 && n <= 6) return n;
+        if (n === 7) return 6;
+        return null;
+      }
+      const map = {
+        'пн': 0, 'понедельник': 0, 'mon': 0, 'monday': 0,
+        'вт': 1, 'вторник': 1, 'tue': 1, 'tuesday': 1,
+        'ср': 2, 'среда': 2, 'wed': 2, 'wednesday': 2,
+        'чт': 3, 'четверг': 3, 'thu': 3, 'thursday': 3,
+        'пт': 4, 'пятница': 4, 'fri': 4, 'friday': 4,
+        'сб': 5, 'суббота': 5, 'sat': 5, 'saturday': 5,
+        'вс': 6, 'воскресенье': 6, 'sun': 6, 'sunday': 6
+      };
+      return Object.prototype.hasOwnProperty.call(map, s) ? map[s] : null;
+    }
+
+    function getDateKeyWeekdayMon0(dateKey) {
+      if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey))) return null;
+      const [y, m, d] = String(dateKey).split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (isNaN(dt.getTime())) return null;
+      return (dt.getDay() + 6) % 7;
+    }
+
+    function getAniListAiringDateInfo(nextEp, nowMs = Date.now()) {
+      if (!nextEp || !Number.isFinite(Number(nextEp.airingAt)) || Number(nextEp.airingAt) <= 0) {
+        return null;
+      }
+      const airMs = Number(nextEp.airingAt) * 1000;
+      const d = new Date(airMs);
+      if (isNaN(d.getTime())) return null;
+      const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const weekdayIndexMon0 = (d.getDay() + 6) % 7;
+      const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+      const weekdayShort = weekdays[weekdayIndexMon0];
+      const formattedDateText = `${d.getDate()} ${monthsGen[d.getMonth()]} ${d.getFullYear()}, ${timeStr}`;
+      return {
+        airMs,
+        dateObj: d,
+        dateKey,
+        timeStr,
+        weekdayIndexMon0,
+        weekdayShort,
+        episode: Number.isFinite(Number(nextEp.episode)) ? Number(nextEp.episode) : null,
+        hasPassed: airMs <= nowMs,
+        formattedDateText
+      };
+    }
+
+    function isAniListCacheEntryFresh(entry, nowMs = Date.now()) {
+      if (!entry || !Number.isFinite(entry.checkedAt)) return false;
+      if ((nowMs - entry.checkedAt) >= ANILIST_CACHE_TTL_MS) return false;
+      const airAt = Number(entry.nextAiringEpisode?.airingAt);
+      if (Number.isFinite(airAt) && airAt > 0) {
+        const airMs = airAt * 1000;
+        // As soon as airingAt passes, force refresh if the cached snapshot was taken before airingAt
+        if (nowMs >= airMs && entry.checkedAt < airMs) {
+          return false;
+        }
+      }
+      return true;
+    }
+
     function getCachedAniListEntry(malId, nowMs = Date.now()) {
       const id = Number(malId);
       if (!id) return null;
       const mem = state.anilistCache?.[id];
-      if (mem && Number.isFinite(mem.checkedAt) && (nowMs - mem.checkedAt) < ANILIST_CACHE_TTL_MS) {
+      if (isAniListCacheEntryFresh(mem, nowMs)) {
         return mem;
       }
       try {
         const raw = localStorage.getItem(`${ANILIST_CACHE_PREFIX}${id}`);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Number.isFinite(parsed.checkedAt) && (nowMs - parsed.checkedAt) < ANILIST_CACHE_TTL_MS) {
+          if (isAniListCacheEntryFresh(parsed, nowMs)) {
             if (!state.anilistCache) state.anilistCache = {};
             state.anilistCache[id] = parsed;
             return parsed;
@@ -2538,9 +2664,87 @@
     }
 
     function formatAniListCountdownBadgeHtml(nextEp, nowMs = Date.now()) {
+      if (!nextEp) return '';
+      const airInfo = getAniListAiringDateInfo(nextEp, nowMs);
       const label = formatAniListCountdownText(nextEp, nowMs);
-      if (!label) return '';
-      return `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-200 border border-violet-500/30 font-medium whitespace-nowrap">${escapeReportHtml(label)}</span>`;
+      if (!airInfo && !label) return '';
+      const timeBadge = airInfo
+        ? `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-200 border border-sky-500/30 font-medium whitespace-nowrap">🕒 ${escapeReportHtml(airInfo.timeStr)}</span>`
+        : '';
+      const countdownBadge = label
+        ? `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-200 border border-violet-500/30 font-medium whitespace-nowrap">${escapeReportHtml(label)}</span>`
+        : '';
+      return `<span class="inline-flex items-center gap-1 flex-wrap">${timeBadge}${countdownBadge}</span>`;
+    }
+
+    function getEffectiveGeneralRelease(item, nowMs = Date.now()) {
+      if (!item) return { isExact: false, source: 'none', dateKey: '', fallbackWeekdayMon0: null, timeStr: '', displayDateText: 'Дата выхода неизвестна' };
+      const cachedAnilist = getCachedAniListEntry(item.anime_id, nowMs);
+      const anilistInfo = getAniListAiringDateInfo(cachedAnilist?.nextAiringEpisode, nowMs);
+      if (anilistInfo) {
+        return {
+          isExact: true,
+          source: 'anilist',
+          dateKey: anilistInfo.dateKey,
+          fallbackWeekdayMon0: null,
+          weekdayIndexMon0: anilistInfo.weekdayIndexMon0,
+          weekdayShort: anilistInfo.weekdayShort,
+          timeStr: anilistInfo.timeStr,
+          episode: anilistInfo.episode,
+          displayDateText: anilistInfo.formattedDateText
+        };
+      }
+
+      const rawDbDate = item.next_episode_date || item.next_episode_at;
+      const dbReleaseInfo = getAnimeReleaseInfo(rawDbDate, item.status);
+      if (dbReleaseInfo.isExact) {
+        const dKey = toLocalDateKey(rawDbDate);
+        let localTimeStr = '';
+        if (String(rawDbDate || '').includes('T')) {
+          const parsedD = new Date(rawDbDate);
+          if (!isNaN(parsedD.getTime())) {
+            const hhmm = `${String(parsedD.getHours()).padStart(2, '0')}:${String(parsedD.getMinutes()).padStart(2, '0')}`;
+            if (hhmm !== '00:00') localTimeStr = hhmm;
+          }
+        }
+        return {
+          isExact: true,
+          source: 'db_date',
+          dateKey: dKey,
+          fallbackWeekdayMon0: null,
+          weekdayIndexMon0: getDateKeyWeekdayMon0(dKey),
+          timeStr: localTimeStr,
+          episode: null,
+          displayDateText: dbReleaseInfo.text
+        };
+      }
+
+      const fallbackWd = parseFallbackWeekdayMon0(item.day_of_week);
+      if (fallbackWd !== null && String(item.status || '').toLowerCase() !== 'released') {
+        const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        return {
+          isExact: false,
+          source: 'day_of_week',
+          dateKey: '',
+          fallbackWeekdayMon0: fallbackWd,
+          weekdayIndexMon0: fallbackWd,
+          weekdayShort: weekdays[fallbackWd],
+          timeStr: '',
+          episode: null,
+          displayDateText: `Еженедельно (${weekdays[fallbackWd]})`
+        };
+      }
+
+      return {
+        isExact: false,
+        source: 'none',
+        dateKey: '',
+        fallbackWeekdayMon0: null,
+        weekdayIndexMon0: null,
+        timeStr: '',
+        episode: null,
+        displayDateText: dbReleaseInfo.text
+      };
     }
 
     async function fetchAniListNextEpisode(malId) {
@@ -2578,14 +2782,18 @@
           if (!res.ok) {
             if (res.status === 404) {
               setCachedAniListEntry(id, null);
+            } else {
+              anilistCalendarCooldown.set(id, Date.now());
             }
             return null;
           }
           const json = await res.json();
           const nextEp = json?.data?.Media?.nextAiringEpisode || null;
           setCachedAniListEntry(id, nextEp);
+          anilistCalendarCooldown.delete(id);
           return nextEp;
         } catch (err) {
+          anilistCalendarCooldown.set(id, Date.now());
           return null;
         } finally {
           anilistInFlightPromises.delete(id);
@@ -2594,6 +2802,60 @@
 
       anilistInFlightPromises.set(id, promise);
       return promise;
+    }
+
+    async function syncCalendarAniListData() {
+      if (calendarAniListSyncRunning) return;
+      const nowMs = Date.now();
+      const missingIds = [];
+      const seen = new Set();
+
+      const considerId = (rawId) => {
+        const id = Number(rawId);
+        if (!id || seen.has(id)) return;
+        seen.add(id);
+        if (getCachedAniListEntry(id, nowMs)) return;
+        const lastErrAt = anilistCalendarCooldown.get(id);
+        if (lastErrAt && (nowMs - lastErrAt) < 60000) return;
+        missingIds.push(id);
+      };
+
+      (state.trackingList || []).forEach(item => {
+        if (String(item?.status || '').toLowerCase() !== 'released') {
+          considerId(item.anime_id);
+        }
+      });
+      (state.dubScheduleList || []).forEach(show => {
+        if (!isShowArchived(show)) {
+          considerId(show.anime_id);
+        }
+      });
+
+      if (missingIds.length === 0) return;
+
+      calendarAniListSyncRunning = true;
+      let anyUpdated = false;
+      try {
+        const queue = missingIds.slice();
+        const workerCount = Math.min(2, queue.length);
+        const workers = Array.from({ length: workerCount }, async () => {
+          while (queue.length > 0) {
+            const malId = queue.shift();
+            if (!malId) continue;
+            await fetchAniListNextEpisode(malId);
+            if (getCachedAniListEntry(malId)) {
+              anyUpdated = true;
+            }
+          }
+        });
+        await Promise.all(workers);
+      } finally {
+        calendarAniListSyncRunning = false;
+      }
+
+      if (anyUpdated && state.activeTab === 'calendar') {
+        renderCalendarWidget(true);
+      }
     }
 
     async function hydrateAniListBadges(root = document) {
@@ -2759,7 +3021,7 @@
       }
     }
 
-    function renderCalendarWidget() {
+    function renderCalendarWidget(skipAniListSync = false) {
       updateDubArchiveToolbarUI();
 
       const now = new Date();
@@ -2783,21 +3045,31 @@
         html += `<div></div>`;
       }
 
-      const exactGeneral = state.trackingList.filter(item => getAnimeReleaseInfo(item.next_episode_at, item.status).isExact);
+      const generalEntries = state.trackingList.map(item => ({
+        item,
+        effective: getEffectiveGeneralRelease(item)
+      })).filter(entry => entry.effective.isExact || entry.effective.fallbackWeekdayMon0 !== null);
       const dubEpisodes = getExpandedDubEpisodes();
       const todayKey = toLocalDateKey(new Date());
 
       for (let d = 1; d <= lastDayOfMonth.getDate(); d++) {
         const dayDate = new Date(firstDayOfMonth.getFullYear(), firstDayOfMonth.getMonth(), d);
         const dayKey = toLocalDateKey(dayDate);
+        const dayWeekdayMon0 = (dayDate.getDay() + 6) % 7;
         const isSelected = dayKey === state.selectedDateStr;
         const isToday = dayKey === todayKey;
 
         let hasRelease = false;
         if (state.calendarMode === 'general') {
-          hasRelease = exactGeneral.some(item => toLocalDateKey(item.next_episode_at) === dayKey);
+          hasRelease = generalEntries.some(entry =>
+            (entry.effective.isExact && entry.effective.dateKey === dayKey) ||
+            (entry.effective.fallbackWeekdayMon0 !== null && entry.effective.fallbackWeekdayMon0 === dayWeekdayMon0)
+          );
         } else {
-          hasRelease = dubEpisodes.some(ep => ep.date_str === dayKey);
+          hasRelease = dubEpisodes.some(ep =>
+            (ep.date_str && ep.date_str === dayKey) ||
+            (ep.fallbackWeekdayMon0 !== undefined && ep.fallbackWeekdayMon0 !== null && ep.fallbackWeekdayMon0 === dayWeekdayMon0)
+          );
         }
 
         html += `
@@ -2817,11 +3089,14 @@
       if (state.calendarMode === 'dub') {
         renderDubReleasesCatalog();
       }
+      if (!skipAniListSync) {
+        syncCalendarAniListData();
+      }
     }
 
     function selectCalendarDate(dateStr) {
       state.selectedDateStr = dateStr;
-      renderCalendarWidget();
+      renderCalendarWidget(true);
     }
 
     function renderSelectedDayReleases() {
@@ -2830,16 +3105,21 @@
       const [y, m, d] = state.selectedDateStr.split('-');
       const formattedDateName = `${parseInt(d, 10)} ${monthsGen[parseInt(m, 10) - 1]} ${y}`;
       titleEl.innerText = `Релизы на ${formattedDateName}`;
+      const selectedWeekdayMon0 = getDateKeyWeekdayMon0(state.selectedDateStr);
 
       if (state.calendarMode === 'general') {
-        const list = state.trackingList.filter(item => getAnimeReleaseInfo(item.next_episode_at, item.status).isExact && toLocalDateKey(item.next_episode_at) === state.selectedDateStr);
+        const list = state.trackingList
+          .map(item => ({ item, effective: getEffectiveGeneralRelease(item) }))
+          .filter(({ effective }) =>
+            (effective.isExact && effective.dateKey === state.selectedDateStr) ||
+            (effective.fallbackWeekdayMon0 !== null && selectedWeekdayMon0 !== null && effective.fallbackWeekdayMon0 === selectedWeekdayMon0)
+          );
         if (list.length === 0) {
           container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs">Нет релизов в этот день</div>`;
           return;
         }
 
-        container.innerHTML = list.map(item => {
-          const releaseInfo = getAnimeReleaseInfo(item.next_episode_at, item.status);
+        container.innerHTML = list.map(({ item, effective }) => {
           const cachedAnilist = getCachedAniListEntry(item.anime_id);
           const countdownSlot = `<span data-anilist-mal="${Number(item.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`;
           return `
@@ -2847,9 +3127,12 @@
               ${renderPosterHtml(item.poster, item.title, 'w-16 h-24')}
               <div class="flex-1 min-w-0">
                 <h4 class="font-semibold text-xs text-white line-clamp-2">${item.title}</h4>
-                <div class="mt-1.5 flex items-center space-x-1.5 text-[11px] text-indigo-300">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  <span>${releaseInfo.text}</span>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-indigo-300">
+                  <span class="inline-flex items-center space-x-1.5">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>${effective.displayDateText}</span>
+                  </span>
+                  ${effective.source === 'anilist' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25 font-medium">AniList</span>' : ''}
                 </div>
                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <p class="text-[11px] text-slate-400">Лицензия: ${getLicenseName(item) || 'Нет'}</p>
@@ -2862,7 +3145,10 @@
         hydrateAniListBadges(container);
       } else {
         const allDubEps = getExpandedDubEpisodes();
-        const list = allDubEps.filter(ep => ep.date_str === state.selectedDateStr);
+        const list = allDubEps.filter(ep =>
+          (ep.date_str && ep.date_str === state.selectedDateStr) ||
+          (ep.fallbackWeekdayMon0 !== undefined && ep.fallbackWeekdayMon0 !== null && selectedWeekdayMon0 !== null && ep.fallbackWeekdayMon0 === selectedWeekdayMon0)
+        );
 
         if (list.length === 0) {
           container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs">${state.dubArchiveFilter === 'archived' ? 'На этот день нет архивных серий' : 'Нет запланированных серий озвучки на этот день'}</div>`;
@@ -3339,6 +3625,10 @@
 
     // TAB 4: HISTORY
     function renderHistory() {
+      const lbContainer = document.getElementById('history-leaderboard-container');
+      if (lbContainer) {
+        lbContainer.innerHTML = renderProfileTeamLeaderboardHtml(getCurrentUsername(), 'history-leaderboard-section');
+      }
       const container = document.getElementById('history-list-container');
       document.getElementById('history-count-label').innerText = `Завершенные тайтлы и оценки команды (${state.historyList.length})`;
 
@@ -3866,14 +4156,38 @@
       `;
     }
 
-    function renderProfileTeamLeaderboardHtml(currentUserKey = '') {
+    function renderProfileTeamLeaderboardHtml(currentUserKey = '', sectionId = 'profile-leaderboard-section') {
       const activePeriod = ['day', '30d', 'season'].includes(state.leaderboardPeriod) ? state.leaderboardPeriod : '30d';
+      const activeRole = ['actor', 'subs', 'sound'].includes(state.leaderboardRole) ? state.leaderboardRole : 'actor';
       const seasonInfo = getSeasonPeriodInfo();
       const periodOptions = [
         { id: 'day', label: 'За день' },
         { id: '30d', label: 'За 30 дней' },
         { id: 'season', label: `За сезон (${seasonInfo.labelShort})` }
       ];
+      const roleOptions = [
+        { id: 'actor', label: '🎙 Дабберы', desc: 'Среднее время от сдачи сабов (или равки для моно) до сдачи дорожки актёром' },
+        { id: 'subs', label: '📝 Сабберы', desc: 'Среднее время сдачи субтитров после выхода равки Erai-raws' },
+        { id: 'sound', label: '🎛 Звукари', desc: 'Среднее время сведения от сбора всех дорожек серии до выхода на Kodik' }
+      ];
+      const activeRoleMeta = roleOptions.find(r => r.id === activeRole) || roleOptions[0];
+
+      const roleButtonsHtml = roleOptions.map(opt => {
+        const isActive = opt.id === activeRole;
+        return `
+          <button
+            type="button"
+            data-leaderboard-role="${opt.id}"
+            aria-pressed="${isActive ? 'true' : 'false'}"
+            onclick="setLeaderboardRole('${opt.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+              isActive
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25 border border-indigo-400/40'
+                : 'bg-[#0b0e14] text-slate-300 hover:text-white hover:bg-slate-800 border border-white/[0.08]'
+            }"
+          >${escapeReportHtml(opt.label)}</button>
+        `;
+      }).join('');
 
       const periodButtonsHtml = periodOptions.map(opt => {
         const isActive = opt.id === activePeriod;
@@ -3896,18 +4210,30 @@
         state.episodeCasts,
         state.dubSubmissions,
         state.teamMembers,
-        activePeriod
+        activePeriod,
+        activeRole,
+        state.botSettingsMap,
+        state.dubScheduleList
       );
 
       let bodyHtml = '';
       if (speedLeaders.length === 0 && activityLeaders.length === 0) {
+        const emptyRoleLabel = activeRole === 'subs'
+          ? 'переводах сабберов'
+          : (activeRole === 'sound' ? 'сведении звукарей' : 'сдачах дорожек');
         bodyHtml = `
           <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-4 text-center text-xs text-slate-400">
-            ${escapeReportHtml(`За период «${bounds.label}» пока нет данных о сдачах дорожек.`)}
+            ${escapeReportHtml(`За период «${bounds.label}» пока нет данных о ${emptyRoleLabel}.`)}
           </div>
         `;
       } else {
         const medals = ['🥇', '🥈', '🥉'];
+        const noSpeedHint = activeRole === 'subs'
+          ? `Пока нет замеров скорости от выхода равки Erai-raws ${escapeReportHtml(bounds.emptyLabel)}.`
+          : (activeRole === 'sound'
+            ? `Пока нет замеров скорости от сбора дорожек до Kodik ${escapeReportHtml(bounds.emptyLabel)}.`
+            : `Пока нет сдач с привязкой ко времени выхода сабов ${escapeReportHtml(bounds.emptyLabel)}.`);
+
         const speedRowsHtml = speedLeaders.length > 0
           ? speedLeaders.slice(0, 10).map((item, idx) => {
               const rankBadge = idx < 3 ? medals[idx] : `${idx + 1}.`;
@@ -3937,12 +4263,18 @@
                 </div>
               `;
             }).join('')
-          : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">Пока нет сдач с привязкой ко времени выхода сабов ${escapeReportHtml(bounds.emptyLabel)}.</div>`;
+          : `<div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3.5 text-center text-xs text-slate-400">${noSpeedHint}</div>`;
+
+        const activityTitle = activeRole === 'subs'
+          ? `📝 Лидеры по количеству переведённых серий ${bounds.activityLabel}`
+          : (activeRole === 'sound'
+            ? `🎛 Лидеры по количеству сведённых серий ${bounds.activityLabel}`
+            : `🎬 Лидеры по количеству озвученных серий ${bounds.activityLabel}`);
 
         const activityRowsHtml = activityLeaders.length > 0
           ? `
             <div class="pt-3 border-t border-white/[0.08] space-y-2">
-              <h4 class="text-xs font-bold text-indigo-300">🎬 Лидеры по количеству серий ${escapeReportHtml(bounds.activityLabel)}</h4>
+              <h4 class="text-xs font-bold text-indigo-300">${escapeReportHtml(activityTitle)}</h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${activityLeaders.slice(0, 6).map((item, idx) => `
                   <div class="flex items-center justify-between gap-2 bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs">
@@ -3959,17 +4291,20 @@
       }
 
       return `
-        <div id="profile-leaderboard-section" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div id="${escapeReportHtml(sectionId)}" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
             <div class="space-y-1">
               <h3 class="text-sm font-bold text-white">🏆 Стахановцы (Топ скорости и активности команды)</h3>
-              <p class="text-[11px] text-slate-400">Среднее время сдачи дорожки после выхода субтитров</p>
+              <p class="text-[11px] text-slate-400">${escapeReportHtml(activeRoleMeta.desc)}</p>
             </div>
             ${state.isGlobalAdmin ? `
               <button type="button" onclick="openAdjustStatsModal()" class="px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/35 text-violet-200 text-xs font-semibold transition whitespace-nowrap shrink-0">
                 ✏️ Скорректировать статистику
               </button>
             ` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Роль рейтинга">
+            ${roleButtonsHtml}
           </div>
           <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Период статистики">
             ${periodButtonsHtml}
@@ -5675,16 +6010,42 @@
       if (!['day', '30d', 'season'].includes(period)) return;
       state.leaderboardPeriod = period;
       renderProfileTab();
+      renderHistory();
     }
 
-    function computeTeamSpeedLeaderboard(episodeCasts, dubSubmissions, teamMembers, periodOrNowMs = '30d', maybeNowMs) {
+    function setLeaderboardRole(role) {
+      if (!['actor', 'subs', 'sound'].includes(role)) return;
+      state.leaderboardRole = role;
+      renderProfileTab();
+      renderHistory();
+    }
+
+    function computeTeamSpeedLeaderboard(
+      episodeCasts,
+      dubSubmissions,
+      teamMembers,
+      periodOrNowMs = '30d',
+      roleOrNowMs = 'actor',
+      settingsMap = state.botSettingsMap,
+      dubScheduleList = state.dubScheduleList,
+      maybeNowMs
+    ) {
       const period = typeof periodOrNowMs === 'string' ? periodOrNowMs : '30d';
-      const nowMs = typeof periodOrNowMs === 'number' ? periodOrNowMs : (maybeNowMs ?? Date.now());
+      const roleFilter = (typeof roleOrNowMs === 'string' && ['actor', 'subs', 'sound'].includes(roleOrNowMs)) ? roleOrNowMs : 'actor';
+      const nowMs = typeof periodOrNowMs === 'number'
+        ? periodOrNowMs
+        : (typeof roleOrNowMs === 'number' ? roleOrNowMs : (maybeNowMs ?? Date.now()));
       const bounds = getLeaderboardPeriodBounds(period, nowMs);
 
       const membersList = teamMembers || [];
-      const castStartedMap = new Map();
+      const effSettingsMap = (settingsMap && typeof settingsMap === 'object') ? settingsMap : (state.botSettingsMap || {});
+      const showsById = new Map();
+      (dubScheduleList || []).forEach(sh => {
+        const aId = Number(sh?.anime_id);
+        if (aId) showsById.set(aId, sh);
+      });
 
+      const castStartedMap = new Map();
       (episodeCasts || []).forEach(c => {
         const animeId = Number(c?.anime_id);
         const epNum = Number(c?.ep_num);
@@ -5695,18 +6056,41 @@
         }
       });
 
-      const actorEpSubmissions = new Map();
+      const subsEarliestMap = new Map();
+      const latestSourceMap = new Map();
+      (dubSubmissions || []).forEach(s => {
+        const animeId = Number(s?.anime_id);
+        const epNum = Number(s?.ep_num);
+        if (!animeId || !epNum) return;
+        const rKey = normalizeProfileRoleKey(s);
+        const subMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
+        if (subMs === null) return;
+        const epKey = `${animeId}:${epNum}`;
+        if (rKey === 'subs') {
+          const prevSub = subsEarliestMap.get(epKey);
+          if (prevSub === undefined || subMs < prevSub) subsEarliestMap.set(epKey, subMs);
+        }
+        if (rKey === 'subs' || rKey === 'actor') {
+          const prevSrc = latestSourceMap.get(epKey);
+          if (prevSrc === undefined || subMs > prevSrc) latestSourceMap.set(epKey, subMs);
+        }
+      });
+
+      const roleEpSubmissions = new Map();
       const actorDisplayMap = new Map();
 
       (dubSubmissions || []).forEach(s => {
-        const rType = s?.role_type || s?.file_type || '';
-        if (rType !== 'actor') return;
+        const rKey = normalizeProfileRoleKey(s);
+        if (rKey !== roleFilter) return;
         const animeId = Number(s?.anime_id);
         const epNum = Number(s?.ep_num);
         if (!animeId || !epNum) return;
 
-        const subMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
-        if (subMs === null || subMs < bounds.startMs || subMs >= bounds.endMs) return;
+        const rawSubMs = parseUtcTimestampMs(s.submitted_at || s.created_at || s.updated_at);
+        const effMs = roleFilter === 'sound'
+          ? (parseUtcTimestampMs(s.kodik_released_at) ?? rawSubMs)
+          : rawSubMs;
+        if (effMs === null || effMs < bounds.startMs || effMs >= bounds.endMs) return;
 
         const rawUname = String(s.username || '').replace(/^@/, '').trim().toLowerCase();
         const rawNick = String(s.nickname || '').trim();
@@ -5733,18 +6117,18 @@
         actorDisplayMap.set(canonKey, { nickname: displayNick, username: displayUname });
 
         const epKey = `${canonKey}::${animeId}::${epNum}`;
-        const prevMs = actorEpSubmissions.get(epKey);
-        if (prevMs === undefined || subMs < prevMs) {
-          actorEpSubmissions.set(epKey, subMs);
+        const prevMs = roleEpSubmissions.get(epKey);
+        if (prevMs === undefined || effMs < prevMs) {
+          roleEpSubmissions.set(epKey, effMs);
         }
       });
 
-      const statsByActor = new Map();
-      actorEpSubmissions.forEach((subMs, epKey) => {
+      const statsByMember = new Map();
+      roleEpSubmissions.forEach((effMs, epKey) => {
         const [canonKey, animeIdStr, epNumStr] = epKey.split('::');
-        if (!statsByActor.has(canonKey)) {
+        if (!statsByMember.has(canonKey)) {
           const disp = actorDisplayMap.get(canonKey) || { nickname: canonKey, username: '' };
-          statsByActor.set(canonKey, {
+          statsByMember.set(canonKey, {
             canonKey,
             nickname: disp.nickname,
             username: disp.username,
@@ -5752,13 +6136,26 @@
             diffs: []
           });
         }
-        const entry = statsByActor.get(canonKey);
+        const entry = statsByMember.get(canonKey);
         entry.totalEpisodes += 1;
 
-        const startMs = castStartedMap.get(`${animeIdStr}:${epNumStr}`);
-        if (startMs !== undefined) {
-          const diffMin = (subMs - startMs) / 60000;
-          if (diffMin >= 0 && diffMin <= 10080) {
+        const epRefKey = `${animeIdStr}:${epNumStr}`;
+        let startMs = null;
+        if (roleFilter === 'subs') {
+          startMs = parseUtcTimestampMs(effSettingsMap[`erai_ts_${animeIdStr}_${epNumStr}`]);
+        } else if (roleFilter === 'sound') {
+          startMs = parseUtcTimestampMs(effSettingsMap[`pack_sent_${animeIdStr}_${epNumStr}`]) ?? latestSourceMap.get(epRefKey) ?? null;
+        } else {
+          const showObj = showsById.get(Number(animeIdStr));
+          const monoEp = isShowMonoMode(showObj, effSettingsMap);
+          startMs = monoEp
+            ? (parseUtcTimestampMs(effSettingsMap[`erai_ts_${animeIdStr}_${epNumStr}`]) ?? castStartedMap.get(epRefKey) ?? null)
+            : (subsEarliestMap.get(epRefKey) ?? castStartedMap.get(epRefKey) ?? null);
+        }
+
+        if (startMs !== null && startMs !== undefined) {
+          const diffMin = (effMs - startMs) / 60000;
+          if (diffMin >= 0 && diffMin <= 43200) {
             entry.diffs.push(diffMin);
           }
         }
@@ -5767,7 +6164,7 @@
       const speedLeaders = [];
       const activityLeaders = [];
 
-      statsByActor.forEach(entry => {
+      statsByMember.forEach(entry => {
         const avgMinutes = entry.diffs.length > 0
           ? entry.diffs.reduce((acc, v) => acc + v, 0) / entry.diffs.length
           : null;
@@ -5806,7 +6203,7 @@
         return a.nickname.localeCompare(b.nickname, 'ru');
       });
 
-      return { speedLeaders, activityLeaders, bounds };
+      return { speedLeaders, activityLeaders, bounds, role: roleFilter };
     }
 
     function renderMyTasksTab() {
