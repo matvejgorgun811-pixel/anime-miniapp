@@ -92,16 +92,22 @@
           <p id="tracking-count-label" class="text-xs text-slate-400">Общий список команды озвучки (0)</p>
         </div>
 
-        <!-- Filter Chips -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="tracking-filters">
-          <button onclick="setTrackingFilter('all')" data-filter="all" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white shadow-md whitespace-nowrap">Все</button>
-          <button onclick="setTrackingFilter('licensed')" data-filter="licensed" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Лицензированы</button>
-          <button onclick="setTrackingFilter('unlicensed')" data-filter="unlicensed" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Без лицензии</button>
-          <button onclick="setTrackingFilter('date_known')" data-filter="date_known" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Дата известна</button>
-          <button onclick="setTrackingFilter('date_unknown')" data-filter="date_unknown" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Дата неизвестна</button>
-          <button onclick="setTrackingFilter('ongoing')" data-filter="ongoing" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Онгоинги</button>
-          <button onclick="setTrackingFilter('anons')" data-filter="anons" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Анонсы</button>
+        <!-- Waiting / In Work Switcher -->
+        <div class="flex bg-[#151a24] rounded-xl p-1 border border-white/[0.08] self-start md:self-auto" id="tracking-subtabs">
+          <button type="button" onclick="setTrackingSubTab('waiting')" id="tracking-tab-waiting" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition">👀 Ожидаем (0)</button>
+          <button type="button" onclick="setTrackingSubTab('in_work')" id="tracking-tab-in-work" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition">🎙 Взяли в работу (0)</button>
         </div>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="tracking-filters">
+        <button onclick="setTrackingFilter('all')" data-filter="all" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white shadow-md whitespace-nowrap">Все</button>
+        <button onclick="setTrackingFilter('licensed')" data-filter="licensed" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Лицензированы</button>
+        <button onclick="setTrackingFilter('unlicensed')" data-filter="unlicensed" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Без лицензии</button>
+        <button onclick="setTrackingFilter('date_known')" data-filter="date_known" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Дата известна</button>
+        <button onclick="setTrackingFilter('date_unknown')" data-filter="date_unknown" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Дата неизвестна</button>
+        <button onclick="setTrackingFilter('ongoing')" data-filter="ongoing" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Онгоинги</button>
+        <button onclick="setTrackingFilter('anons')" data-filter="anons" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#151a24] text-slate-400 hover:bg-slate-800 border border-white/[0.08] whitespace-nowrap">Анонсы</button>
       </div>
 
       <div id="tracking-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -118,9 +124,14 @@
         </div>
 
         <div class="flex bg-[#151a24] rounded-xl p-1 border border-white/[0.08]">
-          <button onclick="setCalendarMode('general')" id="cal-mode-general" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white shadow-md">📅 Общий график</button>
-          <button onclick="setCalendarMode('dub')" id="cal-mode-dub" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200">🎙 График озвучки</button>
+          <button onclick="setCalendarMode('week')" id="cal-mode-week" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white shadow-md whitespace-nowrap">📋 Неделя (Пн–Вс)</button>
+          <button onclick="setCalendarMode('dub')" id="cal-mode-dub" class="flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 whitespace-nowrap">🎙 График озвучки</button>
         </div>
+      </div>
+
+      <!-- Week (Mon-Sun) List View -->
+      <div id="calendar-week-container" class="space-y-3.5">
+        <!-- Rendered via JS -->
       </div>
 
       <!-- Dub Schedule Active / Archive Toggle -->
@@ -133,7 +144,7 @@
       </div>
 
       <!-- Interactive Calendar Widget -->
-      <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-4">
+      <div id="calendar-month-card" class="hidden bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 shadow-lg space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2">
             <button onclick="changeCalendarOffset(-1)" class="w-8 h-8 rounded-xl bg-[#0b0e14] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:bg-slate-800">
@@ -154,7 +165,7 @@
       </div>
 
       <!-- Day's Releases Container -->
-      <div>
+      <div id="calendar-day-section" class="hidden">
         <h3 id="selected-day-title" class="text-sm font-bold text-slate-200 mb-3">Релизы на выбранный день</h3>
         <div id="calendar-day-releases" class="space-y-3">
           <!-- Rendered via JS -->
@@ -213,6 +224,14 @@
           <div>
             <label class="text-[11px] text-slate-400 mb-1 block">Telegram @username</label>
             <input type="text" id="team-input-username" placeholder="@username" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400 mb-1.5 block">Пол участника</label>
+          <input type="hidden" id="team-input-gender" value="male" />
+          <div class="flex gap-2" id="team-add-gender-toggle">
+            <button type="button" onclick="selectTeamGender('add', 'male')" data-gender="male" class="flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-sky-500/20 text-sky-300 border-sky-400/40">♂ Мужской</button>
+            <button type="button" onclick="selectTeamGender('add', 'female')" data-gender="female" class="flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-[#0b0e14] text-slate-400 border-white/[0.08] hover:border-pink-400/35">♀ Женский</button>
           </div>
         </div>
         <div>
@@ -282,10 +301,10 @@
         <p class="text-xs text-slate-400">Управление уведомлениями бота, доступами и памяткой команды</p>
       </div>
 
-      <!-- Card 1: Bot Reminders & Notifications -->
+      <!-- Card 1: Bot Reminders & Global Switches -->
       <div id="settings-card-bot-reminders" class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-5 shadow-lg space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-white">🔔 Напоминания и уведомления бота</h3>
+          <h3 class="text-sm font-bold text-white">🔔 Напоминания и глобальные рубильники бота</h3>
         </div>
 
         <label for="settings-auto-ping-debtors" class="flex items-center justify-between gap-4 bg-[#0b0e14] p-4 rounded-2xl border border-white/[0.08] cursor-pointer hover:border-indigo-500/40 transition">
@@ -301,6 +320,41 @@
 
         <div id="settings-auto-ping-status" class="text-xs px-3.5 py-2.5 rounded-xl border bg-slate-900/70 text-slate-300 border-white/[0.08]">
           Загрузка настройки...
+        </div>
+
+        <div class="pt-3 border-t border-white/[0.06] space-y-3">
+          <label for="settings-global-autoping" class="flex items-center justify-between gap-4 bg-[#0b0e14] p-4 rounded-2xl border border-white/[0.08] cursor-pointer hover:border-indigo-500/40 transition">
+            <div class="space-y-1 min-w-0">
+              <span class="text-xs font-semibold text-slate-100 block">🔔 Автопинки должников</span>
+              <span class="text-[11px] text-slate-400 block">Глобальное включение и отключение фоновых напоминаний должникам</span>
+            </div>
+            <div class="relative inline-flex items-center shrink-0">
+              <input type="checkbox" id="settings-global-autoping" onchange="toggleGlobalBotSetting('global_autoping_enabled', this.checked)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10 peer" />
+              <div class="pointer-events-none w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
+
+          <label for="settings-global-audio-check" class="flex items-center justify-between gap-4 bg-[#0b0e14] p-4 rounded-2xl border border-white/[0.08] cursor-pointer hover:border-indigo-500/40 transition">
+            <div class="space-y-1 min-w-0">
+              <span class="text-xs font-semibold text-slate-100 block">🔍 Авто-проверка дорожек по таймкодам</span>
+              <span class="text-[11px] text-slate-400 block">Скачивание и сверка реплик в аудиофайлах с субтитрами</span>
+            </div>
+            <div class="relative inline-flex items-center shrink-0">
+              <input type="checkbox" id="settings-global-audio-check" onchange="toggleGlobalBotSetting('global_audio_check_enabled', this.checked)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10 peer" />
+              <div class="pointer-events-none w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
+
+          <label for="settings-global-auto-forward" class="flex items-center justify-between gap-4 bg-[#0b0e14] p-4 rounded-2xl border border-white/[0.08] cursor-pointer hover:border-indigo-500/40 transition">
+            <div class="space-y-1 min-w-0">
+              <span class="text-xs font-semibold text-slate-100 block">📦 Авто-пересылка собранных дорожек звукарю</span>
+              <span class="text-[11px] text-slate-400 block">Автоматическая отправка пакета в ЛС после #ботзапиши</span>
+            </div>
+            <div class="relative inline-flex items-center shrink-0">
+              <input type="checkbox" id="settings-global-auto-forward" onchange="toggleGlobalBotSetting('global_auto_forward_sound', this.checked)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10 peer" />
+              <div class="pointer-events-none w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
         </div>
       </div>
 
@@ -507,8 +561,15 @@
 
         <div class="space-y-3 bg-[#0b0e14] p-4 rounded-2xl border border-white/[0.08]">
           <div>
-            <label class="text-xs font-semibold text-indigo-300 mb-1.5 block">🎭 Выберите актеров</label>
-            <div id="dub-actors-checkboxes" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-1"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-semibold text-indigo-300 block">🎭 Выберите актеров</label>
+              <div class="flex items-center gap-1 bg-[#151a24] p-0.5 rounded-lg border border-white/[0.08]" id="dub-actors-gender-filter">
+                <button type="button" onclick="setDubActorGenderFilter('all')" data-gender-filter="all" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-600 text-white transition">Все</button>
+                <button type="button" onclick="setDubActorGenderFilter('male')" data-gender-filter="male" class="px-2 py-0.5 rounded-md text-[10px] font-semibold text-sky-300 hover:bg-sky-500/15 transition">♂ Парни</button>
+                <button type="button" onclick="setDubActorGenderFilter('female')" data-gender-filter="female" class="px-2 py-0.5 rounded-md text-[10px] font-semibold text-pink-300 hover:bg-pink-500/15 transition">♀ Девушки</button>
+              </div>
+            </div>
+            <div id="dub-actors-checkboxes" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1"></div>
           </div>
           <div>
             <label class="text-xs font-semibold text-indigo-300 mb-1.5 block">📝 Выберите сабберов</label>
@@ -762,6 +823,14 @@
           <input type="text" id="edit-member-username" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono" />
         </div>
         <div>
+          <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Пол участника</label>
+          <input type="hidden" id="edit-member-gender" value="male" />
+          <div class="flex gap-2" id="edit-member-gender-toggle">
+            <button type="button" onclick="selectTeamGender('edit', 'male')" data-gender="male" class="flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-sky-500/20 text-sky-300 border-sky-400/40">♂ Мужской</button>
+            <button type="button" onclick="selectTeamGender('edit', 'female')" data-gender="female" class="flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-[#0b0e14] text-slate-400 border-white/[0.08] hover:border-pink-400/35">♀ Женский</button>
+          </div>
+        </div>
+        <div>
           <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Роли участника</label>
           <div class="space-y-2">
             <label class="flex items-center space-x-2.5 bg-[#0b0e14] px-3.5 py-2.5 rounded-xl border border-white/[0.08] cursor-pointer text-xs text-slate-200">
@@ -918,6 +987,12 @@
         </span>
         <input type="text" id="custom-picker-search" oninput="onCustomPickerSearch(this.value)" placeholder="Поиск..." class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl pl-9 pr-8 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
         <button type="button" id="custom-picker-clear-btn" onclick="clearCustomPickerSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white p-0.5 text-xs" aria-label="Очистить поиск">✕</button>
+      </div>
+
+      <div id="custom-picker-gender-filter" class="hidden flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="setCustomPickerGenderFilter('all')" data-picker-gender="all" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white border border-indigo-500/40 transition">Все</button>
+        <button type="button" onclick="setCustomPickerGenderFilter('male')" data-picker-gender="male" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-[#0b0e14] text-sky-300 border border-white/[0.08] hover:border-sky-400/35 transition">♂ Парни</button>
+        <button type="button" onclick="setCustomPickerGenderFilter('female')" data-picker-gender="female" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-[#0b0e14] text-pink-300 border border-white/[0.08] hover:border-pink-400/35 transition">♀ Девушки</button>
       </div>
 
       <div id="custom-picker-list" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[140px] max-h-[58vh]">
@@ -1316,8 +1391,10 @@
       curatedShows: [],
       curatedReleases: [],
       activeTab: 'search',
-      calendarMode: 'general',
+      calendarMode: 'week',
+      trackingSubTab: 'waiting',
       dubArchiveFilter: 'active',
+      dubActorGenderFilter: 'all',
       filterTracking: 'all',
       filterTeam: 'all',
       searchResults: [],
@@ -1331,6 +1408,11 @@
       historyModalItem: null,
       editingMemberId: null,
       autoPingDebtors: false,
+      globalBotSettings: {
+        global_autoping_enabled: true,
+        global_audio_check_enabled: true,
+        global_auto_forward_sound: true
+      },
       botSettingsMap: {},
       anilistCache: {},
       leaderboardPeriod: '30d',
@@ -1338,6 +1420,7 @@
       adjustStatsTargetKey: '',
       customPickerConfig: null,
       customPickerSearch: '',
+      customPickerGenderFilter: 'all',
       customPickerFiltered: []
     };
 
@@ -1416,12 +1499,88 @@
       return `<div class="${sizeClass} rounded-full bg-gradient-to-br ${grad} flex items-center justify-center font-bold text-white shadow-md shrink-0 select-none border border-white/15">${escapeReportHtml(initials)}</div>`;
     }
 
+    function normalizeMemberGender(rawGender) {
+      const g = String(rawGender || '').trim().toLowerCase();
+      if (['female', 'f', 'ж', 'жен', 'женский', 'girl', 'woman'].includes(g)) return 'female';
+      if (['male', 'm', 'м', 'муж', 'мужской', 'boy', 'man'].includes(g)) return 'male';
+      return '';
+    }
+
+    function renderGenderBadgeHtml(rawGender) {
+      const g = normalizeMemberGender(rawGender);
+      if (g === 'male') {
+        return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] leading-none font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35 shrink-0" title="Мужской">♂</span>`;
+      }
+      if (g === 'female') {
+        return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] leading-none font-bold bg-pink-500/20 text-pink-300 border border-pink-400/35 shrink-0" title="Женский">♀</span>`;
+      }
+      return '';
+    }
+
+    function normalizeRuTitleForMatch(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+    }
+
+    function findDubScheduleForTrackingItem(item) {
+      if (!item || !Array.isArray(state.dubScheduleList) || state.dubScheduleList.length === 0) return null;
+      const itemAnimeId = Number(item.anime_id || 0);
+      const itemShikiId = Number(item.shikimori_id || item.anime_id || 0);
+      const itemTitleNorm = normalizeRuTitleForMatch(item.title);
+
+      return state.dubScheduleList.find(d => {
+        if (!d) return false;
+        const dubAnimeId = Number(d.anime_id || 0);
+        const dubShikiId = Number(d.shikimori_id || d.anime_id || 0);
+        if (itemShikiId > 0 && dubShikiId > 0 && itemShikiId === dubShikiId) return true;
+        if (itemAnimeId > 0 && dubAnimeId > 0 && itemAnimeId === dubAnimeId) return true;
+        const dubTitleNorm = normalizeRuTitleForMatch(d.title);
+        if (itemTitleNorm && dubTitleNorm && itemTitleNorm === dubTitleNorm) return true;
+        return false;
+      }) || null;
+    }
+
+    function getKodikReleaseStatus(show, epNum = null) {
+      if (!show) return { released: false, ep: Number(epNum || 1) };
+      const targetEp = Math.max(1, Number(epNum || show.current_ep || show.start_ep || 1));
+      const releasedEp = Number(show.kodik_released_ep || 0);
+      const hasReleasedAt = Boolean(show.kodik_released_at);
+      const showCurrentEp = Math.max(1, Number(show.current_ep || show.start_ep || 1));
+      if (releasedEp >= targetEp && releasedEp > 0) {
+        return { released: true, ep: releasedEp };
+      }
+      if (hasReleasedAt && targetEp === showCurrentEp) {
+        return { released: true, ep: releasedEp > 0 ? releasedEp : showCurrentEp };
+      }
+      return { released: false, ep: targetEp };
+    }
+
+    function renderKodikBadgeHtml(show, epNum = null, fallbackLabel = 'Ожидаем Kodik') {
+      const info = getKodikReleaseStatus(show, epNum);
+      if (info.released) {
+        return `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shadow-sm shrink-0">🎬 Вышло на Kodik (сер. ${info.ep})</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium bg-slate-800 text-slate-300 border border-white/[0.08] shrink-0">${escapeReportHtml(fallbackLabel)}</span>`;
+    }
+
+    function formatCastListWithGenderHtml(rawTokens) {
+      const tokens = parseTokens(rawTokens);
+      if (tokens.length === 0) return '<span class="text-slate-500">Не назначены</span>';
+      return tokens.map(tok => {
+        const clean = tok.replace(/^@/, '').trim();
+        const memberObj = resolveTeamMemberByToken(clean);
+        const nick = memberObj ? (memberObj.nickname || clean) : clean;
+        const genderBadge = memberObj ? renderGenderBadgeHtml(memberObj.gender) : '';
+        return `<span class="inline-flex items-center gap-1 text-slate-200">${escapeReportHtml(nick)}${genderBadge}</span>`;
+      }).join('<span class="text-slate-600">·</span>');
+    }
+
     function renderMemberPickerTriggerHtml(memberOrObj, placeholder = '-- Выберите участника --') {
       if (!memberOrObj) {
         return `<span class="text-xs text-slate-400 truncate">${escapeReportHtml(placeholder)}</span>`;
       }
       const nick = String(memberOrObj.nickname || memberOrObj.username || 'Участник').trim();
       const uname = String(memberOrObj.username || '').replace(/^@/, '').trim().toLowerCase();
+      const genderBadge = renderGenderBadgeHtml(memberOrObj.gender);
       const rolesHtml = memberOrObj.role ? `<div class="flex flex-wrap gap-1 mt-0.5">${formatRoleBadgesHtml(memberOrObj.role)}</div>` : '';
       return `
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1429,6 +1588,7 @@
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5 min-w-0">
               <span class="text-xs font-bold text-white truncate">${escapeReportHtml(nick)}</span>
+              ${genderBadge}
               ${uname ? `<span class="text-[11px] font-mono text-slate-400 truncate">@${escapeReportHtml(uname)}</span>` : ''}
             </div>
             ${rolesHtml}
@@ -2188,9 +2348,18 @@
       renderTracking();
     }
 
+    function setTrackingSubTab(subTab) {
+      state.trackingSubTab = subTab === 'in_work' ? 'in_work' : 'waiting';
+      renderTracking();
+    }
+
     function renderTracking() {
       const container = document.getElementById('tracking-list-container');
-      const filtered = state.trackingList.filter(item => {
+      const waitingTabBtn = document.getElementById('tracking-tab-waiting');
+      const inWorkTabBtn = document.getElementById('tracking-tab-in-work');
+      const filterBar = document.getElementById('tracking-filters');
+
+      const matchesFilter = (item) => {
         const f = state.filterTracking;
         if (f === 'all') return true;
         if (f === 'licensed') return getLicenseName(item) !== '';
@@ -2200,81 +2369,170 @@
         if (f === 'ongoing') return item.status === 'ongoing';
         if (f === 'anons') return item.status === 'anons';
         return true;
+      };
+
+      const waitingAll = [];
+      const inWorkAll = [];
+      (state.trackingList || []).forEach(item => {
+        const dubShow = findDubScheduleForTrackingItem(item);
+        if (dubShow) {
+          inWorkAll.push({ item, dubShow });
+        } else {
+          waitingAll.push({ item, dubShow: null });
+        }
       });
 
-      document.getElementById('tracking-count-label').innerText = `Общий список команды озвучки (${filtered.length})`;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-16 text-slate-500 col-span-full text-xs">
-            <p>Нет отслеживаемых тайтлов по выбранному фильтру</p>
-          </div>
-        `;
-        return;
+      const isWaitingMode = state.trackingSubTab !== 'in_work';
+      if (waitingTabBtn) {
+        waitingTabBtn.innerText = `👀 Ожидаем (${waitingAll.length})`;
+        waitingTabBtn.className = isWaitingMode
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition';
+      }
+      if (inWorkTabBtn) {
+        inWorkTabBtn.innerText = `🎙 Взяли в работу (${inWorkAll.length})`;
+        inWorkTabBtn.className = !isWaitingMode
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition';
+      }
+      if (filterBar) {
+        filterBar.classList.toggle('hidden', !isWaitingMode);
       }
 
-      container.innerHTML = filtered.map(item => {
-        const releaseInfo = getAnimeReleaseInfo(item.next_episode_at, item.status);
-        const licenseText = getLicenseName(item);
-        const hasLicense = licenseText !== '';
+      if (isWaitingMode) {
+        const filtered = waitingAll.map(x => x.item).filter(matchesFilter);
+        document.getElementById('tracking-count-label').innerText = `Ожидают взятия в озвучку (${filtered.length} из ${waitingAll.length})`;
 
-        return `
-          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-lg">
-            ${renderPosterHtml(item.poster, item.title, 'w-24 h-36')}
-            <div class="flex-1 flex flex-col justify-between min-w-0">
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <h4 class="font-semibold text-xs text-white line-clamp-2">${item.title}</h4>
-                  <span class="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold shrink-0 ${
-                    item.status === 'ongoing' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300'
-                  }">${item.status}</span>
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-16 text-slate-500 col-span-full text-xs">
+              <p>${waitingAll.length === 0 ? 'Все тайтлы из трекинга уже взяты в работу!' : 'Нет ожидающих тайтлов по выбранному фильтру'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => {
+          const releaseInfo = getAnimeReleaseInfo(item.next_episode_at, item.status);
+          const licenseText = getLicenseName(item);
+          const hasLicense = licenseText !== '';
+
+          return `
+            <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-lg">
+              ${renderPosterHtml(item.poster, item.title, 'w-24 h-36')}
+              <div class="flex-1 flex flex-col justify-between min-w-0">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="font-semibold text-xs text-white line-clamp-2">${escapeReportHtml(item.title)}</h4>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full uppercase font-bold shrink-0 ${
+                      item.status === 'ongoing' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-300'
+                    }">${escapeReportHtml(item.status || '')}</span>
+                  </div>
+                  
+                  <div class="mt-1.5 flex items-center space-x-1.5 text-[11px] text-slate-300">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-indigo-400 shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span class="line-clamp-1">${escapeReportHtml(releaseInfo.text)}</span>
+                  </div>
+
+                  <p class="text-[11px] mt-1 text-slate-400">📜 Лицензия: <span class="${hasLicense ? 'text-indigo-300 font-medium' : 'text-slate-500'}">${hasLicense ? escapeReportHtml(licenseText) : 'Без лицензии'}</span></p>
+
+                  <!-- Episode Counter -->
+                  <div class="mt-2.5 flex items-center justify-between bg-[#0b0e14] px-3 py-1.5 rounded-xl border border-white/[0.08]">
+                    <span class="text-[11px] text-slate-300">Серий: <strong class="text-indigo-400">${item.watched_episodes || 0}</strong> / ${item.episodes || '?'}</span>
+                    ${state.isAdmin ? `
+                      <div class="flex items-center space-x-1">
+                        <button onclick="updateWatchedEpisodes(${item.anime_id}, -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold">-</button>
+                        <button onclick="updateWatchedEpisodes(${item.anime_id}, 1)" class="w-6 h-6 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center text-xs font-bold">+</button>
+                      </div>
+                    ` : ''}
+                  </div>
                 </div>
-                
-                <div class="mt-1.5 flex items-center space-x-1.5 text-[11px] text-slate-300">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-indigo-400 shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  <span class="line-clamp-1">${releaseInfo.text}</span>
-                </div>
 
-                <p class="text-[11px] mt-1 text-slate-400">📜 Лицензия: <span class="${hasLicense ? 'text-indigo-300 font-medium' : 'text-slate-500'}">${hasLicense ? licenseText : 'Без лицензии'}</span></p>
-
-                <!-- Episode Counter -->
-                <div class="mt-2.5 flex items-center justify-between bg-[#0b0e14] px-3 py-1.5 rounded-xl border border-white/[0.08]">
-                  <span class="text-[11px] text-slate-300">Серий: <strong class="text-indigo-400">${item.watched_episodes || 0}</strong> / ${item.episodes || '?'}</span>
-                  ${state.isAdmin ? `
+                <!-- Admin Action Buttons -->
+                ${state.isAdmin ? `
+                  <div class="pt-2.5 flex items-center justify-between border-t border-white/[0.06] mt-2.5">
                     <div class="flex items-center space-x-1">
-                      <button onclick="updateWatchedEpisodes(${item.anime_id}, -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold">-</button>
-                      <button onclick="updateWatchedEpisodes(${item.anime_id}, 1)" class="w-6 h-6 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center text-xs font-bold">+</button>
+                      <button onclick="openDubModalForTracking(${item.anime_id})" title="В озвучку" class="p-1.5 rounded-xl bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 transition">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                      </button>
+                      <button onclick="openTrackingModalForAnimeId(${item.anime_id})" title="Настройки" class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                      </button>
+                      <button onclick="refreshTrackingAnimeInfo(${item.anime_id}, this)" title="Обновить инфо" aria-label="Обновить инфо" class="p-1.5 rounded-xl bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 transition">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                      </button>
+                      <button onclick="promptMoveToHistory(${item.anime_id})" title="В историю" class="p-1.5 rounded-xl bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 transition">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
                     </div>
-                  ` : ''}
-                </div>
-              </div>
-
-              <!-- Admin Action Buttons -->
-              ${state.isAdmin ? `
-                <div class="pt-2.5 flex items-center justify-between border-t border-white/[0.06] mt-2.5">
-                  <div class="flex items-center space-x-1">
-                    <button onclick="openDubModalForTracking(${item.anime_id})" title="В озвучку" class="p-1.5 rounded-xl bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600/30 transition">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                    </button>
-                    <button onclick="openTrackingModalForAnimeId(${item.anime_id})" title="Настройки" class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    </button>
-                    <button onclick="refreshTrackingAnimeInfo(${item.anime_id}, this)" title="Обновить инфо" aria-label="Обновить инфо" class="p-1.5 rounded-xl bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 transition">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                    </button>
-                    <button onclick="promptMoveToHistory(${item.anime_id})" title="В историю" class="p-1.5 rounded-xl bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 transition">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <button onclick="deleteTrackingItem(${item.anime_id})" title="Удалить" class="p-1.5 rounded-xl bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 transition">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                   </div>
-                  <button onclick="deleteTrackingItem(${item.anime_id})" title="Удалить" class="p-1.5 rounded-xl bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 transition">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                  </button>
-                </div>
-              ` : ''}
+                ` : ''}
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      } else {
+        document.getElementById('tracking-count-label').innerText = `Уже взяты в работу (${inWorkAll.length})`;
+        if (inWorkAll.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-16 text-slate-500 col-span-full text-xs">
+              <p>Пока ни один тайтл из трекинга не добавлен в график озвучки</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = inWorkAll.map(({ item, dubShow }) => {
+          const curEp = Number(dubShow.current_ep || dubShow.start_ep || 1);
+          const totalEps = Number(dubShow.total_episodes || item.episodes || 12);
+          const kodikBadge = renderKodikBadgeHtml(dubShow, curEp, 'В работе');
+          const actorsHtml = formatCastListWithGenderHtml(dubShow.actors);
+          const subbersHtml = formatCastListWithGenderHtml(dubShow.subbers);
+          const soundHtml = formatCastListWithGenderHtml(dubShow.sound_engineers);
+          const poster = dubShow.poster || item.poster;
+          const displayTitle = dubShow.title || item.title;
+
+          return `
+            <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex gap-3.5 shadow-lg">
+              ${renderPosterHtml(poster, displayTitle, 'w-20 h-28')}
+              <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="font-semibold text-xs text-white line-clamp-2">${escapeReportHtml(displayTitle)}</h4>
+                    <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Сер. ${curEp} / ${totalEps}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${kodikBadge}
+                    ${isShowArchived(dubShow) ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10">🗄 Архив</span>' : ''}
+                  </div>
+                  <div class="bg-[#0b0e14] p-2.5 rounded-xl border border-white/[0.08] space-y-1.5 text-[11px]">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-slate-400 shrink-0">🎭 Актёры:</span>
+                      <div class="flex flex-wrap items-center gap-1">${actorsHtml}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.05]">
+                      <span class="text-slate-400 shrink-0">📝 Саббер:</span>
+                      <div class="flex flex-wrap items-center gap-1">${subbersHtml}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.05]">
+                      <span class="text-slate-400 shrink-0">🎛 Звукарь:</span>
+                      <div class="flex flex-wrap items-center gap-1">${soundHtml}</div>
+                    </div>
+                  </div>
+                </div>
+                ${(state.isGlobalAdmin || isShowCurator(dubShow)) ? `
+                  <div class="pt-2 border-t border-white/[0.06] flex items-center justify-end">
+                    <button type="button" onclick="openDubModalForAnimeId(${Number(dubShow.anime_id)})" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 px-2.5 py-1 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/25 transition">✏️ Редактировать состав</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     async function updateWatchedEpisodes(animeId, delta) {
@@ -2336,9 +2594,12 @@
 
     // TAB 3: CALENDAR & DUB SCHEDULE
     function setCalendarMode(mode) {
-      state.calendarMode = mode;
-      document.getElementById('cal-mode-general').className = `flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium ${mode === 'general' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'}`;
-      document.getElementById('cal-mode-dub').className = `flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium ${mode === 'dub' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'}`;
+      const normalized = (mode === 'dub') ? 'dub' : 'week';
+      state.calendarMode = normalized;
+      const weekBtn = document.getElementById('cal-mode-week');
+      const dubBtn = document.getElementById('cal-mode-dub');
+      if (weekBtn) weekBtn.className = `flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${normalized === 'week' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'}`;
+      if (dubBtn) dubBtn.className = `flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${normalized === 'dub' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'}`;
       renderCalendarWidget();
     }
 
@@ -2350,9 +2611,15 @@
     function updateDubArchiveToolbarUI() {
       const toolbar = document.getElementById('dub-archive-toolbar');
       const catalogSection = document.getElementById('dub-releases-catalog-section');
+      const monthCard = document.getElementById('calendar-month-card');
+      const daySection = document.getElementById('calendar-day-section');
+      const weekContainer = document.getElementById('calendar-week-container');
       const isDubMode = state.calendarMode === 'dub';
       if (toolbar) toolbar.classList.toggle('hidden', !isDubMode);
       if (catalogSection) catalogSection.classList.toggle('hidden', !isDubMode);
+      if (monthCard) monthCard.classList.toggle('hidden', !isDubMode);
+      if (daySection) daySection.classList.toggle('hidden', !isDubMode);
+      if (weekContainer) weekContainer.classList.toggle('hidden', isDubMode);
       if (!isDubMode) return;
 
       const isArchivedView = state.dubArchiveFilter === 'archived';
@@ -2930,7 +3197,7 @@
         const isSoundAuto = isShowSoundAutoMode(show);
         const statusChip = isArchivedView
           ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10 shrink-0">🗄 Архив</span>`
-          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">В работе</span>`;
+          : renderKodikBadgeHtml(show, Number(show.current_ep || show.start_ep || 1), 'В работе');
 
         const cachedAnilist = !isArchivedView ? getCachedAniListEntry(show.anime_id) : null;
         const countdownSlot = !isArchivedView
@@ -3021,8 +3288,123 @@
       }
     }
 
+    function renderWeekScheduleView() {
+      const container = document.getElementById('calendar-week-container');
+      if (!container) return;
+
+      const dayNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+      const todayMon0 = (new Date().getDay() + 6) % 7;
+      const buckets = Array.from({ length: 7 }, () => []);
+      const unscheduled = [];
+      const nowMs = Date.now();
+
+      const activeShows = (state.dubScheduleList || []).filter(s => !isShowArchived(s));
+      activeShows.forEach(show => {
+        let wdMon0 = null;
+        let timeStr = 'По графику';
+        let epNum = Number(show.current_ep || show.start_ep || 1);
+        let sourceTag = '';
+
+        const cachedAnilist = getCachedAniListEntry(show.anime_id, nowMs);
+        const anilistInfo = getAniListAiringDateInfo(cachedAnilist?.nextAiringEpisode, nowMs);
+        if (anilistInfo) {
+          const d = new Date(anilistInfo.airMs);
+          wdMon0 = (d.getDay() + 6) % 7;
+          timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          if (anilistInfo.episode) epNum = Number(anilistInfo.episode);
+          sourceTag = 'AniList';
+        } else {
+          const rawFirst = show.next_episode_date || show.first_ep_date;
+          const firstDate = rawFirst ? new Date(rawFirst) : null;
+          if (firstDate && !isNaN(firstDate.getTime())) {
+            wdMon0 = (firstDate.getDay() + 6) % 7;
+            timeStr = `${String(firstDate.getHours()).padStart(2, '0')}:${String(firstDate.getMinutes()).padStart(2, '0')}`;
+          } else {
+            const parsedWd = parseFallbackWeekdayMon0(show.day_of_week);
+            if (parsedWd !== null) wdMon0 = parsedWd;
+          }
+        }
+
+        const entry = { show, epNum, timeStr, sourceTag };
+        if (wdMon0 !== null && wdMon0 >= 0 && wdMon0 < 7) {
+          buckets[wdMon0].push(entry);
+        } else {
+          unscheduled.push(entry);
+        }
+      });
+
+      const renderWeekCard = ({ show, epNum, timeStr, sourceTag }) => {
+        const kodikBadge = renderKodikBadgeHtml(show, epNum, 'Ожидаем Kodik');
+        const actorsHtml = formatCastListWithGenderHtml(show.actors);
+        const totalEps = Number(show.total_episodes || 12);
+        return `
+          <div class="bg-[#0b0e14] border border-white/[0.08] rounded-2xl p-3 flex gap-3 items-start">
+            ${renderPosterHtml(show.poster, show.title, 'w-14 h-20')}
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-semibold text-xs text-white line-clamp-1">${escapeReportHtml(show.title || `Релиз #${show.anime_id}`)}</h4>
+                <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Сер. ${epNum} / ${totalEps}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] text-indigo-300">🕐 ${escapeReportHtml(timeStr)}</span>
+                ${sourceTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25 font-medium">${sourceTag}</span>` : ''}
+                ${kodikBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-1 text-[10px] text-slate-300">
+                <span class="text-slate-500 shrink-0">🎭</span>
+                ${actorsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      let html = dayNames.map((dayName, idx) => {
+        const list = buckets[idx];
+        const isToday = idx === todayMon0;
+        list.sort((a, b) => String(a.timeStr).localeCompare(String(b.timeStr)));
+        return `
+          <div class="bg-[#151a24] border ${isToday ? 'border-indigo-500/45 shadow-lg shadow-indigo-950/30' : 'border-white/[0.08]'} rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-bold ${isToday ? 'text-indigo-300' : 'text-white'}">${dayName}</h3>
+                ${isToday ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-indigo-600 text-white font-bold uppercase">Сегодня</span>' : ''}
+              </div>
+              <span class="text-[10px] text-slate-400 font-medium">${list.length} рел.</span>
+            </div>
+            ${list.length > 0
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${list.map(renderWeekCard).join('')}</div>`
+              : `<p class="text-[11px] text-slate-500 py-1">Нет запланированных релизов</p>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      if (unscheduled.length > 0) {
+        html += `
+          <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-slate-300">📅 Без дня недели</h3>
+              <span class="text-[10px] text-slate-400 font-medium">${unscheduled.length} рел.</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${unscheduled.map(renderWeekCard).join('')}</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
     function renderCalendarWidget(skipAniListSync = false) {
       updateDubArchiveToolbarUI();
+
+      if (state.calendarMode !== 'dub') {
+        renderWeekScheduleView();
+        if (!skipAniListSync) {
+          syncCalendarAniListData();
+        }
+        return;
+      }
 
       const now = new Date();
       const targetYear = now.getFullYear();
@@ -3045,10 +3427,6 @@
         html += `<div></div>`;
       }
 
-      const generalEntries = state.trackingList.map(item => ({
-        item,
-        effective: getEffectiveGeneralRelease(item)
-      })).filter(entry => entry.effective.isExact || entry.effective.fallbackWeekdayMon0 !== null);
       const dubEpisodes = getExpandedDubEpisodes();
       const todayKey = toLocalDateKey(new Date());
 
@@ -3059,36 +3437,36 @@
         const isSelected = dayKey === state.selectedDateStr;
         const isToday = dayKey === todayKey;
 
-        let hasRelease = false;
-        if (state.calendarMode === 'general') {
-          hasRelease = generalEntries.some(entry =>
-            (entry.effective.isExact && entry.effective.dateKey === dayKey) ||
-            (entry.effective.fallbackWeekdayMon0 !== null && entry.effective.fallbackWeekdayMon0 === dayWeekdayMon0)
-          );
-        } else {
-          hasRelease = dubEpisodes.some(ep =>
-            (ep.date_str && ep.date_str === dayKey) ||
-            (ep.fallbackWeekdayMon0 !== undefined && ep.fallbackWeekdayMon0 !== null && ep.fallbackWeekdayMon0 === dayWeekdayMon0)
-          );
+        const dayMatches = dubEpisodes.filter(ep =>
+          (ep.date_str && ep.date_str === dayKey) ||
+          (ep.fallbackWeekdayMon0 !== undefined && ep.fallbackWeekdayMon0 !== null && ep.fallbackWeekdayMon0 === dayWeekdayMon0)
+        );
+        const uniqueShowKeys = new Set(dayMatches.map(ep => `${ep.anime_id}:${ep.episode_number || 1}`));
+        const releaseCount = uniqueShowKeys.size;
+
+        let indicatorHtml = '';
+        if (releaseCount >= 5) {
+          indicatorHtml = `<span class="text-[9px] leading-none font-bold px-1 py-0.5 rounded mt-0.5 ${isSelected ? 'bg-white/25 text-white' : 'bg-indigo-500/25 text-indigo-200'}">${releaseCount} рел.</span>`;
+        } else if (releaseCount > 0) {
+          const dotColor = isSelected ? 'bg-white' : 'bg-indigo-400';
+          indicatorHtml = `<div class="flex items-center justify-center gap-0.5 mt-0.5">${Array.from({ length: releaseCount }, () => `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>`).join('')}</div>`;
         }
 
         html += `
-          <button onclick="selectCalendarDate('${dayKey}')" class="h-9 rounded-xl flex flex-col items-center justify-center relative transition text-xs font-medium ${
+          <button onclick="selectCalendarDate('${dayKey}')" class="h-11 rounded-xl flex flex-col items-center justify-center relative transition text-xs font-medium ${
             isSelected ? 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/30' :
             isToday ? 'border border-indigo-500/50 text-indigo-300 bg-indigo-950/30' :
             'bg-[#0b0e14] text-slate-300 hover:bg-slate-800'
           }">
-            <span>${d}</span>
-            ${hasRelease ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-indigo-400'} mt-0.5"></span>` : ''}
+            <span class="leading-none">${d}</span>
+            ${indicatorHtml}
           </button>
         `;
       }
 
       daysGrid.innerHTML = html;
       renderSelectedDayReleases();
-      if (state.calendarMode === 'dub') {
-        renderDubReleasesCatalog();
-      }
+      renderDubReleasesCatalog();
       if (!skipAniListSync) {
         syncCalendarAniListData();
       }
@@ -3178,11 +3556,13 @@
                 String(s.nickname || '').toLowerCase() === String(memberObj.nickname || '').toLowerCase()
               ))
             );
-            return `<span class="${hasSubmitted ? 'text-emerald-400 font-medium' : 'text-slate-400'}">${hasSubmitted ? '✅' : '⏳'} ${nickName}</span>`;
+            const genderBadge = memberObj ? renderGenderBadgeHtml(memberObj.gender) : '';
+            return `<span class="inline-flex items-center gap-0.5 ${hasSubmitted ? 'text-emerald-400 font-medium' : 'text-slate-400'}">${hasSubmitted ? '✅' : '⏳'} ${escapeReportHtml(nickName)}${genderBadge}</span>`;
           }).join(' • ');
 
           const isMono = isShowMonoMode(ep);
           const subStatusText = isMono ? '🎙 Моно-релиз' : `📝 Сабы: ${subSubmitted ? '✅' : '⏳'}`;
+          const kodikBadgeHtml = renderKodikBadgeHtml(ep, ep.episode_number, 'Ожидаем Kodik');
           const curatorText = ep.curator ? `<p class="text-[10px] text-amber-300/90 mt-1">👑 Куратор: @${String(ep.curator).replace(/^@/, '')}</p>` : '';
           const pingDebtorsEnabled = ep.ping_debtors !== false;
           const pingBadgeHtml = pingDebtorsEnabled
@@ -3206,6 +3586,9 @@
                   <div class="flex items-center justify-between gap-2">
                     <h4 class="font-semibold text-xs text-white line-clamp-1">${ep.title}</h4>
                     <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Серия ${ep.episode_number} из ${ep.total_episodes}</span>
+                  </div>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                    ${kodikBadgeHtml}
                   </div>
                   ${curatorText}
 
@@ -3474,6 +3857,27 @@
       return null;
     }
 
+    function setDubActorGenderFilter(gender) {
+      state.dubActorGenderFilter = (gender === 'male' || gender === 'female') ? gender : 'all';
+      document.querySelectorAll('#dub-actors-gender-filter button').forEach(btn => {
+        const gf = btn.getAttribute('data-gender-filter');
+        if (gf === state.dubActorGenderFilter) {
+          if (gf === 'male') btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition';
+          else if (gf === 'female') btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-pink-500/25 text-pink-200 border border-pink-400/40 transition';
+          else btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-600 text-white transition';
+        } else {
+          if (gf === 'male') btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-sky-300 hover:bg-sky-500/15 transition';
+          else if (gf === 'female') btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-pink-300 hover:bg-pink-500/15 transition';
+          else btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition';
+        }
+      });
+      document.querySelectorAll('#dub-actors-checkboxes label[data-member-gender]').forEach(lbl => {
+        const mg = lbl.getAttribute('data-member-gender') || '';
+        const shouldShow = state.dubActorGenderFilter === 'all' || mg === state.dubActorGenderFilter;
+        lbl.classList.toggle('hidden', !shouldShow);
+      });
+    }
+
     function renderTeamCheckboxes(containerId, role, selectedList) {
       const container = document.getElementById(containerId);
       const members = state.teamMembers.filter(m => parseMemberRoles(m.role).includes(role));
@@ -3486,13 +3890,19 @@
       container.innerHTML = members.map(m => {
         const usernameClean = (m.username || '').replace(/^@/, '').toLowerCase();
         const isChecked = selectedList.some(s => s.toLowerCase() === usernameClean || s.toLowerCase() === String(m.nickname || '').toLowerCase());
+        const gNorm = normalizeMemberGender(m.gender);
+        const genderBadge = renderGenderBadgeHtml(gNorm);
         return `
-          <label class="flex items-center space-x-1.5 bg-[#151a24] px-2.5 py-1.5 rounded-xl border border-white/[0.08] cursor-pointer text-xs">
+          <label data-member-gender="${gNorm}" class="flex items-center space-x-1.5 bg-[#151a24] px-2.5 py-1.5 rounded-xl border border-white/[0.08] cursor-pointer text-xs">
             <input type="checkbox" name="dub_team_${role}" value="${m.username ? '@' + m.username.replace(/^@/, '') : m.nickname}" ${isChecked ? 'checked' : ''} class="w-3.5 h-3.5 rounded text-indigo-600 bg-[#0b0e14] border-white/20" />
-            <span class="text-slate-200">${m.nickname} <span class="text-[10px] text-slate-400">(@${m.username || 'none'})</span></span>
+            <span class="inline-flex items-center gap-1 text-slate-200">${escapeReportHtml(m.nickname)} ${genderBadge} <span class="text-[10px] text-slate-400">(@${escapeReportHtml(m.username || 'none')})</span></span>
           </label>
         `;
       }).join('');
+
+      if (role === 'actor') {
+        setDubActorGenderFilter(state.dubActorGenderFilter || 'all');
+      }
     }
 
     async function saveDubScheduleFromModal() {
@@ -3577,6 +3987,7 @@
 
         closeModal('modal-dub');
         if (state.activeTab === 'calendar') renderCalendarWidget();
+        if (state.activeTab === 'tracking') renderTracking();
         if (state.activeTab === 'profile') renderProfileTab();
         showToast('Расписание озвучки успешно сохранено!');
       } catch (err) {
@@ -3744,6 +4155,7 @@
               <div class="space-y-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <h4 class="font-bold text-xs text-white group-hover:text-indigo-300 transition">${escapeReportHtml(m.nickname)}</h4>
+                  ${renderGenderBadgeHtml(m.gender)}
                   ${formatRoleBadgesHtml(m.role)}
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -4537,9 +4949,30 @@
       }
     }
 
+    function selectTeamGender(mode, gender) {
+      const g = gender === 'female' ? 'female' : 'male';
+      const inputId = mode === 'edit' ? 'edit-member-gender' : 'team-input-gender';
+      const wrapId = mode === 'edit' ? 'edit-member-gender-toggle' : 'team-add-gender-toggle';
+      const inputEl = document.getElementById(inputId);
+      if (inputEl) inputEl.value = g;
+      document.querySelectorAll(`#${wrapId} button[data-gender]`).forEach(btn => {
+        const bg = btn.getAttribute('data-gender');
+        if (bg === g) {
+          btn.className = bg === 'female'
+            ? 'flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-pink-500/20 text-pink-300 border-pink-400/40'
+            : 'flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-sky-500/20 text-sky-300 border-sky-400/40';
+        } else {
+          btn.className = bg === 'female'
+            ? 'flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-[#0b0e14] text-slate-400 border-white/[0.08] hover:border-pink-400/35'
+            : 'flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition bg-[#0b0e14] text-slate-400 border-white/[0.08] hover:border-sky-400/35';
+        }
+      });
+    }
+
     async function addTeamMember() {
       const nickname = document.getElementById('team-input-nickname').value.trim();
       const username = document.getElementById('team-input-username').value.trim().replace(/^@/, '').toLowerCase();
+      const gender = document.getElementById('team-input-gender')?.value === 'female' ? 'female' : 'male';
       const selectedRoles = ['actor', 'subber', 'sound'].filter(r => document.getElementById(`team-role-${r}`).checked);
 
       if (!nickname || !username) {
@@ -4551,18 +4984,26 @@
         return;
       }
 
-      const payload = { nickname, username, role: selectedRoles.join(',') };
+      const payload = { nickname, username, role: selectedRoles.join(','), gender };
 
       try {
-        const { data, error } = await supabaseClient.from('team_members').insert(payload).select();
-        if (error) throw error;
+        let res = await supabaseClient.from('team_members').insert(payload).select();
+        if (res.error) {
+          const msg = String(res.error.message || '').toLowerCase();
+          if (msg.includes('gender') || msg.includes('pgrst204') || msg.includes('column')) {
+            const fallbackPayload = { nickname, username, role: selectedRoles.join(',') };
+            res = await supabaseClient.from('team_members').insert(fallbackPayload).select();
+          }
+          if (res.error) throw res.error;
+        }
 
-        if (data && data[0]) {
-          state.teamMembers.push(data[0]);
+        if (res.data && res.data[0]) {
+          state.teamMembers.push({ ...res.data[0], gender: res.data[0].gender || gender });
         }
 
         document.getElementById('team-input-nickname').value = '';
         document.getElementById('team-input-username').value = '';
+        selectTeamGender('add', 'male');
         document.getElementById('team-role-actor').checked = true;
         document.getElementById('team-role-subber').checked = false;
         document.getElementById('team-role-sound').checked = false;
@@ -4580,6 +5021,7 @@
 
       document.getElementById('edit-member-nickname').value = member.nickname || '';
       document.getElementById('edit-member-username').value = member.username ? `@${String(member.username).replace(/^@/, '')}` : '';
+      selectTeamGender('edit', normalizeMemberGender(member.gender) || 'male');
 
       const roles = parseMemberRoles(member.role);
       document.getElementById('edit-member-role-actor').checked = roles.includes('actor');
@@ -4595,6 +5037,7 @@
 
       const nickname = document.getElementById('edit-member-nickname').value.trim();
       const username = document.getElementById('edit-member-username').value.trim().replace(/^@/, '').toLowerCase();
+      const gender = document.getElementById('edit-member-gender')?.value === 'female' ? 'female' : 'male';
       const selectedRoles = ['actor', 'subber', 'sound'].filter(r => document.getElementById(`edit-member-role-${r}`).checked);
 
       if (!nickname || !username) {
@@ -4608,20 +5051,32 @@
 
       const roleStr = selectedRoles.join(',');
       try {
-        const { error } = await supabaseClient.from('team_members').update({
+        let res = await supabaseClient.from('team_members').update({
           nickname,
           username,
-          role: roleStr
+          role: roleStr,
+          gender
         }).match({ id: member.id });
-        if (error) throw error;
+        if (res.error) {
+          const msg = String(res.error.message || '').toLowerCase();
+          if (msg.includes('gender') || msg.includes('pgrst204') || msg.includes('column')) {
+            res = await supabaseClient.from('team_members').update({
+              nickname,
+              username,
+              role: roleStr
+            }).match({ id: member.id });
+          }
+          if (res.error) throw res.error;
+        }
 
         member.nickname = nickname;
         member.username = username;
         member.role = roleStr;
+        member.gender = gender;
 
         closeModal('modal-edit-member');
         renderTeam();
-        showToast('Роли участника обновлены!');
+        showToast('Данные участника обновлены!');
       } catch (err) {
         alert('Ошибка сохранения участника: ' + err.message);
       }
@@ -5121,10 +5576,14 @@
           }).join('')
         : `<span class="text-xs text-slate-500">Список актеров пуст</span>`;
 
+      const reportKodikBadge = renderKodikBadgeHtml(show, currentReportEpNum, 'Ожидаем Kodik');
       const castSourceBanner = hasEpisodeCast
         ? `<div id="reports-episode-cast-card" class="col-span-full bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
              <div class="flex flex-wrap items-center justify-between gap-2">
-               <span class="text-xs font-bold text-indigo-300">🎭 Участники этой серии (из тегов в сабах)</span>
+               <div class="flex flex-wrap items-center gap-2">
+                 <span class="text-xs font-bold text-indigo-300">🎭 Участники этой серии (из тегов в сабах)</span>
+                 ${reportKodikBadge}
+               </div>
                ${show.curator ? `<span class="text-[11px] text-amber-300">👑 Куратор: @${escapeReportHtml(String(show.curator).replace(/^@/, ''))}</span>` : ''}
              </div>
              <div class="flex flex-wrap gap-2">
@@ -5133,7 +5592,10 @@
            </div>`
         : `<div id="reports-episode-cast-card" class="col-span-full bg-[#151a24] border border-white/[0.08] rounded-2xl p-4 space-y-3">
              <div class="flex flex-wrap items-center justify-between gap-2">
-               <span class="text-xs font-medium text-slate-300">📋 Общий состав релиза</span>
+               <div class="flex flex-wrap items-center gap-2">
+                 <span class="text-xs font-medium text-slate-300">📋 Общий состав релиза</span>
+                 ${reportKodikBadge}
+               </div>
                ${show.curator ? `<span class="text-[11px] text-amber-300">👑 Куратор: @${escapeReportHtml(String(show.curator).replace(/^@/, ''))}</span>` : ''}
              </div>
              <div class="flex flex-wrap gap-2">
@@ -5407,6 +5869,7 @@
         title: 'Добавить участника в серию',
         searchPlaceholder: 'Поиск по нику или @username...',
         selectedValue: curVal,
+        showGenderFilter: true,
         items,
         onSelect: (item) => {
           if (hidden) hidden.value = item.value;
@@ -5651,6 +6114,25 @@
       statusEl.innerText = message;
     }
 
+    function renderGlobalBotSwitchesUI() {
+      const mapping = {
+        global_autoping_enabled: 'settings-global-autoping',
+        global_audio_check_enabled: 'settings-global-audio-check',
+        global_auto_forward_sound: 'settings-global-auto-forward'
+      };
+      if (!state.globalBotSettings) {
+        state.globalBotSettings = {
+          global_autoping_enabled: true,
+          global_audio_check_enabled: true,
+          global_auto_forward_sound: true
+        };
+      }
+      Object.entries(mapping).forEach(([key, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.checked = state.globalBotSettings[key] !== false;
+      });
+    }
+
     async function initSettingsTab() {
       if (!state.isGlobalAdmin && !state.isCurator) return;
       updateSettingsTabVisibility();
@@ -5663,18 +6145,65 @@
         statusBox.innerText = 'Загрузка настройки...';
       }
 
+      const settingKeys = [
+        'auto_ping_debtors',
+        'global_autoping_enabled',
+        'global_audio_check_enabled',
+        'global_auto_forward_sound'
+      ];
       try {
         const { data, error } = await supabaseClient
           .from('bot_settings')
           .select('key, value')
-          .eq('key', 'auto_ping_debtors')
-          .maybeSingle();
+          .in('key', settingKeys);
         if (error) throw error;
-        state.autoPingDebtors = String(data?.value || '').toLowerCase() === 'true';
+        const map = {};
+        (data || []).forEach(r => {
+          if (r && r.key) map[r.key] = String(r.value ?? '');
+        });
+        state.autoPingDebtors = String(map.auto_ping_debtors || '').toLowerCase() === 'true';
+        if (!state.globalBotSettings) state.globalBotSettings = {};
+        ['global_autoping_enabled', 'global_audio_check_enabled', 'global_auto_forward_sound'].forEach(k => {
+          if (k in map && map[k].trim() !== '') {
+            const v = map[k].trim().toLowerCase();
+            state.globalBotSettings[k] = !['false', '0', 'no', 'off'].includes(v);
+          } else {
+            state.globalBotSettings[k] = true;
+          }
+          if (!state.botSettingsMap) state.botSettingsMap = {};
+          state.botSettingsMap[k] = state.globalBotSettings[k] ? 'true' : 'false';
+        });
       } catch (err) {
         console.warn('Failed to load bot_settings:', err);
       }
       renderAutoPingSettingUI();
+      renderGlobalBotSwitchesUI();
+    }
+
+    async function toggleGlobalBotSetting(key, isChecked) {
+      if (!state.isGlobalAdmin) {
+        alert('У вас нет прав администратора.');
+        return;
+      }
+      if (!state.globalBotSettings) state.globalBotSettings = {};
+      const prevVal = state.globalBotSettings[key] !== false;
+      const nextVal = Boolean(isChecked);
+      state.globalBotSettings[key] = nextVal;
+      renderGlobalBotSwitchesUI();
+
+      try {
+        const { error } = await supabaseClient
+          .from('bot_settings')
+          .upsert({ key: String(key), value: nextVal ? 'true' : 'false' }, { onConflict: 'key' });
+        if (error) throw error;
+        if (!state.botSettingsMap) state.botSettingsMap = {};
+        state.botSettingsMap[key] = nextVal ? 'true' : 'false';
+        showToast(nextVal ? 'Настройка включена' : 'Настройка выключена');
+      } catch (err) {
+        state.globalBotSettings[key] = prevVal;
+        renderGlobalBotSwitchesUI();
+        alert('Ошибка сохранения настройки в bot_settings: ' + (err?.message || err));
+      }
     }
 
     async function toggleAutoPingDebtors(isChecked) {
@@ -7157,13 +7686,32 @@
       });
     }
 
+    function setCustomPickerGenderFilter(gender) {
+      state.customPickerGenderFilter = (gender === 'male' || gender === 'female') ? gender : 'all';
+      document.querySelectorAll('#custom-picker-gender-filter button[data-picker-gender]').forEach(btn => {
+        const pg = btn.getAttribute('data-picker-gender');
+        if (pg === state.customPickerGenderFilter) {
+          if (pg === 'male') btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/40 transition';
+          else if (pg === 'female') btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-pink-500/20 text-pink-200 border border-pink-400/40 transition';
+          else btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-600 text-white border border-indigo-500/40 transition';
+        } else {
+          if (pg === 'male') btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-[#0b0e14] text-sky-300 border border-white/[0.08] hover:border-sky-400/35 transition';
+          else if (pg === 'female') btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-[#0b0e14] text-pink-300 border border-white/[0.08] hover:border-pink-400/35 transition';
+          else btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-semibold bg-[#0b0e14] text-slate-400 border border-white/[0.08] hover:text-slate-200 transition';
+        }
+      });
+      renderCustomPickerModalList();
+    }
+
     function openCustomPickerModal(config) {
       state.customPickerConfig = config || {};
       state.customPickerSearch = '';
+      state.customPickerGenderFilter = 'all';
       const modal = document.getElementById('modal-custom-picker');
       const titleEl = document.getElementById('custom-picker-title');
       const searchInput = document.getElementById('custom-picker-search');
       const clearBtn = document.getElementById('custom-picker-clear-btn');
+      const genderFilterBar = document.getElementById('custom-picker-gender-filter');
 
       if (titleEl) titleEl.innerText = config?.title || 'Выберите значение';
       if (searchInput) {
@@ -7171,8 +7719,11 @@
         searchInput.value = '';
       }
       if (clearBtn) clearBtn.classList.add('hidden');
+      if (genderFilterBar) {
+        genderFilterBar.classList.toggle('hidden', !config?.showGenderFilter);
+      }
+      setCustomPickerGenderFilter('all');
 
-      renderCustomPickerModalList();
       if (modal) modal.classList.remove('hidden');
 
       if (searchInput && window.innerWidth >= 640) {
@@ -7185,6 +7736,7 @@
       if (modal) modal.classList.add('hidden');
       state.customPickerConfig = null;
       state.customPickerSearch = '';
+      state.customPickerGenderFilter = 'all';
       state.customPickerFiltered = [];
     }
 
@@ -7219,7 +7771,10 @@
       const listEl = document.getElementById('custom-picker-list');
       if (!listEl || !state.customPickerConfig) return;
 
-      const allItems = state.customPickerConfig.items || [];
+      let allItems = state.customPickerConfig.items || [];
+      if (state.customPickerConfig.showGenderFilter && state.customPickerGenderFilter !== 'all') {
+        allItems = allItems.filter(it => it.kind === 'member' && normalizeMemberGender(it.member?.gender) === state.customPickerGenderFilter);
+      }
       const filtered = filterCustomPickerItems(allItems, state.customPickerSearch);
       state.customPickerFiltered = filtered;
 
