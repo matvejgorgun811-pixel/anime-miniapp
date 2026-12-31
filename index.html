@@ -92,10 +92,11 @@
           <p id="tracking-count-label" class="text-xs text-slate-400">Общий список команды озвучки (0)</p>
         </div>
 
-        <!-- Waiting / In Work Switcher -->
-        <div class="flex bg-[#151a24] rounded-xl p-1 border border-white/[0.08] self-start md:self-auto" id="tracking-subtabs">
+        <!-- Waiting / In Work / Archive Switcher -->
+        <div class="flex flex-wrap bg-[#151a24] rounded-xl p-1 border border-white/[0.08] self-start md:self-auto gap-1" id="tracking-subtabs">
           <button type="button" onclick="setTrackingSubTab('waiting')" id="tracking-tab-waiting" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition">👀 Ожидаем (0)</button>
           <button type="button" onclick="setTrackingSubTab('in_work')" id="tracking-tab-in-work" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition">🎙 Взяли в работу (0)</button>
+          <button type="button" onclick="setTrackingSubTab('archived')" id="tracking-tab-archived" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition">🗄 Архив (0)</button>
         </div>
       </div>
 
@@ -586,9 +587,12 @@
           <input type="number" id="dub-notify-min" value="30" class="w-full bg-[#0b0e14] border border-white/[0.08] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <label class="flex items-center space-x-3 cursor-pointer bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] hover:border-indigo-500/40 transition">
-          <input type="checkbox" id="dub-ping-debtors" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-[#0b0e14] border-white/20 shrink-0" />
-          <span class="text-xs text-slate-200 leading-snug">🔔 Авто-напоминания должникам в чате (пинать, кто не сдал дорогу)</span>
+        <label id="dub-ping-debtors-label" class="flex items-start space-x-3 cursor-pointer bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] hover:border-indigo-500/40 transition">
+          <input type="checkbox" id="dub-ping-debtors" checked class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-[#0b0e14] border-white/20 shrink-0" />
+          <div class="min-w-0">
+            <span class="text-xs text-slate-200 leading-snug block">🔔 Авто-напоминания должникам в чате (пинать, кто не сдал дорогу)</span>
+            <span id="dub-ping-debtors-global-note" class="text-[10px] text-amber-300/90 mt-1 block hidden">Отключено глобально в Настройках</span>
+          </div>
         </label>
 
         <label class="flex items-center space-x-3 cursor-pointer bg-[#0b0e14] p-3.5 rounded-2xl border border-white/[0.08] hover:border-indigo-500/40 transition">
@@ -1334,14 +1338,117 @@
         .replace(/>/g, '&gt;');
     }
 
-    function renderGradientPosterHtml(title = 'Anime', customClass = 'w-24 h-36') {
+    const SHIKI_POSTER_CACHE_PREFIX = 'anisync_shiki_poster_v1_';
+    const shikiPosterInFlight = new Map();
+
+    function getCachedShikiPosterUrl(shikiId) {
+      const id = Number(shikiId || 0);
+      if (!id) return null;
+      try {
+        const raw = localStorage.getItem(SHIKI_POSTER_CACHE_PREFIX + id);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.url === 'string' && Date.now() - Number(parsed.ts || 0) < 7 * 24 * 60 * 60 * 1000) {
+          return parsed.url;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function setCachedShikiPosterUrl(shikiId, url) {
+      const id = Number(shikiId || 0);
+      if (!id || !url) return;
+      try {
+        localStorage.setItem(SHIKI_POSTER_CACHE_PREFIX + id, JSON.stringify({ url, ts: Date.now() }));
+      } catch (e) {}
+    }
+
+    async function fetchShikiPosterById(shikiId) {
+      const id = Number(shikiId || 0);
+      if (!id) return '';
+      const cached = getCachedShikiPosterUrl(id);
+      if (cached) return cached;
+      if (shikiPosterInFlight.has(id)) return shikiPosterInFlight.get(id);
+
+      const p = (async () => {
+        const urls = [
+          { api: `https://shikimori.io/api/animes/${id}`, origin: 'https://shikimori.io' },
+          { api: `https://shikimori.one/api/animes/${id}`, origin: 'https://shikimori.one' }
+        ];
+        for (const { api, origin } of urls) {
+          try {
+            const resp = await fetch(api, { headers: { 'Accept': 'application/json' } });
+            if (!resp.ok) continue;
+            const data = await resp.json();
+            const img = data?.image || {};
+            const rawPath = img.original || img.preview || img.x96 || '';
+            const cleanPath = String(rawPath || '').trim();
+            if (!cleanPath || isBrokenOrMissingPosterUrl(cleanPath)) continue;
+            const fullUrl = cleanPath.startsWith('http')
+              ? cleanPath
+              : (cleanPath.startsWith('/') ? `${origin}${cleanPath}` : cleanPath);
+            if (fullUrl) {
+              setCachedShikiPosterUrl(id, fullUrl);
+              return fullUrl;
+            }
+          } catch (e) {}
+        }
+        return '';
+      })().finally(() => {
+        shikiPosterInFlight.delete(id);
+      });
+
+      shikiPosterInFlight.set(id, p);
+      return p;
+    }
+
+    function applyHydratedShikiPoster(shikiId, fullUrl) {
+      if (!shikiId || !fullUrl) return;
+      document.querySelectorAll(`[data-shiki-poster-id="${shikiId}"]`).forEach(el => {
+        if (el.tagName === 'IMG' && el.getAttribute('src') === fullUrl) return;
+        const title = el.getAttribute('data-poster-title') || el.alt || 'Anime';
+        const customClass = el.getAttribute('data-poster-class') || 'w-24 h-36';
+        const img = document.createElement('img');
+        img.src = fullUrl;
+        img.alt = title;
+        img.referrerPolicy = 'no-referrer';
+        img.setAttribute('data-poster-title', title);
+        img.setAttribute('data-poster-class', customClass);
+        img.setAttribute('data-shiki-poster-id', String(shikiId));
+        img.setAttribute('data-shiki-retried', '1');
+        img.className = `${customClass} object-cover rounded-xl shadow-md shrink-0 bg-slate-900 border border-white/[0.08]`;
+        img.onerror = function() {
+          this.onerror = null;
+          replaceBrokenPosterImg(this);
+        };
+        if (el.parentNode) el.replaceWith(img);
+      });
+    }
+
+    function hydrateMissingPosterByShikiId(shikiId) {
+      const id = Number(shikiId || 0);
+      if (!id) return;
+      const cached = getCachedShikiPosterUrl(id);
+      if (cached) {
+        queueMicrotask(() => applyHydratedShikiPoster(id, cached));
+        return;
+      }
+      fetchShikiPosterById(id).then(url => {
+        if (url) applyHydratedShikiPoster(id, url);
+      });
+    }
+
+    function renderGradientPosterHtml(title = 'Anime', customClass = 'w-24 h-36', shikiId = null) {
       const cleanTitle = String(title || 'Anime').trim() || 'Anime';
       const safeTitle = escapePosterAttr(cleanTitle);
-      const isCompact = /\bw-(?:12|14|16)\b/.test(customClass);
+      const safeClass = escapePosterAttr(customClass);
+      const sid = Number(shikiId || 0);
+      const isCompact = /\bw-(?:7|10|12|14|16)\b/.test(customClass);
       const padClass = isCompact ? 'p-1' : 'p-2';
       const textSize = isCompact ? 'text-[8px] leading-[1.15]' : 'text-[11px] leading-snug';
+      const attrShiki = sid > 0 ? ` data-shiki-poster-id="${sid}" data-poster-title="${safeTitle}" data-poster-class="${safeClass}"` : '';
       return `
-        <div class="${customClass} rounded-xl bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950 flex flex-col items-center justify-center ${padClass} text-center shadow-md shrink-0 border border-indigo-500/25 overflow-hidden select-none">
+        <div${attrShiki} class="${customClass} rounded-xl bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950 flex flex-col items-center justify-center ${padClass} text-center shadow-md shrink-0 border border-indigo-500/25 overflow-hidden select-none">
           <span class="w-full text-indigo-300/85 font-bold ${textSize} line-clamp-4 [overflow-wrap:anywhere]">${safeTitle}</span>
         </div>
       `;
@@ -1351,25 +1458,41 @@
       if (!imgEl || !imgEl.parentNode) return;
       const title = imgEl.getAttribute('data-poster-title') || imgEl.alt || 'Anime';
       const customClass = imgEl.getAttribute('data-poster-class') || 'w-24 h-36';
+      const shikiId = Number(imgEl.getAttribute('data-shiki-poster-id') || 0);
+      const alreadyRetried = imgEl.getAttribute('data-shiki-retried') === '1';
+
       const tpl = document.createElement('template');
-      tpl.innerHTML = renderGradientPosterHtml(title, customClass).trim();
+      tpl.innerHTML = renderGradientPosterHtml(title, customClass, alreadyRetried ? 0 : shikiId).trim();
       const fallbackNode = tpl.content.firstElementChild;
       if (fallbackNode) {
         imgEl.replaceWith(fallbackNode);
       }
+      if (!alreadyRetried && shikiId > 0) {
+        hydrateMissingPosterByShikiId(shikiId);
+      }
     }
 
-    function renderPosterHtml(animeOrPoster, title = 'Anime', customClass = 'w-24 h-36') {
-      const url = typeof animeOrPoster === 'string' ? normalizePosterPath(animeOrPoster) : getPosterUrl(animeOrPoster);
+    function renderPosterHtml(animeOrPoster, title = 'Anime', customClass = 'w-24 h-36', explicitShikiId = null) {
+      const objShikiId = (animeOrPoster && typeof animeOrPoster === 'object')
+        ? Number(animeOrPoster.shikimori_id || animeOrPoster.anime_id || animeOrPoster.id || 0)
+        : 0;
+      const shikiId = Number(explicitShikiId || objShikiId || 0);
+      const cachedFallback = shikiId > 0 ? getCachedShikiPosterUrl(shikiId) : '';
+      const rawUrl = typeof animeOrPoster === 'string' ? normalizePosterPath(animeOrPoster) : getPosterUrl(animeOrPoster);
+      const url = rawUrl || cachedFallback;
       const cleanTitle = (title || 'Anime').trim() || 'Anime';
       const safeTitle = escapePosterAttr(cleanTitle);
       const safeClass = escapePosterAttr(customClass);
 
       if (!url) {
-        return renderGradientPosterHtml(cleanTitle, customClass);
+        if (shikiId > 0) {
+          hydrateMissingPosterByShikiId(shikiId);
+        }
+        return renderGradientPosterHtml(cleanTitle, customClass, shikiId);
       }
 
-      return `<img src="${escapePosterAttr(url)}" alt="${safeTitle}" referrerpolicy="no-referrer" data-poster-title="${safeTitle}" data-poster-class="${safeClass}" class="${safeClass} object-cover rounded-xl shadow-md shrink-0 bg-slate-900 border border-white/[0.08]" onerror="this.onerror=null; replaceBrokenPosterImg(this);" />`;
+      const shikiAttr = shikiId > 0 ? ` data-shiki-poster-id="${shikiId}"` : '';
+      return `<img src="${escapePosterAttr(url)}" alt="${safeTitle}" referrerpolicy="no-referrer" data-poster-title="${safeTitle}" data-poster-class="${safeClass}"${shikiAttr} class="${safeClass} object-cover rounded-xl shadow-md shrink-0 bg-slate-900 border border-white/[0.08]" onerror="this.onerror=null; replaceBrokenPosterImg(this);" />`;
     }
 
     // APP STATE
@@ -1463,7 +1586,111 @@
     function isShowArchived(show) {
       if (!show) return false;
       const status = String(show.status || '').trim().toLowerCase();
-      return status === 'archived' || show.is_archived === true;
+      return status === 'archived' || show.is_archived === true || String(show.is_archived || '').trim().toLowerCase() === 'true';
+    }
+
+    function isGlobalAutopingEnabled(settingsMap = state.botSettingsMap) {
+      const raw = settingsMap && Object.prototype.hasOwnProperty.call(settingsMap, 'global_autoping_enabled')
+        ? settingsMap.global_autoping_enabled
+        : undefined;
+      if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+        return String(raw).trim().toLowerCase() !== 'false';
+      }
+      if (state.globalBotSettings && typeof state.globalBotSettings.global_autoping_enabled === 'boolean') {
+        return state.globalBotSettings.global_autoping_enabled;
+      }
+      return true;
+    }
+
+    function parseLocalDateTimeWithReleaseTime(rawDate, releaseTimeStr = '') {
+      const cleanDate = String(rawDate || '').trim();
+      const rtMatch = String(releaseTimeStr || '').trim().match(/^(\d{1,2}):(\d{2})/);
+      const hasExplicitRT = Boolean(rtMatch);
+      const rtH = rtMatch ? Math.min(23, Math.max(0, parseInt(rtMatch[1], 10))) : 0;
+      const rtM = rtMatch ? Math.min(59, Math.max(0, parseInt(rtMatch[2], 10))) : 0;
+
+      if (!cleanDate) return { dateObj: null, timeStr: hasExplicitRT ? `${String(rtH).padStart(2, '0')}:${String(rtM).padStart(2, '0')}` : '' };
+
+      // Date-only YYYY-MM-DD (avoid UTC midnight shift!)
+      const ymd = cleanDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (ymd) {
+        const d = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10), rtH, rtM, 0, 0);
+        return {
+          dateObj: isNaN(d.getTime()) ? null : d,
+          timeStr: hasExplicitRT ? `${String(rtH).padStart(2, '0')}:${String(rtM).padStart(2, '0')}` : ''
+        };
+      }
+
+      // Full ISO timestamp
+      const d = new Date(cleanDate);
+      if (isNaN(d.getTime())) {
+        return { dateObj: null, timeStr: hasExplicitRT ? `${String(rtH).padStart(2, '0')}:${String(rtM).padStart(2, '0')}` : '' };
+      }
+      if (hasExplicitRT) {
+        d.setHours(rtH, rtM, 0, 0);
+        return { dateObj: d, timeStr: `${String(rtH).padStart(2, '0')}:${String(rtM).padStart(2, '0')}` };
+      }
+      const hh = d.getHours();
+      const mm = d.getMinutes();
+      const timeStr = (hh === 0 && mm === 0 && /T00:00:00/.test(cleanDate))
+        ? ''
+        : `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      return { dateObj: d, timeStr };
+    }
+
+    function getDbScheduleAnchor(show) {
+      if (!show) return { dateObj: null, startDateObj: null, timeStr: '', epNum: 1, weekdayMon0: null };
+      const trackingMatch = (state.trackingList || []).find(t =>
+        Number(t.anime_id || 0) === Number(show.anime_id || 0) ||
+        (Number(t.shikimori_id || 0) > 0 && Number(t.shikimori_id || 0) === Number(show.shikimori_id || show.anime_id || 0))
+      ) || null;
+
+      const releaseTime = String(show.release_time || '').trim();
+      const rawNextDate = show.next_episode_date || show.first_ep_date || trackingMatch?.aired_on || trackingMatch?.next_episode_at || '';
+      const rawStartDate = trackingMatch?.aired_on || show.aired_on || show.first_ep_date || show.next_episode_date || '';
+
+      const nextParsed = parseLocalDateTimeWithReleaseTime(rawNextDate, releaseTime);
+      const startParsed = parseLocalDateTimeWithReleaseTime(rawStartDate, releaseTime);
+
+      const epNum = Math.max(1, Number(show.current_ep || show.start_ep || 1));
+      let weekdayMon0 = parseFallbackWeekdayMon0(show.day_of_week);
+      if (weekdayMon0 === null && nextParsed.dateObj) {
+        weekdayMon0 = (nextParsed.dateObj.getDay() + 6) % 7;
+      } else if (weekdayMon0 === null && startParsed.dateObj) {
+        weekdayMon0 = (startParsed.dateObj.getDay() + 6) % 7;
+      }
+
+      return {
+        dateObj: nextParsed.dateObj || startParsed.dateObj,
+        startDateObj: startParsed.dateObj || nextParsed.dateObj,
+        timeStr: nextParsed.timeStr || startParsed.timeStr || '',
+        epNum,
+        weekdayMon0
+      };
+    }
+
+    function formatReleaseCountdownHtml(targetDateObj, nowMs = Date.now()) {
+      if (!targetDateObj || isNaN(targetDateObj.getTime())) return '';
+      const diffMs = targetDateObj.getTime() - nowMs;
+      if (diffMs <= 0) return '';
+      const totalMin = Math.floor(diffMs / 60000);
+      const days = Math.floor(totalMin / (60 * 24));
+      const hours = Math.floor((totalMin % (60 * 24)) / 60);
+      const mins = totalMin % 60;
+      let label = '';
+      if (days > 0) label = `⏳ через ${days}д ${hours}ч`;
+      else if (hours > 0) label = `⏳ через ${hours}ч ${mins}м`;
+      else label = `⏳ через ${Math.max(1, mins)}м`;
+      return `<span class="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-semibold bg-violet-500/20 text-violet-200 border border-violet-400/35 shrink-0">${label}</span>`;
+    }
+
+    function getBatchBadgeHtml(show, batchOverride = '') {
+      if (!show) return '';
+      const aid = Number(show.anime_id || 0);
+      const settingsBatch = aid && state.botSettingsMap ? String(state.botSettingsMap[`batch_${aid}`] || '').trim() : '';
+      const batchVal = String(batchOverride || settingsBatch || '').trim();
+      if (!batchVal) return '';
+      return `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 shrink-0">📦 Сразу несколько серий (${escapeReportHtml(batchVal)})</span>`;
     }
 
     function getMemberInitials(nameOrUsername) {
@@ -1607,7 +1834,7 @@
       const epText = epBadgeText || `с ${Number(show.start_ep || 1)} из ${Number(show.total_episodes || 12)} сер.`;
       return `
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          ${renderPosterHtml(show.poster, show.title || 'Релиз', 'w-7 h-10')}
+          ${renderPosterHtml(show.poster, show.title || 'Релиз', 'w-7 h-10', show.shikimori_id || show.anime_id)}
           <div class="min-w-0 flex-1">
             <div class="text-xs font-semibold text-white truncate">${escapeReportHtml(show.title || `Релиз #${show.anime_id}`)}</div>
             <div class="flex items-center gap-1.5 mt-0.5">
@@ -1725,6 +1952,12 @@
         });
         state.botSettingsMap = nextMap;
         state.autoPingDebtors = String(nextMap.auto_ping_debtors || '').toLowerCase() === 'true';
+        if (!state.globalBotSettings) state.globalBotSettings = {};
+        ['global_autoping_enabled', 'global_audio_check_enabled', 'global_auto_forward_sound'].forEach(k => {
+          if (Object.prototype.hasOwnProperty.call(nextMap, k)) {
+            state.globalBotSettings[k] = String(nextMap[k] ?? '').trim().toLowerCase() !== 'false';
+          }
+        });
         return nextMap;
       } catch (err) {
         console.warn('Failed to load bot_settings map:', err);
@@ -2349,7 +2582,11 @@
     }
 
     function setTrackingSubTab(subTab) {
-      state.trackingSubTab = subTab === 'in_work' ? 'in_work' : 'waiting';
+      if (subTab === 'in_work' || subTab === 'archived') {
+        state.trackingSubTab = subTab;
+      } else {
+        state.trackingSubTab = 'waiting';
+      }
       renderTracking();
     }
 
@@ -2357,6 +2594,7 @@
       const container = document.getElementById('tracking-list-container');
       const waitingTabBtn = document.getElementById('tracking-tab-waiting');
       const inWorkTabBtn = document.getElementById('tracking-tab-in-work');
+      const archivedTabBtn = document.getElementById('tracking-tab-archived');
       const filterBar = document.getElementById('tracking-filters');
 
       const matchesFilter = (item) => {
@@ -2373,33 +2611,51 @@
 
       const waitingAll = [];
       const inWorkAll = [];
+      const archivedAll = [];
+      const seenArchivedDubIds = new Set();
+
       (state.trackingList || []).forEach(item => {
         const dubShow = findDubScheduleForTrackingItem(item);
-        if (dubShow) {
-          inWorkAll.push({ item, dubShow });
-        } else {
+        if (!dubShow) {
           waitingAll.push({ item, dubShow: null });
+        } else if (isShowArchived(dubShow)) {
+          archivedAll.push({ item, dubShow });
+          seenArchivedDubIds.add(Number(dubShow.anime_id || 0));
+        } else {
+          inWorkAll.push({ item, dubShow });
         }
       });
 
-      const isWaitingMode = state.trackingSubTab !== 'in_work';
+      // Include archived releases from dub_schedule even if removed from trackingList
+      (state.dubScheduleList || []).forEach(dubShow => {
+        if (isShowArchived(dubShow) && !seenArchivedDubIds.has(Number(dubShow.anime_id || 0))) {
+          archivedAll.push({ item: dubShow, dubShow });
+        }
+      });
+
+      const activeSubTab = (state.trackingSubTab === 'in_work' || state.trackingSubTab === 'archived')
+        ? state.trackingSubTab
+        : 'waiting';
+      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition';
+      const idleCls = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition';
+
       if (waitingTabBtn) {
         waitingTabBtn.innerText = `👀 Ожидаем (${waitingAll.length})`;
-        waitingTabBtn.className = isWaitingMode
-          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition'
-          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition';
+        waitingTabBtn.className = activeSubTab === 'waiting' ? activeCls : idleCls;
       }
       if (inWorkTabBtn) {
         inWorkTabBtn.innerText = `🎙 Взяли в работу (${inWorkAll.length})`;
-        inWorkTabBtn.className = !isWaitingMode
-          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-md whitespace-nowrap transition'
-          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition';
+        inWorkTabBtn.className = activeSubTab === 'in_work' ? activeCls : idleCls;
+      }
+      if (archivedTabBtn) {
+        archivedTabBtn.innerText = `🗄 Архив (${archivedAll.length})`;
+        archivedTabBtn.className = activeSubTab === 'archived' ? activeCls : idleCls;
       }
       if (filterBar) {
-        filterBar.classList.toggle('hidden', !isWaitingMode);
+        filterBar.classList.toggle('hidden', activeSubTab !== 'waiting');
       }
 
-      if (isWaitingMode) {
+      if (activeSubTab === 'waiting') {
         const filtered = waitingAll.map(x => x.item).filter(matchesFilter);
         document.getElementById('tracking-count-label').innerText = `Ожидают взятия в озвучку (${filtered.length} из ${waitingAll.length})`;
 
@@ -2419,7 +2675,7 @@
 
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-lg">
-              ${renderPosterHtml(item.poster, item.title, 'w-24 h-36')}
+              ${renderPosterHtml(item.poster, item.title, 'w-24 h-36', item.shikimori_id || item.anime_id)}
               <div class="flex-1 flex flex-col justify-between min-w-0">
                 <div>
                   <div class="flex items-start justify-between gap-2">
@@ -2475,29 +2731,38 @@
           `;
         }).join('');
       } else {
-        document.getElementById('tracking-count-label').innerText = `Уже взяты в работу (${inWorkAll.length})`;
-        if (inWorkAll.length === 0) {
+        const listToRender = activeSubTab === 'archived' ? archivedAll : inWorkAll;
+        const isArchTab = activeSubTab === 'archived';
+        document.getElementById('tracking-count-label').innerText = isArchTab
+          ? `Архивные релизы (${listToRender.length})`
+          : `Активные релизы в работе (${listToRender.length})`;
+        if (listToRender.length === 0) {
           container.innerHTML = `
             <div class="text-center py-16 text-slate-500 col-span-full text-xs">
-              <p>Пока ни один тайтл из трекинга не добавлен в график озвучки</p>
+              <p>${isArchTab ? 'Архив пуст — завершённые релизы появятся здесь.' : 'Пока нет активных тайтлов в графике озвучки'}</p>
             </div>
           `;
           return;
         }
 
-        container.innerHTML = inWorkAll.map(({ item, dubShow }) => {
+        container.innerHTML = listToRender.map(({ item, dubShow }) => {
           const curEp = Number(dubShow.current_ep || dubShow.start_ep || 1);
           const totalEps = Number(dubShow.total_episodes || item.episodes || 12);
-          const kodikBadge = renderKodikBadgeHtml(dubShow, curEp, 'В работе');
+          const statusChip = isArchTab
+            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10">🗄 Архив</span>'
+            : renderKodikBadgeHtml(dubShow, curEp, 'В работе');
+          const batchBadge = !isArchTab ? getBatchBadgeHtml(dubShow) : '';
           const actorsHtml = formatCastListWithGenderHtml(dubShow.actors);
           const subbersHtml = formatCastListWithGenderHtml(dubShow.subbers);
           const soundHtml = formatCastListWithGenderHtml(dubShow.sound_engineers);
           const poster = dubShow.poster || item.poster;
           const displayTitle = dubShow.title || item.title;
+          const shikiId = dubShow.shikimori_id || item.shikimori_id || dubShow.anime_id || item.anime_id;
+          const canManage = state.isGlobalAdmin || isShowCurator(dubShow);
 
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex gap-3.5 shadow-lg">
-              ${renderPosterHtml(poster, displayTitle, 'w-20 h-28')}
+              ${renderPosterHtml(poster, displayTitle, 'w-20 h-28', shikiId)}
               <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
                 <div class="space-y-2">
                   <div class="flex items-start justify-between gap-2">
@@ -2505,8 +2770,8 @@
                     <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Сер. ${curEp} / ${totalEps}</span>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
-                    ${kodikBadge}
-                    ${isShowArchived(dubShow) ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10">🗄 Архив</span>' : ''}
+                    ${statusChip}
+                    ${batchBadge}
                   </div>
                   <div class="bg-[#0b0e14] p-2.5 rounded-xl border border-white/[0.08] space-y-1.5 text-[11px]">
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -2523,9 +2788,13 @@
                     </div>
                   </div>
                 </div>
-                ${(state.isGlobalAdmin || isShowCurator(dubShow)) ? `
-                  <div class="pt-2 border-t border-white/[0.06] flex items-center justify-end">
-                    <button type="button" onclick="openDubModalForAnimeId(${Number(dubShow.anime_id)})" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 px-2.5 py-1 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/25 transition">✏️ Редактировать состав</button>
+                ${canManage ? `
+                  <div class="pt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="openDubModalForAnimeId(${Number(dubShow.anime_id)})" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 px-2.5 py-1 rounded-lg bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/25 transition">✏️ Состав</button>
+                    ${isArchTab
+                      ? `<button type="button" onclick="unarchiveDubShow(${Number(dubShow.anime_id)})" class="text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/35 transition">♻️ Вернуть в работу</button>`
+                      : `<button type="button" onclick="archiveDubShow(${Number(dubShow.anime_id)})" class="text-[11px] font-medium text-amber-300 hover:text-amber-200 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 transition">🗄 В архив</button>`
+                    }
                   </div>
                 ` : ''}
               </div>
@@ -2664,78 +2933,41 @@
 
     function getExpandedDubEpisodes(nowMs = Date.now()) {
       const expanded = [];
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
       getFilteredDubScheduleShows().forEach(show => {
         const totalEps = Math.max(1, Number(show.total_episodes || 12));
-        const startEp = Math.max(1, Number(show.start_ep || 1));
-        const rawFirst = show.next_episode_date || show.first_ep_date;
-        const firstDate = rawFirst ? new Date(rawFirst) : null;
-        const hasValidFirst = Boolean(firstDate && !isNaN(firstDate.getTime()));
+        const anchor = getDbScheduleAnchor(show);
+        const anchorEp = anchor.epNum;
+        const hasValidDate = Boolean(anchor.dateObj && !isNaN(anchor.dateObj.getTime()));
+        const timeStr = anchor.timeStr || (hasValidDate
+          ? `${String(anchor.dateObj.getHours()).padStart(2, '0')}:${String(anchor.dateObj.getMinutes()).padStart(2, '0')}`
+          : 'По графику');
 
-        const isArchived = isShowArchived(show);
-        const cachedAnilist = !isArchived ? getCachedAniListEntry(show.anime_id, nowMs) : null;
-        const anilistInfo = getAniListAiringDateInfo(cachedAnilist?.nextAiringEpisode, nowMs);
-
-        if (anilistInfo) {
-          const anchorEp = anilistInfo.episode || startEp;
+        if (hasValidDate) {
           const maxEp = Math.max(totalEps, anchorEp);
-          const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-          const firstIsAligned = hasValidFirst && Math.abs((firstDate.getTime() + (anchorEp - startEp) * sevenDaysMs) - anilistInfo.airMs) <= 3 * 24 * 60 * 60 * 1000;
-          for (let ep = startEp; ep <= maxEp; ep++) {
-            let epDateObj = null;
-            let isAnilistSynced = false;
-            if (ep >= anchorEp || !firstIsAligned) {
-              const offsetFromAnchor = ep - anchorEp;
-              epDateObj = new Date(anilistInfo.airMs + offsetFromAnchor * sevenDaysMs);
-              isAnilistSynced = ep >= anchorEp;
-            } else {
-              const weekOffset = ep - startEp;
-              epDateObj = new Date(firstDate.getTime() + weekOffset * sevenDaysMs);
-              if (toLocalDateKey(epDateObj) >= anilistInfo.dateKey) {
-                continue;
-              }
-            }
+          const startEp = Math.max(1, Number(show.start_ep || 1));
+          const loopStart = Math.min(startEp, anchorEp);
+          for (let ep = loopStart; ep <= maxEp; ep++) {
+            const epDateObj = new Date(anchor.dateObj.getTime() + (ep - anchorEp) * sevenDaysMs);
             expanded.push({
               ...show,
               episode_number: ep,
               date_str: toLocalDateKey(epDateObj),
-              time_str: `${String(epDateObj.getHours()).padStart(2, '0')}:${String(epDateObj.getMinutes()).padStart(2, '0')}`,
-              date_obj: epDateObj,
-              isAnilistSynced
-            });
-          }
-          return;
-        }
-
-        if (hasValidFirst) {
-          for (let ep = startEp; ep <= totalEps; ep++) {
-            const weekOffset = ep - startEp;
-            const epTime = firstDate.getTime() + weekOffset * 7 * 24 * 60 * 60 * 1000;
-            const epDateObj = new Date(epTime);
-            const dateStr = toLocalDateKey(epDateObj);
-            const timeStr = `${String(epDateObj.getHours()).padStart(2, '0')}:${String(epDateObj.getMinutes()).padStart(2, '0')}`;
-
-            expanded.push({
-              ...show,
-              episode_number: ep,
-              date_str: dateStr,
               time_str: timeStr,
               date_obj: epDateObj,
               isAnilistSynced: false
             });
           }
-        } else {
-          const fallbackWd = parseFallbackWeekdayMon0(show.day_of_week);
-          if (fallbackWd !== null) {
-            expanded.push({
-              ...show,
-              episode_number: startEp,
-              date_str: '',
-              time_str: 'По графику',
-              date_obj: null,
-              fallbackWeekdayMon0: fallbackWd,
-              isAnilistSynced: false
-            });
-          }
+        } else if (anchor.weekdayMon0 !== null) {
+          expanded.push({
+            ...show,
+            episode_number: anchorEp,
+            date_str: '',
+            time_str: anchor.timeStr || 'По графику',
+            date_obj: null,
+            fallbackWeekdayMon0: anchor.weekdayMon0,
+            isAnilistSynced: false
+          });
         }
       });
       return expanded;
@@ -3189,24 +3421,24 @@
         return;
       }
 
+      const nowMs = Date.now();
       container.innerHTML = shows.map(show => {
         const curatorClean = String(show.curator || '').replace(/^@/, '').trim();
         const actorCount = parseTokens(show.actors || '').length;
         const subCount = parseTokens(show.subbers || '').length;
         const isMono = isShowMonoMode(show);
         const isSoundAuto = isShowSoundAutoMode(show);
+        const anchor = getDbScheduleAnchor(show);
         const statusChip = isArchivedView
           ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10 shrink-0">🗄 Архив</span>`
-          : renderKodikBadgeHtml(show, Number(show.current_ep || show.start_ep || 1), 'В работе');
-
-        const cachedAnilist = !isArchivedView ? getCachedAniListEntry(show.anime_id) : null;
-        const countdownSlot = !isArchivedView
-          ? `<span data-anilist-mal="${Number(show.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`
-          : '';
+          : renderKodikBadgeHtml(show, anchor.epNum, 'В работе');
+        const batchBadge = !isArchivedView ? getBatchBadgeHtml(show) : '';
+        const countdownBadge = !isArchivedView ? formatReleaseCountdownHtml(anchor.dateObj, nowMs) : '';
+        const timeChip = anchor.timeStr ? `<span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md text-indigo-300">🕐 ${escapeReportHtml(anchor.timeStr)}</span>` : '';
 
         return `
           <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex gap-3 shadow-md">
-            ${renderPosterHtml(show.poster, show.title, 'w-16 h-24')}
+            ${renderPosterHtml(show.poster, show.title, 'w-16 h-24', show.shikimori_id || show.anime_id)}
             <div class="flex-1 min-w-0 flex flex-col justify-between">
               <div>
                 <div class="flex items-start justify-between gap-2">
@@ -3214,12 +3446,14 @@
                   ${statusChip}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] text-slate-400">
-                  <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md">с ${Number(show.start_ep || 1)} / ${Number(show.total_episodes || 12)} сер.</span>
+                  <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md text-indigo-200 font-semibold">Серия ${anchor.epNum} / ${Number(show.total_episodes || 12)}</span>
+                  ${timeChip}
+                  ${countdownBadge}
+                  ${batchBadge}
                   <span class="bg-[#0b0e14] border border-white/[0.06] px-2 py-0.5 rounded-md">🎭 ${actorCount} · 📝 ${subCount}</span>
                   ${isMono ? `<span class="bg-amber-500/15 text-amber-200 border border-amber-500/25 px-2 py-0.5 rounded-md">🎙 Моно</span>` : ''}
                   ${isSoundAuto ? `<span class="bg-purple-500/15 text-purple-200 border border-purple-500/25 px-2 py-0.5 rounded-md">🎛 Авто-звук</span>` : ''}
                   ${curatorClean ? `<span class="text-amber-300">👑 @${escapeReportHtml(curatorClean)}</span>` : ''}
-                  ${countdownSlot}
                 </div>
               </div>
               ${renderDubShowManagementActionsHtml(show)}
@@ -3227,8 +3461,6 @@
           </div>
         `;
       }).join('');
-
-      hydrateAniListBadges(container);
     }
 
     async function archiveDubShow(animeId) {
@@ -3251,6 +3483,7 @@
         recomputeUserPermissions();
         populateOldEpAnimeSelect();
         renderCalendarWidget();
+        if (state.activeTab === 'tracking') renderTracking();
         if (state.activeTab === 'reports') initReportsTab();
         if (state.activeTab === 'profile') renderProfileTab();
         showToast(`📦 Релиз «${show.title}» перенесён в архив`);
@@ -3280,6 +3513,7 @@
         recomputeUserPermissions();
         populateOldEpAnimeSelect();
         renderCalendarWidget();
+        if (state.activeTab === 'tracking') renderTracking();
         if (state.activeTab === 'reports') initReportsTab();
         if (state.activeTab === 'profile') renderProfileTab();
         showToast(`♻️ Релиз «${show.title}» возвращён в работу`);
@@ -3293,39 +3527,40 @@
       if (!container) return;
 
       const dayNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
-      const todayMon0 = (new Date().getDay() + 6) % 7;
+      const nowDate = new Date();
+      const nowMs = nowDate.getTime();
+      const todayMon0 = (nowDate.getDay() + 6) % 7;
+
+      // Exact boundaries of current calendar week (Mon 00:00:00.000 — Sun 23:59:59.999)
+      const weekStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - todayMon0, 0, 0, 0, 0);
+      const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6, 23, 59, 59, 999);
+
       const buckets = Array.from({ length: 7 }, () => []);
       const unscheduled = [];
-      const nowMs = Date.now();
+      let hiddenFutureCount = 0;
 
       const activeShows = (state.dubScheduleList || []).filter(s => !isShowArchived(s));
       activeShows.forEach(show => {
-        let wdMon0 = null;
-        let timeStr = 'По графику';
-        let epNum = Number(show.current_ep || show.start_ep || 1);
-        let sourceTag = '';
+        const anchor = getDbScheduleAnchor(show);
 
-        const cachedAnilist = getCachedAniListEntry(show.anime_id, nowMs);
-        const anilistInfo = getAniListAiringDateInfo(cachedAnilist?.nextAiringEpisode, nowMs);
-        if (anilistInfo) {
-          const d = new Date(anilistInfo.airMs);
-          wdMon0 = (d.getDay() + 6) % 7;
-          timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-          if (anilistInfo.episode) epNum = Number(anilistInfo.episode);
-          sourceTag = 'AniList';
-        } else {
-          const rawFirst = show.next_episode_date || show.first_ep_date;
-          const firstDate = rawFirst ? new Date(rawFirst) : null;
-          if (firstDate && !isNaN(firstDate.getTime())) {
-            wdMon0 = (firstDate.getDay() + 6) % 7;
-            timeStr = `${String(firstDate.getHours()).padStart(2, '0')}:${String(firstDate.getMinutes()).padStart(2, '0')}`;
-          } else {
-            const parsedWd = parseFallbackWeekdayMon0(show.day_of_week);
-            if (parsedWd !== null) wdMon0 = parsedWd;
-          }
+        // Hide announcements starting after Sunday of the current week
+        if (anchor.startDateObj && anchor.startDateObj.getTime() > weekEnd.getTime()) {
+          hiddenFutureCount++;
+          return;
+        }
+        // Also hide if next_episode_date is set explicitly past this week and no earlier start date exists
+        if (!anchor.startDateObj && anchor.dateObj && anchor.dateObj.getTime() > weekEnd.getTime()) {
+          hiddenFutureCount++;
+          return;
         }
 
-        const entry = { show, epNum, timeStr, sourceTag };
+        const wdMon0 = anchor.weekdayMon0;
+        const timeStr = anchor.timeStr || 'По графику';
+        const epNum = anchor.epNum;
+        const countdownHtml = formatReleaseCountdownHtml(anchor.dateObj, nowMs);
+        const batchBadgeHtml = getBatchBadgeHtml(show);
+
+        const entry = { show, epNum, timeStr, countdownHtml, batchBadgeHtml };
         if (wdMon0 !== null && wdMon0 >= 0 && wdMon0 < 7) {
           buckets[wdMon0].push(entry);
         } else {
@@ -3333,21 +3568,22 @@
         }
       });
 
-      const renderWeekCard = ({ show, epNum, timeStr, sourceTag }) => {
+      const renderWeekCard = ({ show, epNum, timeStr, countdownHtml, batchBadgeHtml }) => {
         const kodikBadge = renderKodikBadgeHtml(show, epNum, 'Ожидаем Kodik');
         const actorsHtml = formatCastListWithGenderHtml(show.actors);
         const totalEps = Number(show.total_episodes || 12);
         return `
           <div class="bg-[#0b0e14] border border-white/[0.08] rounded-2xl p-3 flex gap-3 items-start">
-            ${renderPosterHtml(show.poster, show.title, 'w-14 h-20')}
+            ${renderPosterHtml(show.poster, show.title, 'w-14 h-20', show.shikimori_id || show.anime_id)}
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-start justify-between gap-2">
                 <h4 class="font-semibold text-xs text-white line-clamp-1">${escapeReportHtml(show.title || `Релиз #${show.anime_id}`)}</h4>
-                <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Сер. ${epNum} / ${totalEps}</span>
+                <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Серия ${epNum} / ${totalEps}</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] text-indigo-300">🕐 ${escapeReportHtml(timeStr)}</span>
-                ${sourceTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25 font-medium">${sourceTag}</span>` : ''}
+                ${countdownHtml}
+                ${batchBadgeHtml}
                 ${kodikBadge}
               </div>
               <div class="flex flex-wrap items-center gap-1 text-[10px] text-slate-300">
@@ -3374,7 +3610,7 @@
             </div>
             ${list.length > 0
               ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${list.map(renderWeekCard).join('')}</div>`
-              : `<p class="text-[11px] text-slate-500 py-1">Нет запланированных релизов</p>`
+              : `<p class="text-[11px] text-slate-500 py-1">Нет релизов на этот день текущей недели</p>`
             }
           </div>
         `;
@@ -3392,6 +3628,10 @@
         `;
       }
 
+      if (hiddenFutureCount > 0) {
+        html += `<p class="text-center text-[11px] text-slate-500 pt-1">Ещё ${hiddenFutureCount} релиз(ов) стартуют после ${weekEnd.toLocaleDateString('ru-RU')} — они появятся в своей неделе.</p>`;
+      }
+
       container.innerHTML = html;
     }
 
@@ -3400,9 +3640,6 @@
 
       if (state.calendarMode !== 'dub') {
         renderWeekScheduleView();
-        if (!skipAniListSync) {
-          syncCalendarAniListData();
-        }
         return;
       }
 
@@ -3467,9 +3704,6 @@
       daysGrid.innerHTML = html;
       renderSelectedDayReleases();
       renderDubReleasesCatalog();
-      if (!skipAniListSync) {
-        syncCalendarAniListData();
-      }
     }
 
     function selectCalendarDate(dateStr) {
@@ -3502,7 +3736,7 @@
           const countdownSlot = `<span data-anilist-mal="${Number(item.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`;
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex items-center space-x-3.5 shadow-md">
-              ${renderPosterHtml(item.poster, item.title, 'w-16 h-24')}
+              ${renderPosterHtml(item.poster, item.title, 'w-16 h-24', item.shikimori_id || item.anime_id)}
               <div class="flex-1 min-w-0">
                 <h4 class="font-semibold text-xs text-white line-clamp-2">${item.title}</h4>
                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-indigo-300">
@@ -3563,32 +3797,34 @@
           const isMono = isShowMonoMode(ep);
           const subStatusText = isMono ? '🎙 Моно-релиз' : `📝 Сабы: ${subSubmitted ? '✅' : '⏳'}`;
           const kodikBadgeHtml = renderKodikBadgeHtml(ep, ep.episode_number, 'Ожидаем Kodik');
+          const batchBadgeHtml = !isShowArchived(ep) ? getBatchBadgeHtml(ep) : '';
           const curatorText = ep.curator ? `<p class="text-[10px] text-amber-300/90 mt-1">👑 Куратор: @${String(ep.curator).replace(/^@/, '')}</p>` : '';
-          const pingDebtorsEnabled = ep.ping_debtors !== false;
-          const pingBadgeHtml = pingDebtorsEnabled
-            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">🔔 Авто-пинок вкл.</span>`
-            : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/[0.08]">🔕 Авто-пинок выкл.</span>`;
+          const globalAutopingOn = isGlobalAutopingEnabled();
+          const pingDebtorsEnabled = globalAutopingOn && ep.ping_debtors !== false;
+          const pingBadgeHtml = !globalAutopingOn
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25">🔕 Авто-пинок выкл. (глоб.)</span>`
+            : (pingDebtorsEnabled
+              ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">🔔 Авто-пинок вкл.</span>`
+              : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-white/[0.08]">🔕 Авто-пинок выкл.</span>`);
           const eraiEnabled = ep.track_erai !== false;
           const safeEnTitle = String(ep.en_title || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
           const eraiBadgeHtml = eraiEnabled
             ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20" title="${safeEnTitle ? 'Erai-raws: ' + safeEnTitle : 'Erai-raws включён'}">📡 Erai-raws</span>`
             : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-500 border border-white/[0.08]">📡 Erai выкл.</span>`;
-          const cachedAnilist = !isShowArchived(ep) ? getCachedAniListEntry(ep.anime_id) : null;
-          const countdownSlot = !isShowArchived(ep)
-            ? `<span data-anilist-mal="${Number(ep.anime_id)}">${cachedAnilist ? formatAniListCountdownBadgeHtml(cachedAnilist.nextAiringEpisode) : ''}</span>`
-            : '';
+          const dbCountdownHtml = !isShowArchived(ep) ? formatReleaseCountdownHtml(ep.date_obj) : '';
 
           return `
             <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-md">
-              ${renderPosterHtml(ep.poster, ep.title, 'w-20 h-28')}
+              ${renderPosterHtml(ep.poster, ep.title, 'w-20 h-28', ep.shikimori_id || ep.anime_id)}
               <div class="flex-1 flex flex-col justify-between min-w-0">
                 <div>
                   <div class="flex items-center justify-between gap-2">
-                    <h4 class="font-semibold text-xs text-white line-clamp-1">${ep.title}</h4>
+                    <h4 class="font-semibold text-xs text-white line-clamp-1">${escapeReportHtml(ep.title)}</h4>
                     <span class="text-[10px] font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full shrink-0">Серия ${ep.episode_number} из ${ep.total_episodes}</span>
                   </div>
                   <div class="mt-1 flex flex-wrap items-center gap-1.5">
                     ${kodikBadgeHtml}
+                    ${batchBadgeHtml}
                   </div>
                   ${curatorText}
 
@@ -3606,9 +3842,9 @@
                   <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-indigo-300">
                     <div class="flex items-center space-x-1.5">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                      <span>Время выхода: ${ep.time_str}</span>
+                      <span>Время выхода: ${escapeReportHtml(ep.time_str)}</span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">${countdownSlot}${pingBadgeHtml}${eraiBadgeHtml}</div>
+                    <div class="flex flex-wrap items-center gap-1.5">${dbCountdownHtml}${pingBadgeHtml}${eraiBadgeHtml}</div>
                   </div>
                 </div>
 
@@ -3617,7 +3853,6 @@
             </div>
           `;
         }).join('');
-        hydrateAniListBadges(container);
       }
     }
 
@@ -3818,7 +4053,31 @@
       document.getElementById('dub-datetime').value = defaultDateTime;
       document.getElementById('dub-total-eps').value = (existingDub && existingDub.total_episodes) ? existingDub.total_episodes : (item.episodes || 12);
       document.getElementById('dub-notify-min').value = (existingDub && existingDub.notify_before_min) ? existingDub.notify_before_min : 30;
-      document.getElementById('dub-ping-debtors').checked = existingDub ? (existingDub.ping_debtors !== false) : true;
+      const applyDubPingDebtorsToggleState = (sMap) => {
+        const pingCheckbox = document.getElementById('dub-ping-debtors');
+        const pingLabel = document.getElementById('dub-ping-debtors-label');
+        const pingNote = document.getElementById('dub-ping-debtors-global-note');
+        const globalOn = isGlobalAutopingEnabled(sMap);
+        if (pingCheckbox) {
+          if (!globalOn) {
+            pingCheckbox.checked = false;
+            pingCheckbox.disabled = true;
+          } else {
+            pingCheckbox.disabled = false;
+            pingCheckbox.checked = existingDub ? (existingDub.ping_debtors !== false) : true;
+          }
+        }
+        if (pingLabel) {
+          pingLabel.classList.toggle('opacity-60', !globalOn);
+          pingLabel.classList.toggle('cursor-not-allowed', !globalOn);
+          pingLabel.classList.toggle('cursor-pointer', globalOn);
+        }
+        if (pingNote) {
+          pingNote.classList.toggle('hidden', globalOn);
+        }
+      };
+
+      applyDubPingDebtorsToggleState(state.botSettingsMap);
       document.getElementById('dub-track-erai').checked = resolveTrackEraiChecked(existingDub);
 
       const monoCheckbox = document.getElementById('dub-is-mono');
@@ -3847,6 +4106,7 @@
           if (state.dubModalAnime && Number(state.dubModalAnime.anime_id) === Number(item.anime_id)) {
             if (monoCheckbox) monoCheckbox.checked = isShowMonoMode(existingDub || item, sMap);
             if (soundAutoCheckbox) soundAutoCheckbox.checked = isShowSoundAutoMode(existingDub || item, sMap);
+            applyDubPingDebtorsToggleState(sMap);
           }
         });
       }
@@ -3945,7 +4205,7 @@
         subbers: getCheckedValues('dub_team_subber'),
         sound_engineers: getCheckedValues('dub_team_sound'),
         notify_before_min: parseInt(document.getElementById('dub-notify-min').value) || 30,
-        ping_debtors: document.getElementById('dub-ping-debtors').checked,
+        ping_debtors: isGlobalAutopingEnabled() ? document.getElementById('dub-ping-debtors').checked : (existingDub ? (existingDub.ping_debtors !== false) : true),
         track_erai: Boolean(document.getElementById('dub-track-erai')?.checked),
         is_mono: isMono,
         status: existingDub ? (existingDub.status || 'active') : 'active',
@@ -4050,7 +4310,7 @@
 
       container.innerHTML = state.historyList.map(item => `
         <div class="bg-[#151a24] border border-white/[0.08] rounded-2xl p-3.5 flex space-x-3.5 shadow-lg">
-          ${renderPosterHtml(item.poster, item.title, 'w-24 h-36')}
+          ${renderPosterHtml(item.poster, item.title, 'w-24 h-36', item.shikimori_id || item.anime_id)}
           <div class="flex-1 flex flex-col justify-between min-w-0">
             <div>
               <div class="flex items-start justify-between gap-2">
@@ -4527,7 +4787,7 @@
 
             return `
               <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-3 flex items-center gap-3">
-                ${renderPosterHtml(task.poster, task.title, 'w-12 h-16')}
+                ${renderPosterHtml(task.poster, task.title, 'w-12 h-16', task.shikimori_id || task.anime_id)}
                 <div class="flex-1 min-w-0 space-y-1">
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
                     <h4 class="font-semibold text-xs text-white truncate">${escapeReportHtml(task.title)}</h4>
@@ -4801,7 +5061,7 @@
 
             return `
               <div class="bg-[#0b0e14] border border-white/[0.08] rounded-xl p-2.5 flex items-center gap-3">
-                ${renderPosterHtml(sh.poster, sh.title, 'w-10 h-14')}
+                ${renderPosterHtml(sh.poster, sh.title, 'w-10 h-14', sh.shikimori_id || sh.anime_id)}
                 <div class="flex-1 min-w-0 space-y-1">
                   <div class="flex items-start justify-between gap-2">
                     <h5 class="text-xs font-semibold text-white line-clamp-1">${escapeReportHtml(sh.title)}</h5>
